@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Place, Route, RouteType, Journey } from '../engines/route/types';
 
-export type PageId = 'home' | 'alpine' | 'world' | 'planner' | 'cinematic' | 'live' | 'mountain' | 'journeys' | 'atlas' | 'assistant' | 'community' | 'studio' | 'safety' | 'offline' | 'settings';
-export const PAGES: PageId[] = ['home', 'alpine', 'world', 'planner', 'cinematic', 'live', 'mountain', 'journeys', 'atlas', 'assistant', 'community', 'studio', 'safety', 'offline', 'settings'];
+export type PageId = 'home' | 'alpine' | 'trails' | 'world' | 'planner' | 'cinematic' | 'live' | 'mountain' | 'journeys' | 'atlas' | 'assistant' | 'community' | 'studio' | 'safety' | 'offline' | 'settings';
+export const PAGES: PageId[] = ['home', 'alpine', 'trails', 'world', 'planner', 'cinematic', 'live', 'mountain', 'journeys', 'atlas', 'assistant', 'community', 'studio', 'safety', 'offline', 'settings'];
 
 export interface Settings { reducedMotion: boolean; lowPower: boolean; batterySaver: boolean }
 

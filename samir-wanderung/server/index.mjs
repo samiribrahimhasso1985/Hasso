@@ -8,6 +8,7 @@ import { readFileSync as readSeed, existsSync as seedExists } from 'node:fs';
 const SEED = new URL('./data/atlas-seed.json', import.meta.url);
 try { if (seedExists(SEED)) P.setAtlasSeed(JSON.parse(readSeed(SEED, 'utf8'))); } catch { /* ignore */ }
 import { chat, aiStatus } from './ai.mjs';
+import * as T from './trails.mjs';
 import { openDb, createSocial } from './social.mjs';
 
 const PORT = +(process.env.PORT || 8787);
@@ -16,6 +17,7 @@ const PROD = process.env.NODE_ENV === 'production';
 const social = createSocial(openDb());
 const providerLimiter = new RateLimiter(60, 1); // per IP
 const aiLimiter = new RateLimiter(10, 0.05);
+const tileLimiter = new RateLimiter(600, 60); // map tiles: bursts of a few hundred per view
 setInterval(() => { try { social.sweepUpcoming(); } catch (e) { console.error('sweep failed', e.message); } }, 10 * 60_000).unref();
 
 const num = (v) => (v === undefined ? undefined : Number(v));
@@ -29,7 +31,7 @@ const PROVIDER_ROUTES = {
   'GET /api/trails': (q) => P.trails({ lon: num(q.lon), lat: num(q.lat), radiusKm: num(q.radiusKm) }),
   'GET /api/peaks': (q) => P.peaks({ west: num(q.west), south: num(q.south), east: num(q.east), north: num(q.north) }),
   'GET /api/atlas': (q) => P.atlas({ category: q.category, country: q.country || undefined, lang: q.lang, offset: num(q.offset), limit: num(q.limit) }),
-  'GET /api/status': async () => ({ providers: await P.status(), ai: aiStatus() }),
+  'GET /api/status': async () => ({ providers: await P.status(), ai: aiStatus(), trailDb: await T.status() }),
 };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -60,6 +62,28 @@ const server = createServer(async (req, res) => {
         if (!providerLimiter.take(ip)) throw new HttpError(429, 'rate_limited');
         const body = req.method === 'POST' ? await readJson(req) : undefined;
         return send(res, 200, await PROVIDER_ROUTES[key](query, body));
+      }
+      // ---- Europe Hiking Explorer (PostGIS trail database)
+      if (req.method === 'GET' && url.pathname.startsWith('/api/trails-db/')) {
+        const rest = url.pathname.slice('/api/trails-db/'.length);
+        let m;
+        if ((m = rest.match(/^tiles\/(\d+)\/(\d+)\/(\d+)\.mvt$/))) {
+          if (!tileLimiter.take(ip)) throw new HttpError(429, 'rate_limited');
+          const buf = await T.tile(+m[1], +m[2], +m[3]);
+          res.writeHead(200, { 'content-type': 'application/vnd.mapbox-vector-tile', 'cache-control': 'public, max-age=3600' });
+          return res.end(buf);
+        }
+        if (!providerLimiter.take(ip)) throw new HttpError(429, 'rate_limited');
+        if (rest === 'countries') return send(res, 200, await T.countries());
+        if (rest === 'routes') return send(res, 200, await T.searchRoutes(query));
+        if ((m = rest.match(/^routes\/(\d+)$/))) return send(res, 200, await T.routeDetail(m[1]));
+        if ((m = rest.match(/^routes\/(\d+)\/profile$/))) return send(res, 200, await T.profile(m[1]));
+        if ((m = rest.match(/^routes\/(\d+)\/export\.(gpx|geojson|gpkg)$/))) {
+          const f = await T.exportRoute(m[1], m[2]);
+          res.writeHead(200, { 'content-type': f.type, 'content-disposition': `attachment; filename="ssbn-osm-route-${f.name}"`, 'cache-control': 'no-store' });
+          return res.end(f.body);
+        }
+        throw new HttpError(404, 'not_found');
       }
       if (key === 'POST /api/ai/chat') {
         if (!aiLimiter.take(ip)) throw new HttpError(429, 'rate_limited');

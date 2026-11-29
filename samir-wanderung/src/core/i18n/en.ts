@@ -2,6 +2,7 @@ export const en = {
   'brand.tagline': 'EXPLORE THE WORLD. EXPERIENCE THE JOURNEY.',
   'nav.home': 'Home',
   'nav.alpine': 'Alpine Demo',
+  'nav.trails': 'Europe Hiking Explorer',
   'nav.world': 'World Explorer',
   'nav.planner': 'Journey Planner',
   'nav.cinematic': 'Cinematic Journey',
