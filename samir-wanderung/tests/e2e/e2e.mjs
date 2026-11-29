@@ -41,8 +41,8 @@ async function pickPlace(id, query, matcher) {
 if (want('core')) {
   await check('Home renders with brand and tagline', async () => {
     await go('home');
-    await page.getByRole('heading', { name: /SAMIR/ }).first().waitFor();
-    assert(await page.getByText('EXPLORE THE WORLD. EXPERIENCE THE JOURNEY.').first().isVisible(), 'tagline');
+    await page.getByRole('heading', { name: 'SSBN' }).first().waitFor();
+    assert(await page.getByText('EXPLORE. NAVIGATE. EXPERIENCE.').first().isVisible(), 'tagline');
   });
   await check('Map initialises with real tiles (canvas + terrain source)', async () => {
     await mapIdle();
