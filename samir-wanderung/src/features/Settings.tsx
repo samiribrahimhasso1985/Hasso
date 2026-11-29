@@ -70,9 +70,8 @@ export default function Settings() {
         <h2 className="font-display text-white">About</h2>
         <div className="flex items-center gap-3"><img src="/icon.svg" alt="" className="w-12 h-12" />
           <div><div className="font-display text-xl font-bold tracking-[0.18em] text-white">SS<span className="text-aqua-400">BN</span></div>
-            <div className="text-[11px] tracking-[0.2em] text-slate-400">SMART 3D HIKING &amp; NAVIGATION</div>
+            <div className="text-[11px] tracking-[0.2em] text-slate-400">{t('brand.description')}</div>
             <div className="text-[10px] tracking-[0.3em] text-aqua-300">{t('brand.tagline')}</div></div></div>
-        <p className="text-xs text-slate-300">{t('brand.description')}</p>
         <p className="text-[11px] text-slate-500">Version {__APP_VERSION__} · formerly “SAMIR WANDERUNG” (local data is migrated automatically, nothing is deleted). No account is needed; GPS tracks stay on this device unless you share them.</p>
         <p className="text-[11px] text-slate-500">Data: © OpenStreetMap contributors (ODbL) · OpenFreeMap / OpenMapTiles · Terrain Tiles (Mapzen/Tilezen, AWS Open Data) · swisstopo (swissTLM3D, Open Government Data) · Valhalla routing · Esri World Imagery (online only) · Open-Meteo · Wikidata (CC0).</p>
       </Glass>

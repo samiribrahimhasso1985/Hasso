@@ -1,6 +1,6 @@
 // SSBN desktop app: runs the full server (API + built PWA) inside Electron on a private
 // 127.0.0.1 port and shows it in a sandboxed window. Data (SQLite, media) lives in the user profile.
-const { app, BrowserWindow, session, shell, Menu, net, protocol } = require('electron');
+const { app, BrowserWindow, session, shell, Menu, net, protocol, dialog } = require('electron');
 
 // Stable app origin ssbn://app — the embedded server's port changes on every start, and IndexedDB/OPFS
 // (offline map packages, journeys, videos) are keyed by origin, so the window must not use http://127.0.0.1:<port>.
@@ -54,5 +54,10 @@ async function createWindow() {
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(createWindow);
+app.whenReady().then(createWindow).catch((e) => {
+  // Never fail silently: show why the app could not start.
+  console.error(e);
+  dialog.showErrorBox('SSBN could not start', String(e?.stack || e));
+  app.quit();
+});
 app.on('window-all-closed', () => app.quit());

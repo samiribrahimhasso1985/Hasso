@@ -66,7 +66,7 @@
     "node": ">=22.12"
   },
   "main": "electron/main.cjs",
-  "description": "SSBN — SMART 3D HIKING & NAVIGATION",
+  "description": "SSBN \u2014 SMART 3D HIKING & NAVIGATION",
   "author": "SSBN",
   "homepage": "https://github.com/samiribrahimhasso1985/Hasso",
   "build": {
@@ -81,12 +81,14 @@
       "electron/**",
       "server/**/*.mjs",
       "server/data/atlas-seed.json",
+      "pipeline/build-package.mjs",
       "dist/**",
       "package.json",
       "!**/*.map"
     ],
     "asarUnpack": [
-      "server/data/atlas-seed.json"
+      "server/data/atlas-seed.json",
+      "pipeline/build-package.mjs"
     ],
     "linux": {
       "target": [
@@ -115,5 +117,9 @@
     "extraMetadata": {
       "productName": "SSBN"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/samiribrahimhasso1985/Hasso.git"
   }
 }

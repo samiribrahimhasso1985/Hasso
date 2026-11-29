@@ -1,7 +1,7 @@
 // Offline map packages: estimate → build (background job) → serve files with HTTP Range (resumable downloads).
 import { spawn, spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { HttpError, isNum, validLonLat } from './lib.mjs';
@@ -9,7 +9,8 @@ import { LEVELS, tileCover, areaKm2 } from '../pipeline/build-package.mjs';
 
 const DATA = process.env.TRAIL_DATA || '/home/user/trail-data';
 const PKG = join(DATA, 'packages'); mkdirSync(PKG, { recursive: true });
-const BUILDER = fileURLToPath(new URL('../pipeline/build-package.mjs', import.meta.url));
+// In the packaged desktop app the builder is unpacked from app.asar so a child process can execute it.
+const BUILDER = fileURLToPath(new URL('../pipeline/build-package.mjs', import.meta.url)).replace(`app.asar${sep}`, `app.asar.unpacked${sep}`);
 const running = new Map();
 
 export function validatePolygon(p) {

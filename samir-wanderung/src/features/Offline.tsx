@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GeoJSONSource, MapMouseEvent } from 'maplibre-gl';
 import { useI18n, type TKey } from '../core/i18n';
-import { api } from '../core/api';
+import { api, isStandalone } from '../core/api';
 import { useOfflineMode } from '../core/useModes';
 import { MapView } from '../ui/MapView';
 import { Btn, Empty, ErrorBox, Glass } from '../ui/components';
@@ -72,7 +72,12 @@ export default function Offline() {
     setPkgs(p.sort((a, b) => b.createdAt.localeCompare(a.createdAt))); setStorage(s); setJourneyCount(j.length); setLegacy(l);
   }, []);
   useEffect(() => { alive.current = true; refresh(); return () => { alive.current = false; }; }, [refresh]);
-  useEffect(() => { if (!offline) api<{ builder: { available: boolean; missing: string[] } }>('/api/offline/capabilities').then((r) => setBuilder(r.builder)).catch(() => setBuilder(null)); }, [offline]);
+  useEffect(() => {
+    if (offline) return;
+    // Android standalone mode has no SSBN server: packages can only be built by a configured server.
+    if (isStandalone()) { setBuilder({ available: false, missing: ['SSBN server'] }); return; }
+    api<{ builder: { available: boolean; missing: string[] } }>('/api/offline/capabilities').then((r) => setBuilder(r.builder)).catch(() => setBuilder(null));
+  }, [offline]);
   useEffect(() => { if (!offline) api<{ countries: Country[] }>('/api/trails-db/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([])); }, [offline]);
 
   // ---- Map layers: selection, draft, coverage of downloaded packages

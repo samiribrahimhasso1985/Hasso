@@ -1,10 +1,10 @@
-# SSBN 0.1.0 — App packages (rebuilt 2026-11-29 with the Alpine Demo and Europe hiking layer)
+# SSBN 0.1.0 — App packages (rebuilt 2026-11-29 with the Offline Map System and the Wanderwege engine)
 
 | Platform | File | Size | SHA-256 |
 |---|---|---|---|
-| Android 6.0+ (APK, debug-signed) | `SSBN-0.1.0-android-debug.apk` (in this folder) | 10.3 MB | `353d0e4bd27c17cf710a311e19ad205509250d4a85461af529bfc21e725c7304` |
-| Windows 10/11 x64 (portable app, zip) | `SSBN-0.1.0-win.zip` (build: `npm run dist:desktop:win`) | 127 MB | `fa47dc3516c1995d6ad63aabe249cafb348886815386c249bc0cc53751ec6334` |
-| Linux x64 (AppImage) | `SSBN-0.1.0.AppImage` (build: `npm run dist:desktop:linux`) | 124 MB | `7a28c0b56edcedd4223857f108eca703321fa5c7e453d399fbfd6a9a6aa572af` |
+| Android 6.0+ (APK, debug-signed) | `SSBN-0.1.0-android-debug.apk` (in this folder) | 12.0 MB | `4f2798ca0de947c2b7526a03901b41b1a18f0b5dee1ae3062f12198d4493b064` |
+| Windows 10/11 x64 (portable app, zip) | `SSBN-0.1.0-win.zip` (build: `npx electron-builder --win zip --publish never` after `npm run build`) | 135 MB | `a3db63e6b35b6c6a5aaa273c8107b7ed329e0099114d9414d521ae26c067f36a` |
+| Linux x64 (AppImage) | `SSBN-0.1.0.AppImage` (build: `npm run dist:desktop:linux -- --publish never`) | 132 MB | `cb253363858f6307a7683b2ff2c1048d853c9060489018742308d0febbb289a4` |
 
 The desktop files exceed GitHub's 100 MB file limit and are not stored in git; rebuild them with the commands above.
 
@@ -18,12 +18,22 @@ The desktop files exceed GitHub's 100 MB file limit and are not stored in git; r
   `%APPDATA%\SSBN\data`.
 - **Linux:** `chmod +x SSBN-0.1.0.AppImage && ./SSBN-0.1.0.AppImage`.
 
+## Offline maps in the apps
+- **Desktop:** offline map packages are built by an SSBN server (it needs PostGIS, osmium and the OSM extracts). Enter the
+  server address in Settings → Server, then use Offline Maps → DOWNLOAD MAP. Packages are stored in the app profile
+  (origin `ssbn://app`) and survive restarts. Without internet the app offers Offline Mode automatically.
+- **Android:** the same, via Settings → Server. In standalone mode (no server) the Offline Map Manager explains that a
+  server is needed. Downloaded packages, offline routing and GPS recording run on the phone — **not yet tested on a
+  physical phone**.
+
 ## What was verified
 - APK: built with Gradle (compile/target SDK 35, `com.ssbn.app`), manifest permissions and signature checked with
   `aapt2`/`apksigner`. The app's standalone mode was tested in Chromium with a simulated Capacitor runtime (real route
   computed on-device, 0 server requests). **Not yet installed on a physical Android phone or emulator.**
-- Desktop: the packaged Linux build was launched (Xvfb): built-in server started on 127.0.0.1, 3D map rendered,
-  live geocoding worked. Windows `SSBN.exe` is a valid PE32+ x64 GUI executable built from the same app files;
+- Desktop: the packaged Linux build (`linux-unpacked/ssbn`) was launched under Xvfb: origin `ssbn://app`, API 200,
+  OPFS available, About shows the SSBN branding. The same app code run with `electron .` passed the desktop offline test
+  9/9 (`tests/e2e/electron-offline.mjs`, see docs/OFFLINE_ACCEPTANCE_TEST_REPORT.md); the full offline test was not repeated
+  on the packaged binary. Windows `SSBN.exe` is a valid PE32+ x64 GUI executable built from the same app files;
   **it has not been run on Windows.**
 
 ## Not included
