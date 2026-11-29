@@ -7,7 +7,8 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&g
 export function toGPX(opts: { name: string; track?: TrackPoint[]; route?: LngLat[]; elevations?: (number | null)[]; waypoints?: { name: string; coord: LngLat }[] }): string {
   const parts = [`<?xml version="1.0" encoding="UTF-8"?>`,
     `<gpx version="1.1" creator="SSBN" xmlns="http://www.topografix.com/GPX/1/1">`,
-    `<metadata><name>${esc(opts.name)}</name><time>${new Date().toISOString()}</time></metadata>`];
+    // Planned route geometry is derived from OpenStreetMap data (ODbL); a recorded GPS track belongs to the user.
+    `<metadata><name>${esc(opts.name)}</name>${opts.route?.length ? '<copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/1-0/</license></copyright>' : ''}<time>${new Date().toISOString()}</time></metadata>`];
   for (const w of opts.waypoints ?? []) parts.push(`<wpt lat="${w.coord[1]}" lon="${w.coord[0]}"><name>${esc(w.name)}</name></wpt>`);
   if (opts.route?.length) {
     parts.push(`<rte><name>${esc(opts.name)} (planned)</name>`);
