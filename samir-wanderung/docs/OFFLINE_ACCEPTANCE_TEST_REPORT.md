@@ -9,7 +9,9 @@ Script: `tests/e2e/offline-acceptance.mjs`.
 * Every request to a host other than the local app origin is recorded.
 * Raw results: `docs/samples/offline-acceptance-run1.json`, `offline-acceptance-run2.json`. Screenshots: `docs/screenshots/offline/`.
 
-## Results — run 2 (final build): **15 / 15 passed**, 711 s
+## Results — run 2: **15 / 15 passed**, 711 s
+
+**Run 3 on the final build** (after the router, desktop and no-internet changes): **15 / 15 passed again**, 543 s, 0 external requests. The numbers are identical except the video size (6.8 MB). Raw result: `docs/samples/offline-acceptance-run3.json`.
 
 | # | Step | Result | Evidence |
 |---|---|---|---|
