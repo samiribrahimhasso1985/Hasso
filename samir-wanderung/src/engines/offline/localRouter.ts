@@ -8,7 +8,7 @@ import { elevationStats, estimateDifficulty, hikingTimeHours } from '../route/st
 import type { Place, Route, RouteRequest, RouteType } from '../route/types';
 import { readGzipJson } from './packageStore';
 import { activePackage, localElevation } from './localMap';
-import type { OfflinePackageRecord } from '../storage/db';
+import { PackagesDb, type OfflinePackageRecord } from '../storage/db';
 
 interface RawGraph { nodes: number[]; edges: [number, number, number, number, number, number, number, number][]; geom: number[]; ways: [string | null, string | null, string | null, string | null, number, number][] }
 interface Graph { raw: RawGraph; n: number; adjStart: Int32Array; adjEdge: Int32Array; grid: Map<string, number[]>; cell: number }
@@ -46,10 +46,13 @@ export function nearestVertex(g: Graph, p: LngLat, maxM = 500): { v: number; d: 
   return best;
 }
 
+/** Difficulty of a way for route-type limits: OSM sac_scale; a via ferrata without sac_scale counts as the hardest grade. */
+export function waySac(way: RawGraph['ways'][number]): number {
+  const sac = way[2]; if (sac) return SAC.indexOf(sac) + 1;
+  return way[1] === 'via_ferrata' ? 6 : 0;
+}
 function edgeAllowed(g: Graph, ei: number, type: RouteType): boolean {
-  const sac = g.raw.ways[g.raw.edges[ei][4]][2];
-  const idx = sac ? SAC.indexOf(sac) + 1 : 0;
-  return idx <= MAX_SAC[type];
+  return waySac(g.raw.ways[g.raw.edges[ei][4]]) <= MAX_SAC[type];
 }
 
 /** A* shortest path by cost; returns ordered edge list with direction. */
@@ -91,7 +94,7 @@ async function toRoute(pkg: OfflinePackageRecord, g: Graph, legs: [number, boole
   for (const leg of legs) {
     for (const [ei, fw] of leg) {
       const c = edgeCoords(g, ei, fw); coords.push(...(coords.length ? c.slice(1) : c));
-      const sac = g.raw.ways[g.raw.edges[ei][4]][2]; if (sac) maxSac = Math.max(maxSac ?? 0, SAC.indexOf(sac) + 1);
+      const ws = waySac(g.raw.ways[g.raw.edges[ei][4]]); if (ws) maxSac = Math.max(maxSac ?? 0, ws);
     }
     waypointDistances.push(cumulativeDistances(coords).at(-1) ?? 0);
   }
@@ -117,9 +120,13 @@ async function toRoute(pkg: OfflinePackageRecord, g: Graph, legs: [number, boole
 export async function offlineRoutes(req: RouteRequest): Promise<Route[]> {
   const pts = req.points.map((p: Place) => p.coord);
   if (req.roundTrip && pts.length >= 2) pts.push(pts[0]);
-  const pkg = await activePackage(); if (!pkg) throw new OfflineRoutingError('no_offline_package');
-  const [w, s, e, n] = pkg.manifest.bbox;
-  if (pts.some(([x, y]) => x < w || x > e || y < s || y > n)) throw new OfflineRoutingError('point_outside_downloaded_area');
+  // Use a ready package whose area contains every point (prefer the active one); never mix packages.
+  const inside = (p: OfflinePackageRecord) => { const [w, s, e, n] = p.manifest.bbox; return pts.every(([x, y]) => x >= w && x <= e && y >= s && y <= n); };
+  const active = await activePackage();
+  const ready = (await PackagesDb.list()).filter((p) => p.status === 'ready');
+  if (!active && !ready.length) throw new OfflineRoutingError('no_offline_package');
+  const pkg = active && inside(active) ? active : ready.find(inside);
+  if (!pkg) throw new OfflineRoutingError('point_outside_downloaded_area');
   const g = await loadGraph(pkg.id);
   const vs = pts.map((p) => nearestVertex(g, p));
   if (vs.some((v) => !v)) throw new OfflineRoutingError('no_path_near_point');

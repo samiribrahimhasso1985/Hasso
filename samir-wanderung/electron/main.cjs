@@ -4,7 +4,7 @@ const { app, BrowserWindow, session, shell, Menu, net, protocol } = require('ele
 
 // Stable app origin ssbn://app — the embedded server's port changes on every start, and IndexedDB/OPFS
 // (offline map packages, journeys, videos) are keyed by origin, so the window must not use http://127.0.0.1:<port>.
-protocol.registerSchemesAsPrivileged([{ scheme: 'ssbn', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: false } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'ssbn', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, codeCache: true } }]);
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -25,9 +25,14 @@ async function createWindow() {
   const backend = `http://127.0.0.1:${port}`;
   const origin = 'ssbn://app';
   // Every ssbn://app/... request is answered by the embedded server (method, headers incl. Range, body passed through).
-  protocol.handle('ssbn', (req) => {
+  protocol.handle('ssbn', async (req) => {
     const u = new URL(req.url);
-    return net.fetch(backend + u.pathname + u.search, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
+    try {
+      // Forward only what the server needs; browser-set headers (Origin, Sec-Fetch-*) make net.fetch reject module/CSS loads.
+      const headers = {};
+      for (const h of ['range', 'content-type', 'accept', 'accept-language', 'if-none-match']) { const v = req.headers.get(h); if (v) headers[h] = v; }
+      return await net.fetch(backend + u.pathname + u.search, { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
+    } catch (e) { console.error('[ssbn protocol]', u.pathname, e); return new Response('protocol error', { status: 502 }); }
   });
 
   // Only grant what the app needs, and only to our own origin.

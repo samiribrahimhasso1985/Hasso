@@ -26,3 +26,4 @@ declare class AudioEncoder {
   readonly state: 'unconfigured' | 'configured' | 'closed';
 }
 declare const __APP_VERSION__: string;
+declare module 'pngjs';
