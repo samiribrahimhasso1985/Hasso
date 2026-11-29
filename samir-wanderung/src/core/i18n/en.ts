@@ -239,6 +239,7 @@ export const en = {
   'safety.addItem': 'Add item',
 
   'offline.title': 'Offline Maps',
+  'offline.suggest': "The online map cannot be loaded. You have downloaded map packages — switch to Offline Mode to use them.",
   'offline.builderUnavailable': "This installation cannot build map packages (missing: {m}). Packages are built by an SSBN server — set its address in Settings → Server, then download here.",
   'offline.download': 'Download current view',
   'offline.regions': 'Downloaded regions',

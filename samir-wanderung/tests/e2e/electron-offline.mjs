@@ -21,7 +21,7 @@ const results = [];
 const rec = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 async function step(name, fn) { try { rec(name, true, (await fn()) ?? ''); } catch (e) { rec(name, false, String(e.message).split('\n')[0].slice(0, 300)); } }
 const ELECTRON = require('electron'); // path to the project's Electron binary
-const launch = () => electron.launch({ executablePath: ELECTRON, args: ['.', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], env: { ...process.env, HOME, XDG_CONFIG_HOME: `${HOME}/.config`, NODE_USE_ENV_PROXY: '1' }, timeout: 120000 });
+const launch = (extra = []) => electron.launch({ executablePath: ELECTRON, args: ['.', ...extra, '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], env: { ...process.env, HOME, XDG_CONFIG_HOME: `${HOME}/.config`, NODE_USE_ENV_PROXY: '1' }, timeout: 120000 });
 const colours = async (page) => { const png = PNG.sync.read(await page.locator('[data-testid=map]').first().screenshot()); const s = new Set(); for (let i = 0; i < png.data.length; i += 28) s.add((png.data[i] >> 4) << 8 | (png.data[i + 1] >> 4) << 4 | png.data[i + 2] >> 4); return s.size; };
 
 let app = await launch(); let page = await app.firstWindow(); page.setDefaultTimeout(90000);
@@ -64,20 +64,34 @@ await step('After restart: package still present (origin stable across launches)
   await page.getByRole('button', { name: 'Verify' }).first().click(); await page.waitForSelector('text=SHA-256 OK', { timeout: 60000 });
   return 'ready + SHA-256 verified after relaunch';
 });
-await step('Network disabled (Chromium network emulation) — map from package in Offline Mode', async () => {
-  await app.evaluate(({ session }) => session.defaultSession.enableNetworkEmulation({ offline: true }));
+await app.close();
+// No internet: every external request goes to an unreachable proxy (loopback — the app's own embedded server — stays
+// reachable, like Wi-Fi without internet). navigator.onLine stays true, so the app must detect the failure itself.
+const external = [];
+// loopback (the app's embedded server) is bypassed by default
+app = await launch(['--proxy-server=http://127.0.0.1:9']); page = await app.firstWindow(); page.setDefaultTimeout(90000);
+let offlineOn = false; const before = [];
+// Every external request *issued* (not only finished) is recorded; after Offline Mode is on there must be none.
+page.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.hostname !== '127.0.0.1') (offlineOn ? external : before).push(r.url()); });
+await step('No internet — app detects failing map, offers Offline Mode, map from package', async () => {
+  await page.waitForSelector('[data-testid=lang-select]');
   await page.evaluate(() => { location.hash = '#/planner'; });
+  // Electron's network emulation does not change navigator.onLine (like Wi-Fi without internet): the app must notice
+  // that the online map fails and offer Offline Mode.
+  await page.waitForSelector('[data-testid=suggest-offline]', { timeout: 60000 });
+  await page.click('[data-testid=suggest-offline-on]'); offlineOn = true;
   await page.waitForSelector('[data-testid=offline-map-badge]', { timeout: 60000 }); await page.waitForTimeout(8000);
   const n = await colours(page); await page.screenshot({ path: `${OUT}/02-desktop-offline-map.png` });
   if (n < 20) throw new Error(`map empty (${n})`);
   const online = await page.evaluate(() => navigator.onLine);
-  return `navigator.onLine=${online}; ${n} colours; ${await page.locator('[data-testid=offline-map-badge]').innerText()}`;
+  return `navigator.onLine=${online} (unchanged); suggestion shown and accepted; ${n} colours; ${await page.locator('[data-testid=offline-map-badge]').innerText()}`;
 });
 await step('Reload of the app window while network is disabled', async () => {
   await page.reload(); await page.waitForSelector('text=SSBN', { timeout: 60000 });
   await page.evaluate(() => { location.hash = '#/planner'; }); await page.waitForSelector('[data-testid=offline-map-badge]', { timeout: 60000 });
   return 'app shell served by the embedded local server';
 });
+await step('No external request issued while Offline Mode was active', async () => { if (external.length) throw new Error(`${external.length}: ` + external.slice(0, 3).join(', ')); return `0 requests after switching on (${before.length} failed online attempts before detection)`; });
 await app.close();
 writeFileSync('test-results/electron-offline.json', JSON.stringify({ at: new Date().toISOString(), results }, null, 2));
 console.log(`${results.filter((r) => r.ok).length}/${results.length} passed`);

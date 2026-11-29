@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-29T16:47:01.798Z",
+  "results": [
+    {
+      "name": "App opens on the stable origin ssbn://app",
+      "ok": true,
+      "detail": "ssbn://app ssbn://app/"
+    },
+    {
+      "name": "API reachable through the ssbn:// protocol",
+      "ok": true,
+      "detail": "GET /api/trails-db/countries → 200"
+    },
+    {
+      "name": "OPFS available (secure context)",
+      "ok": true,
+      "detail": "isSecureContext + navigator.storage.getDirectory()"
+    },
+    {
+      "name": "Configure SSBN server address (Settings → Server) and reach it via CORS",
+      "ok": true,
+      "detail": "http://127.0.0.1:8787 → {\"builder\":{\"at\":1795970726731,\"available\":true,\"missing\":[]}}"
+    },
+    {
+      "name": "Download a map package in the desktop app",
+      "ok": true,
+      "detail": "Desktop test package● active 6.4 MB ready · Standard (hiking detail, z≤14) · 8.3 km² · 9 routes · 191 graph edges OSM data: AT 2026-11-29 · verified 11/29/2026,"
+    },
+    {
+      "name": "After restart: package still present (origin stable across launches)",
+      "ok": true,
+      "detail": "ready + SHA-256 verified after relaunch"
+    },
+    {
+      "name": "No internet — app detects failing map, offers Offline Mode, map from package",
+      "ok": true,
+      "detail": "navigator.onLine=true (unchanged); suggestion shown and accepted; 142 colours; ● Offline Mode · Desktop test package"
+    },
+    {
+      "name": "Reload of the app window while network is disabled",
+      "ok": true,
+      "detail": "app shell served by the embedded local server"
+    },
+    {
+      "name": "No external request issued while Offline Mode was active",
+      "ok": true,
+      "detail": "0 requests after switching on (72 failed online attempts before detection)"
+    }
+  ]
+}

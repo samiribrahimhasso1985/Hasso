@@ -4,6 +4,7 @@ import { useI18n } from '../core/i18n';
 import { useStore } from '../core/store';
 import type { LngLat } from '../engines/route/geo';
 import { useOfflineMode, useTheme } from '../core/useModes';
+import { setUserOfflineMode } from '../core/offlineMode';
 import { autoStyle, NoOfflinePackageError } from '../engines/map/autoStyle';
 
 /**
@@ -24,6 +25,7 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
   const [offline] = useOfflineMode();
   const [theme] = useTheme();
   const [offlineState, setOfflineState] = useState<'none' | 'nopkg' | string>('none');
+  const [suggestOffline, setSuggestOffline] = useState(false);
 
   useEffect(() => {
     if (noGl || !ref.current) return;
@@ -39,6 +41,19 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
       engine = new MapEngine({ container: ref.current, center: o.center, zoom, pitch, preserveDrawingBuffer, lowPower: settings.lowPower, style: o.style, offline: o.offline, theme: o.theme });
       engineRef.current = engine;
       engine.setTerrainErrorHandler(() => setTerrainErr(true));
+      if (!o.offline) {
+        // Device says "online" but the map cannot load (no internet behind Wi-Fi, captive portal…):
+        // if a downloaded package exists, offer Offline Mode instead of showing an empty map.
+        // Style may still come from the HTTP cache, so count load errors (style, tiles, terrain) instead.
+        const e0 = engine; let errors = 0; let asked = false;
+        const check = async () => {
+          if (!alive || asked) return; asked = true;
+          const { PackagesDb } = await import('../engines/storage/db');
+          if (alive && (await PackagesDb.list()).some((p) => p.status === 'ready')) setSuggestOffline(true);
+        };
+        e0.map.on('error', () => { if (++errors >= 3) void check(); });
+        setTimeout(() => { if (!e0.map.isStyleLoaded()) void check(); }, 10000);
+      }
       await engine.ready();
       if (!alive) return;
       engine.setMode(settings.lowPower ? 'flat' : mode === 'satellite' && offline ? 'terrain' : mode);
@@ -70,6 +85,9 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
           </div>
         </div>
       )}
+      {!offline && suggestOffline && <div className="absolute inset-x-3 top-14 z-20 glass p-3 text-xs text-amber-100 flex items-center gap-2" role="alert" data-testid="suggest-offline">
+        <span className="flex-1">{t('offline.suggest')}</span>
+        <button className="btn btn-chip" data-testid="suggest-offline-on" onClick={() => setUserOfflineMode(true)}>{t('offline.modeOn')}</button></div>}
       {offline && offlineState === 'nopkg' && <div className="absolute inset-0 z-10 grid place-items-center p-6 text-center bg-ink-950/80" data-testid="offline-no-package"><div className="glass p-4 max-w-sm text-sm text-amber-100">{t('offline.noPackage')}</div></div>}
       {offline && offlineState === 'error' && <div className="absolute inset-0 z-10 grid place-items-center p-6 text-center bg-ink-950/80"><div className="glass p-4 max-w-sm text-sm text-red-200">{t('offline.packageError')}</div></div>}
       {offline && offlineState !== 'none' && offlineState !== 'nopkg' && offlineState !== 'error' && <div className="absolute top-3 start-3 z-10 glass px-2 py-1 text-[11px] text-amber-200" data-testid="offline-map-badge">● {t('offline.modeOn')} · {offlineState}</div>}

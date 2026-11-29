@@ -1,6 +1,6 @@
 # Offline acceptance test — report
 
-> **Status: passed in desktop Chromium (web/PWA) and partially in the desktop app. NOT yet run on a real target device (Android phone).**
+> **Status: passed in desktop Chromium (web/PWA, 15/15) and in the desktop app (Electron, 9/9). NOT yet run on a real target device (Android phone).**
 > Following the project rule, offline functionality is **not marked complete** until these steps pass on a real phone.
 
 Script: `tests/e2e/offline-acceptance.mjs`.
@@ -37,7 +37,28 @@ The three failures were real findings, all fixed before run 2:
 
 ## Desktop app (Electron)
 
-DESKTOP_RESULTS_PLACEHOLDER
+Script: `tests/e2e/electron-offline.mjs` (Electron 37, Xvfb, SwiftShader). Raw result: `docs/samples/electron-offline.json`. **9 / 9 passed.**
+
+| Step | Result |
+|---|---|
+| App opens on the **stable origin `ssbn://app`** | PASS |
+| API reachable through the `ssbn://` protocol | PASS: `/api/trails-db/countries` → 200 |
+| OPFS available (secure context) | PASS |
+| Configure an SSBN server address (Settings → Server), reached via CORS | PASS |
+| Download a map package in the desktop app | PASS: 8.3 km², 6.4 MB, ready + verified |
+| **After an app restart the package is still there** (same origin) | PASS: ready + SHA-256 verified after relaunch |
+| No internet (external requests to an unreachable proxy; `navigator.onLine` stays `true`) → app detects the failing map, offers Offline Mode → map from package | PASS: 142 colours, “● Offline Mode · Desktop test package” |
+| Reload the window without internet | PASS: app shell served by the embedded local server |
+| No external request while Offline Mode is active | PASS: 0 (72 failed online attempts *before* detection, as expected) |
+
+Defects found by this test and fixed:
+1. **Unstable origin.** The window used `http://127.0.0.1:<random port>`, so IndexedDB/OPFS data would vanish on every start. Now `ssbn://app`.
+2. The `ssbn://` protocol handler forwarded browser headers (Origin, Sec-Fetch-*), so `net.fetch` rejected module and CSS loads and the app never left the splash screen. Now only required headers are forwarded, and the scheme is CORS-enabled.
+3. **Package builder never started inside Electron** (`process.execPath` is Electron), and the job stayed “queued” forever. Now `ELECTRON_RUN_AS_NODE=1`, and a crashed builder marks the job failed.
+4. The SSBN server sent no CORS headers, so the desktop app could not use a remote server. A strict allowlist was added (`ssbn://app`, Capacitor origins, `CORS_ORIGINS`).
+5. With Wi-Fi but no internet (`navigator.onLine === true`) the map stayed empty. The map now detects repeated load errors and offers Offline Mode when a package exists.
+
+The desktop app cannot build packages by itself on a normal PC (no osmium/PostGIS/extracts). It now says so (`/api/offline/capabilities`) and uses a configured SSBN server. The installer itself (NSIS) could not be built in this environment (Wine fails), so the test ran the unpacked app.
 
 ## Android (Capacitor APK)
 

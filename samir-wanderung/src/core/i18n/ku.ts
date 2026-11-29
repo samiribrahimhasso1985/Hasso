@@ -47,6 +47,7 @@ export const ku: Partial<Record<TKey, string>> = {
   'safety.title': 'Navenda Ewlehiya Çiyayan', 'safety.emergency': 'Agahiyên awarte', 'safety.battery': 'Pîl', 'safety.emergencyNumber': 'Hejmara awarte',
   'safety.noRescue': 'SSBN ne xizmeta rizgarkirinê ye. Peyam tenê têne amadekirin — tu bi xwe dişînî.',
   'offline.title': 'Nexşeyên Offline', 'offline.download': 'Dîmena niha daxe',
+  'offline.suggest': "Nexşeya serhêl bar nabe. Te pakêtên nexşeyê daxistine — derbasî moda negirêdayî bibe da ku wan bikar bînî.",
   'offline.builderUnavailable': "Ev sazkirin nikare pakêtên nexşeyê ava bike (kêm e: {m}). Pakêtan serverek SSBN ava dike — navnîşana wî di Mîheng → Server de binivîse, paşê li vir daxe.",
   'offline.noPackage': "Moda negirêdayî vekirî ye, lê tu pakêta nexşeyê ya piştrastkirî vê herêmê nagire. Dema girêdayî yî, ji “Nexşeyên negirêdayî” yek daxe.",
   'offline.packageError': "Pakêta nexşeyê nehat vekirin. Di Nexşeyên negirêdayî de “Piştrast bike” bixebitîne.",
