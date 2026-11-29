@@ -22,35 +22,40 @@ export function validatePolygon(p) {
 
 // Average tile sizes measured from real downloads (bytes), refined from built packages.
 const AVG = { vector: [0, 2000, 2000, 3000, 6000, 12000, 20000, 28000, 34000, 38000, 40000, 42000, 36000, 30000, 24000], dem: 95000 };
-function learnedAverages() {
-  const samples = { vector: [], dem: [] };
+/** Byte-weighted averages from built packages (total bytes / total tiles, total data bytes / total km²). */
+export function learnedAverages(exclude = null) {
+  const t = { vB: 0, vN: 0, dB: 0, dN: 0, dataB: 0, km2: 0, n: 0 }; const perZoom = { vector: {}, dem: {} };
   for (const id of existsSync(PKG) ? readdirSync(PKG) : []) {
+    if (id === exclude) continue;
     const f = join(PKG, id, 'manifest.json'); if (!existsSync(f)) continue;
-    const m = JSON.parse(readFileSync(f, 'utf8'));
-    const v = m.files.find((x) => x.name === 'vector.pmtiles'), d = m.files.find((x) => x.name === 'dem.pmtiles');
-    if (v && m.counts.vectorTiles) samples.vector.push(v.bytes / m.counts.vectorTiles);
-    if (d && m.counts.demTiles) samples.dem.push(d.bytes / m.counts.demTiles);
+    const m = JSON.parse(readFileSync(f, 'utf8')); const size = (n) => m.files.filter((x) => n(x.name)).reduce((a, x) => a + x.bytes, 0);
+    t.vB += size((n) => n === 'vector.pmtiles'); t.vN += m.counts.vectorTiles;
+    t.dB += size((n) => n === 'dem.pmtiles'); t.dN += m.counts.demTiles;
+    const area = Number.isFinite(m.areaKm2) && m.areaKm2 > 0 ? m.areaKm2 : areaKm2(m.polygon);
+    t.dataB += size((n) => /^(trails|graph|search)/.test(n)); t.km2 += area; t.n++;
+    for (const k of ['vector', 'dem']) for (const [z, [cnt, b]] of Object.entries(m.zoomStats?.[k] ?? {})) { const s = perZoom[k][z] ??= [0, 0]; s[0] += cnt; s[1] += b; }
   }
-  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
-  return { vectorPerTile: avg(samples.vector), demPerTile: avg(samples.dem), basedOn: samples.vector.length };
+  const avgZ = (k) => Object.fromEntries(Object.entries(perZoom[k]).map(([z, [c, b]]) => [z, b / c]));
+  return { vectorPerTile: t.vN ? t.vB / t.vN : null, demPerTile: t.dN ? t.dB / t.dN : null, dataPerKm2: t.km2 ? t.dataB / t.km2 : null, vectorZ: avgZ('vector'), demZ: avgZ('dem'), basedOn: t.n };
 }
 
-export function estimate({ polygon, level }) {
+export function estimate({ polygon, level }, exclude = null) {
   const L = LEVELS[level]; if (!L) throw new HttpError(400, 'invalid_level');
   const poly = validatePolygon(polygon);
   const area = areaKm2(poly);
   const vt = tileCover(poly, L.vectorMax), dt = tileCover(poly, L.demMax);
-  const learned = learnedAverages();
-  const vBytes = learned.vectorPerTile ? vt.length * learned.vectorPerTile : vt.reduce((a, [z]) => a + (AVG.vector[z] ?? 30000), 0);
-  const dBytes = dt.length * (learned.demPerTile ?? AVG.dem);
+  const learned = learnedAverages(exclude);
+  // Per-zoom average tile size (learned from built packages, else defaults): low zooms are few but large tiles.
+  const vBytes = vt.reduce((a, [z]) => a + (learned.vectorZ[z] ?? learned.vectorPerTile ?? AVG.vector[z] ?? 30000), 0);
+  const dBytes = dt.reduce((a, [z]) => a + (learned.demZ[z] ?? learned.demPerTile ?? AVG.dem), 0);
   // Trail data + graph + search scale with area; factor from built packages (~ bytes per km²), conservative default.
-  const dataBytes = area * 60_000;
+  const dataBytes = area * (learned.dataPerKm2 ?? 60_000);
   const total = vBytes + dBytes + dataBytes + 1_500_000;
   return {
     level, levelLabel: L.label, areaKm2: Math.round(area * 10) / 10, maxAreaKm2: L.maxAreaKm2, allowed: area <= L.maxAreaKm2,
     tiles: { vector: vt.length, dem: dt.length }, zoom: { vector: L.vectorMax, dem: L.demMax },
     bytes: { vector: Math.round(vBytes), dem: Math.round(dBytes), trailsGraphSearch: Math.round(dataBytes), assets: 1_500_000, total: Math.round(total) },
-    method: learned.basedOn ? `average tile sizes from ${learned.basedOn} built package(s)` : 'default average tile sizes (no package built yet)',
+    method: learned.basedOn ? `byte-weighted averages from ${learned.basedOn} built package(s); real size varies with map density (towns, lakes) — expect roughly ±50%` : 'default average tile sizes (no package built yet)',
     warning: total > 300e6 ? 'Large download (> 300 MB). Use Wi-Fi and check free storage.' : null,
   };
 }

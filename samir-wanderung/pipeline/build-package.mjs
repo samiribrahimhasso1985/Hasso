@@ -70,6 +70,7 @@ async function main(spec) {
   const OUT = join(DATA, 'packages', spec.id); const TMP = join(OUT, 'tmp'); mkdirSync(TMP, { recursive: true });
   const progress = (step, done = 0, total = 0, extra = {}) => writeFileSync(join(OUT, 'progress.json'), JSON.stringify({ step, done, total, at: new Date().toISOString(), ...extra }));
   const area = areaKm2(spec.polygon);
+  const zoomStats = {}; // bytes per zoom level { z: [tiles, bytes] } — used to improve size estimates
   if (area > L.maxAreaKm2) { progress('failed', 0, 0, { error: `area ${Math.round(area)} km² exceeds ${L.maxAreaKm2} km² for level ${spec.level}` }); process.exit(1); }
   try {
     writeFileSync(join(TMP, 'polygon.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: spec.polygon }] }));
@@ -80,14 +81,14 @@ async function main(spec) {
     const vtiles = tileCover(spec.polygon, Math.min(L.vectorMax, tj.maxzoom ?? 14));
     progress('vector tiles', 0, vtiles.length);
     const vMb = join(TMP, 'vector.mbtiles');
-    await tilesToMbtiles(vtiles, (z, x, y) => tj.tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y), vMb, { name: 'OpenFreeMap vector', format: 'pbf', json: JSON.stringify({ vector_layers: tj.vector_layers }), attribution: tj.attribution ?? '© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors' }, true, (d) => progress('vector tiles', d, vtiles.length));
+    zoomStats.vector = await tilesToMbtiles(vtiles, (z, x, y) => tj.tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y), vMb, { name: 'OpenFreeMap vector', format: 'pbf', json: JSON.stringify({ vector_layers: tj.vector_layers }), attribution: tj.attribution ?? '© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors' }, true, (d) => progress('vector tiles', d, vtiles.length));
     files['vector.pmtiles'] = convert(vMb, join(OUT, 'vector.pmtiles'));
 
     // 2. DEM tiles
     const dtiles = tileCover(spec.polygon, L.demMax);
     progress('elevation tiles', 0, dtiles.length);
     const dMb = join(TMP, 'dem.mbtiles');
-    await tilesToMbtiles(dtiles, (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`, dMb, { name: 'Terrain Tiles (Terrarium)', format: 'png', attribution: 'Terrain Tiles: Mapzen/Tilezen on AWS Open Data (SRTM, GMTED, ETOPO1, USGS NED, …)', encoding: 'terrarium' }, false, (d) => progress('elevation tiles', d, dtiles.length));
+    zoomStats.dem = await tilesToMbtiles(dtiles, (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`, dMb, { name: 'Terrain Tiles (Terrarium)', format: 'png', attribution: 'Terrain Tiles: Mapzen/Tilezen on AWS Open Data (SRTM, GMTED, ETOPO1, USGS NED, …)', encoding: 'terrarium' }, false, (d) => progress('elevation tiles', d, dtiles.length));
     files['dem.pmtiles'] = convert(dMb, join(OUT, 'dem.pmtiles'));
 
     // 3. trail data from PostGIS (clipped to the polygon)
@@ -171,7 +172,7 @@ async function main(spec) {
     progress('verifying');
     const manifest = {
       format: 'ssbn-offline-package', version: 1, id: spec.id, name: spec.name, level: spec.level, levelLabel: L.label, createdAt: new Date().toISOString(),
-      polygon: spec.polygon, bbox: bboxOf(spec.polygon), areaKm2: Math.round(area * 10) / 10, zoom: { vector: [0, Math.min(L.vectorMax, tj.maxzoom ?? 14)], dem: [0, L.demMax] },
+      zoomStats, polygon: spec.polygon, bbox: bboxOf(spec.polygon), areaKm2: Math.round(area * 10) / 10, zoom: { vector: [0, Math.min(L.vectorMax, tj.maxzoom ?? 14)], dem: [0, L.demMax] },
       countries: countries.map((c) => ({ code: c.code, osmDataTimestamp: c.ts || null })),
       counts: { vectorTiles: vtiles.length, demTiles: dtiles.length, routes: trailCounts[0], trailSegments: trailCounts[1], graphNodes: graph.nodes.length / 2, graphEdges: graph.edges.length, searchEntries: searchUnique.length },
       files: Object.keys(files).map((name) => ({ name, bytes: statSync(join(OUT, name)).size, sha256: sha256(join(OUT, name)) })),
@@ -208,12 +209,12 @@ async function tilesToMbtiles(tiles, urlOf, file, meta, gzip, onProgress) {
   db.exec('CREATE TABLE metadata (name text, value text); CREATE TABLE tiles (zoom_level integer, tile_column integer, tile_row integer, tile_data blob); CREATE UNIQUE INDEX tile_index ON tiles (zoom_level, tile_column, tile_row);');
   const ins = db.prepare('INSERT OR REPLACE INTO tiles VALUES (?, ?, ?, ?)');
   const ring = null; void ring;
-  let done = 0, i = 0, failed = 0;
+  let done = 0, i = 0, failed = 0; const byZoom = {};
   const worker = async () => {
     while (i < tiles.length) {
       const [z, x, y] = tiles[i++];
       const r = await fetchRetry(urlOf(z, x, y), true).catch(() => null);
-      if (r && r.status === 200) { let buf = Buffer.from(await r.arrayBuffer()); if (buf.length) { if (gzip && !(buf[0] === 0x1f && buf[1] === 0x8b)) buf = gzipSync(buf); ins.run(z, x, 2 ** z - 1 - y, buf); } }
+      if (r && r.status === 200) { let buf = Buffer.from(await r.arrayBuffer()); if (buf.length) { if (gzip && !(buf[0] === 0x1f && buf[1] === 0x8b)) buf = gzipSync(buf); ins.run(z, x, 2 ** z - 1 - y, buf); const s = byZoom[z] ??= [0, 0]; s[0]++; s[1] += buf.length; } }
       else if (!r) failed++;
       if (++done % 200 === 0) onProgress(done);
     }
@@ -226,6 +227,7 @@ async function tilesToMbtiles(tiles, urlOf, file, meta, gzip, onProgress) {
   const md = { ...meta, minzoom: '0', maxzoom: String(maxZ), bounds: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)].join(','), type: 'baselayer' };
   const mi = db.prepare('INSERT INTO metadata VALUES (?, ?)'); for (const [k, v] of Object.entries(md)) mi.run(k, String(v));
   db.close(); onProgress(done);
+  return byZoom;
 }
 function centroid(g) {
   if (g.type === 'Point') return g.coordinates;

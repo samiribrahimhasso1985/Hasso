@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-29T08:51:27.846Z",
+  "durationS": 724,
+  "passed": 12,
+  "failed": 3,
+  "results": [
+    {
+      "step": 1,
+      "name": "Download a map package while online (Offline Map Manager UI)",
+      "ok": true,
+      "detail": "8.3 km²  → actual pkg_mx1l8p5e_aab558: 6.44 MB, null km², 27 vector + 14 DEM tiles, 9 routes, 191 graph edges, 22 search entries"
+    },
+    {
+      "step": 2,
+      "name": "Close the application",
+      "ok": true,
+      "detail": "browser context closed"
+    },
+    {
+      "step": 3,
+      "name": "Disable network access",
+      "ok": true,
+      "detail": "context offline; navigator.onLine before load: false"
+    },
+    {
+      "step": 4,
+      "name": "Reopen the application without internet",
+      "ok": true,
+      "detail": "app shell served by the service worker precache"
+    },
+    {
+      "step": 5,
+      "name": "Open the downloaded map (local PMTiles from OPFS)",
+      "ok": false,
+      "detail": "map canvas looks empty (1 colours)"
+    },
+    {
+      "step": 6,
+      "name": "Search a downloaded place (local search index)",
+      "ok": true,
+      "detail": "Schafberg ▲ 1783 m Schafberg · peak · 1783 m (offline package)"
+    },
+    {
+      "step": 7,
+      "name": "Select a trail / view trail information offline",
+      "ok": true,
+      "detail": "9 routes in package; detail: Voralpenweg 04 (West: von Wilhelmsburg bis Salzburg) NETWORK nwn REF 04 FULL LENGTH (OSM) 334.4 km INSIDE PACKAGE 6.6 km clipped at package boundary MAX SAC SCA"
+    },
+    {
+      "step": 8,
+      "name": "Calculate a route offline (downloaded foot graph)",
+      "ok": true,
+      "detail": "Route details DISTANCE 1.34 km EST. HIKING TIME 1 h 35 min estimate ASCENT 384 m DESCENT 68 m MIN. ELEVATION 1461 m MAX. ELEVATION 1778 m DIFFICULTY (ESTIMATED) Alpine / demanding OSM sac_scale max 4 ROUTING Offline grap"
+    },
+    {
+      "step": 9,
+      "name": "Use GPS without internet (emulated position)",
+      "ok": true,
+      "detail": "position fix shown (geolocation emulated by the test harness — not real satellite GPS)"
+    },
+    {
+      "step": 10,
+      "name": "Record and save a journey offline",
+      "ok": true,
+      "detail": "off-route detected; rerouted on offline graph; 1 recorded journey(s) saved locally"
+    },
+    {
+      "step": 11,
+      "name": "View the downloaded area in 3D terrain (package DEM)",
+      "ok": false,
+      "detail": "3D view empty (1)"
+    },
+    {
+      "step": 12,
+      "name": "Generate a video offline from local assets, save it and play it",
+      "ok": true,
+      "detail": "Video ready: 6.7 MB · 315 frames · H.264 High (avc1.640028) + OPUS Download MP4 ▣ Save to device library (plays offline) — saved to OPFS and played back"
+    },
+    {
+      "step": 13,
+      "name": "Restart the application while still offline",
+      "ok": true,
+      "detail": "reopened offline"
+    },
+    {
+      "step": 14,
+      "name": "Confirm all offline data persists",
+      "ok": true,
+      "detail": "{\"packages\":1,\"journeys\":2,\"videos\":1}; package re-verified (SHA-256) offline; map opens again"
+    },
+    {
+      "step": "net",
+      "name": "No request left the device during offline phases",
+      "ok": false,
+      "detail": "12: fonts.googleapis.com, fonts.gstatic.com"
+    }
+  ],
+  "externalRequests": 12,
+  "environment": "Chromium (Playwright, headless, SwiftShader WebGL) on Linux; persistent profile; network disabled via context.setOffline; geolocation emulated"
+}
