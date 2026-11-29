@@ -9,6 +9,7 @@ const SEED = new URL('./data/atlas-seed.json', import.meta.url);
 try { if (seedExists(SEED)) P.setAtlasSeed(JSON.parse(readSeed(SEED, 'utf8'))); } catch { /* ignore */ }
 import { chat, aiStatus } from './ai.mjs';
 import * as T from './trails.mjs';
+import * as O from './offline.mjs';
 import { openDb, createSocial } from './social.mjs';
 
 const PORT = +(process.env.PORT || 8787);
@@ -62,6 +63,20 @@ const server = createServer(async (req, res) => {
         if (!providerLimiter.take(ip)) throw new HttpError(429, 'rate_limited');
         const body = req.method === 'POST' ? await readJson(req) : undefined;
         return send(res, 200, await PROVIDER_ROUTES[key](query, body));
+      }
+      // ---- Offline map packages
+      if (url.pathname.startsWith('/api/offline/')) {
+        const rest = url.pathname.slice('/api/offline/'.length); let m;
+        if (req.method === 'GET' && (m = rest.match(/^packages\/(pkg_[a-z0-9_]+)\/files\/([a-z.0-9]+)$/))) return O.serveFile(req, res, m[1], m[2]);
+        if (!providerLimiter.take(ip)) throw new HttpError(429, 'rate_limited');
+        if (key === 'POST /api/offline/estimate') return send(res, 200, O.estimate(await readJson(req)));
+        if (key === 'POST /api/offline/packages') return send(res, 201, O.create(await readJson(req)));
+        if (key === 'GET /api/offline/packages') return send(res, 200, { items: O.list() });
+        if (req.method === 'GET' && (m = rest.match(/^packages\/(pkg_[a-z0-9_]+)$/))) return send(res, 200, O.info(m[1]));
+        if (req.method === 'GET' && (m = rest.match(/^packages\/(pkg_[a-z0-9_]+)\/update-check$/))) {
+          const c = await T.countries(); return send(res, 200, await O.updateCheck(m[1], Object.fromEntries(c.countries.map((x) => [x.code, x.data_timestamp]))));
+        }
+        throw new HttpError(404, 'not_found');
       }
       // ---- Europe Hiking Explorer (PostGIS trail database)
       if (req.method === 'GET' && url.pathname.startsWith('/api/trails-db/')) {

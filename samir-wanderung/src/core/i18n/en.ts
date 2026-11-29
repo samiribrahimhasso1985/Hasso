@@ -1,5 +1,6 @@
 export const en = {
-  'brand.tagline': 'EXPLORE THE WORLD. EXPERIENCE THE JOURNEY.',
+  'brand.tagline': 'EXPLORE. NAVIGATE. EXPERIENCE.',
+  'brand.description': 'SMART 3D HIKING & NAVIGATION',
   'nav.home': 'Home',
   'nav.alpine': 'Alpine Demo',
   'nav.trails': 'Europe Hiking Explorer',

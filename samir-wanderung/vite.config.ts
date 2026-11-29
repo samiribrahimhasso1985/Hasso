@@ -24,7 +24,7 @@ export default defineConfig({
       manifest: {
         name: 'SSBN',
         short_name: 'SSBN',
-        description: '3D Hiking & Journey Animation',
+        description: 'SMART 3D HIKING & NAVIGATION — EXPLORE. NAVIGATE. EXPERIENCE.',
         theme_color: '#0b0f12',
         background_color: '#0b0f12',
         display: 'standalone',

@@ -84,6 +84,12 @@ async function enrich(trip: ValhallaTrip, label: Route['label'], signal?: AbortS
 }
 
 export async function calculateRoutes(req: RouteRequest, signal?: AbortSignal): Promise<Route[]> {
+  const { isOffline } = await import('../../core/offlineMode');
+  if (isOffline()) {
+    // Offline: local hiking graph from the downloaded package — never an online service.
+    const { offlineRoutes, OfflineRoutingError } = await import('../offline/localRouter');
+    try { return await offlineRoutes(req); } catch (e) { if (e instanceof OfflineRoutingError) throw new ApiError(404, e.code); throw e; }
+  }
   const locs = routeLocations(req);
   if (locs.length < 2) throw new ApiError(400, 'need_points');
   const body = {

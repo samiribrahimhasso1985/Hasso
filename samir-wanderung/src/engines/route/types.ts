@@ -41,7 +41,7 @@ export interface Route {
   /** Distance along route (m) of each waypoint (start, stops, destination). */
   waypointDistances: number[];
   maneuvers: { instruction: string; lengthKm: number; beginIndex: number }[];
-  provider: 'valhalla';
+  provider: 'valhalla' | 'offline-graph';
   computedAt: string;
 }
 

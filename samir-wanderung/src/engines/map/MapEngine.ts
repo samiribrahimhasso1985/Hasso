@@ -5,7 +5,8 @@
  */
 import maplibregl, { type Map as MLMap, type GeoJSONSource, type LngLatLike } from 'maplibre-gl';
 import mlcontour from 'maplibre-contour';
-import { MAP_STYLE_URL, PROVIDERS, SATELLITE_TILES, TERRAIN_TILES } from '../../config/providers';
+import { PROVIDERS, SATELLITE_TILES, TERRAIN_TILES, styleUrlFor } from '../../config/providers';
+import type { StyleSpecification } from 'maplibre-gl';
 import type { LngLat } from '../route/geo';
 import type { Route } from '../route/types';
 
@@ -21,6 +22,11 @@ export interface MapEngineOptions {
   /** Needed when the canvas is captured for video export. */
   preserveDrawingBuffer?: boolean;
   lowPower?: boolean;
+  /** Map style: URL or (offline) a fully local style object. */
+  style?: string | StyleSpecification;
+  /** Offline: package DEM source already in the style ('pkg-dem'); no remote tiles. */
+  offline?: boolean;
+  theme?: 'day' | 'night';
   /** Fixed device pixel ratio (video export renders at exactly the container size). */
   pixelRatio?: number;
 }
@@ -78,13 +84,15 @@ export class MapEngine {
   private clickListeners = new Set<Listener>();
   private onTerrainError?: () => void;
   private markers: maplibregl.Marker[] = [];
+  readonly offline: boolean;
 
   constructor(opts: MapEngineOptions) {
-    installOfflineProtocol();
+    this.offline = !!opts.offline;
+    if (!this.offline) installOfflineProtocol();
     this.map = new maplibregl.Map({
       container: opts.container,
-      transformRequest: protocolInstalled ? (url: string) => ({ url: toCached(url) }) : undefined,
-      style: MAP_STYLE_URL,
+      transformRequest: protocolInstalled && !opts.offline ? (url: string) => ({ url: toCached(url) }) : undefined,
+      style: opts.style ?? styleUrlFor(opts.theme ?? 'night'),
       center: opts.center ?? [10.99, 47.42],
       zoom: opts.zoom ?? 11,
       pitch: opts.pitch ?? 55,
@@ -107,7 +115,7 @@ export class MapEngine {
     this.map.on('click', (e) => this.clickListeners.forEach((l) => l({ lngLat: [e.lngLat.lng, e.lngLat.lat] })));
     this.map.on('error', (e) => {
       const src = (e as unknown as { sourceId?: string }).sourceId;
-      if (src === 'dem' || src === 'dem-hillshade') {
+      if (src === 'dem' || src === 'dem-hillshade' || src === 'pkg-dem') {
         if (!this.terrainFailed) { this.terrainFailed = true; this.onTerrainError?.(); }
       }
     });
@@ -119,24 +127,28 @@ export class MapEngine {
 
   private installSources() {
     const m = this.map;
-    const dem = getDemSource();
-    m.addSource('dem', { type: 'raster-dem', tiles: [TERRAIN_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: PROVIDERS.terrarium.attribution });
-    m.addSource('dem-hillshade', { type: 'raster-dem', tiles: [TERRAIN_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 15 });
-    m.addSource('satellite', { type: 'raster', tiles: [SATELLITE_TILES], tileSize: 256, maxzoom: 19, attribution: PROVIDERS.esriImagery.attribution });
-    m.addSource('contours', {
-      type: 'vector',
-      tiles: [dem.contourProtocolUrl({ multiplier: 1, thresholds: { 11: [200, 1000], 12: [100, 500], 13: [50, 250], 14: [20, 100] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })],
-      maxzoom: 15,
-    });
-
     const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-    m.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 200 } }, firstSymbol);
-    m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-hillshade', paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#0b1418', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#20343c' } }, firstSymbol);
-    m.addLayer({ id: 'contour-lines', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 11,
-      paint: { 'line-color': 'rgba(20,211,200,0.35)', 'line-width': ['match', ['get', 'level'], 1, 1.1, 0.5] } }, firstSymbol);
-    m.addLayer({ id: 'contour-labels', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 13, filter: ['>', ['get', 'level'], 0],
-      layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' m'], 'text-size': 10, 'text-font': ['Noto Sans Regular'] },
-      paint: { 'text-color': '#7ff3ea', 'text-halo-color': '#0b0f12', 'text-halo-width': 1 } });
+    if (this.offline) {
+      // Offline: terrain + hillshade from the package DEM ('pkg-dem' is part of the local style). No remote sources.
+      m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'pkg-dem', paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#0b1418', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#20343c' } }, firstSymbol);
+    } else {
+      const dem = getDemSource();
+      m.addSource('dem', { type: 'raster-dem', tiles: [TERRAIN_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: PROVIDERS.terrarium.attribution });
+      m.addSource('dem-hillshade', { type: 'raster-dem', tiles: [TERRAIN_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 15 });
+      m.addSource('satellite', { type: 'raster', tiles: [SATELLITE_TILES], tileSize: 256, maxzoom: 19, attribution: PROVIDERS.esriImagery.attribution });
+      m.addSource('contours', {
+        type: 'vector',
+        tiles: [dem.contourProtocolUrl({ multiplier: 1, thresholds: { 11: [200, 1000], 12: [100, 500], 13: [50, 250], 14: [20, 100] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })],
+        maxzoom: 15,
+      });
+      m.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 200 } }, firstSymbol);
+      m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-hillshade', paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#0b1418', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#20343c' } }, firstSymbol);
+      m.addLayer({ id: 'contour-lines', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 11,
+        paint: { 'line-color': 'rgba(20,211,200,0.35)', 'line-width': ['match', ['get', 'level'], 1, 1.1, 0.5] } }, firstSymbol);
+      m.addLayer({ id: 'contour-labels', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 13, filter: ['>', ['get', 'level'], 0],
+        layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' m'], 'text-size': 10, 'text-font': ['Noto Sans Regular'] },
+        paint: { 'text-color': '#7ff3ea', 'text-halo-color': '#0b0f12', 'text-halo-width': 1 } });
+    }
 
     // Route layers (filled later).
     m.addSource('routes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -172,11 +184,12 @@ export class MapEngine {
 
   private applyMode() {
     const m = this.map;
-    if (!m.getLayer('satellite')) return;
-    m.setLayoutProperty('satellite', 'visibility', this.mode === 'satellite' ? 'visible' : 'none');
+    if (!m.getLayer('hillshade')) return;
+    const hasSat = !!m.getLayer('satellite');
+    if (hasSat) m.setLayoutProperty('satellite', 'visibility', this.mode === 'satellite' ? 'visible' : 'none');
     const terrainOn = this.mode !== 'flat' && !this.terrainFailed;
-    m.setTerrain(terrainOn ? { source: 'dem', exaggeration: this.exaggeration } : null);
-    m.setLayoutProperty('hillshade', 'visibility', this.mode === 'satellite' ? 'none' : 'visible');
+    m.setTerrain(terrainOn ? { source: this.offline ? 'pkg-dem' : 'dem', exaggeration: this.exaggeration } : null);
+    m.setLayoutProperty('hillshade', 'visibility', this.mode === 'satellite' && hasSat ? 'none' : 'visible');
   }
 
   setExaggeration(x: number) { this.exaggeration = x; this.applyMode(); }

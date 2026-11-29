@@ -1,6 +1,6 @@
 import type { TKey } from './en';
 export const ar: Partial<Record<TKey, string>> = {
-  'brand.tagline': 'اكتشف العالم. عِش الرحلة.',
+  'brand.tagline': 'استكشف. تنقّل. عِش التجربة.', 'brand.description': 'المشي والملاحة الذكية ثلاثية الأبعاد',
   'nav.home': 'الرئيسية', 'nav.alpine': 'عرض جبال الألب', 'nav.trails': 'مستكشف مسارات أوروبا', 'nav.world': 'مستكشف العالم', 'nav.planner': 'مخطط الرحلات', 'nav.cinematic': 'الرحلة السينمائية',
   'nav.live': 'الملاحة المباشرة', 'nav.mountain': 'مستكشف الجبال', 'nav.journeys': 'رحلاتي', 'nav.atlas': 'أطلس الطبيعة',
   'nav.assistant': 'المساعد الذكي', 'nav.community': 'المجتمع', 'nav.studio': 'استوديو الفيديو', 'nav.safety': 'مركز السلامة',

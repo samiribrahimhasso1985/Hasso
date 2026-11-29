@@ -16,7 +16,7 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 export function effectiveScenes(p: VideoProjectData): Scene[] {
   const out: Scene[] = [];
-  if (p.branding.intro) out.push({ id: '__intro', type: 'title', duration: 2.5, text: 'SSBN', subtitle: 'EXPLORE THE WORLD. EXPERIENCE THE JOURNEY.', transition: 'fade' });
+  if (p.branding.intro) out.push({ id: '__intro', type: 'title', duration: 2.5, text: 'SSBN', subtitle: 'SMART 3D HIKING & NAVIGATION · EXPLORE. NAVIGATE. EXPERIENCE.', transition: 'fade' });
   out.push(...p.scenes);
   if (p.branding.endScreen) out.push({ id: '__end', type: 'end', duration: 3, text: p.title, transition: 'fade' });
   return out;

@@ -23,22 +23,66 @@ interface SWDB extends DBSchema {
   videoProjects: { key: string; value: VideoProject };
   outbox: { key: number; value: { kind: string; payload: unknown; createdAt: string }; autoIncrement: true };
   kv: { key: string; value: unknown };
+  packages: { key: string; value: OfflinePackageRecord };
+  videos: { key: string; value: { id: string; name: string; createdAt: string; bytes: number; codec: string; durationS: number; file: string } };
+}
+
+/** Registry entry of a downloaded offline map package (files live in OPFS: packages/<id>/). */
+export interface OfflinePackageRecord {
+  id: string; name: string; server: string; status: 'downloading' | 'paused' | 'verifying' | 'ready' | 'failed';
+  manifest: import('../offline/packageTypes').PackageManifest; downloadedBytes: number; totalBytes: number;
+  verifiedAt: string | null; createdAt: string; updatedAt: string; error?: string;
 }
 
 let dbp: Promise<IDBPDatabase<SWDB>> | null = null;
+const STORES = ['journeys', 'activeTrack', 'photos', 'regions', 'destinations', 'videoProjects', 'outbox', 'kv'] as const;
+export const LEGACY_DB_NAME = 'samir-wanderung';
+
+/**
+ * Brand migration (SAMIR WANDERUNG → SSBN): copies records from the legacy database into 'ssbn' once.
+ * Non-destructive: existing records in 'ssbn' are never overwritten and the legacy database is kept.
+ */
+export async function migrateLegacyDb(target: IDBPDatabase<SWDB>): Promise<{ migrated: number; skipped: boolean }> {
+  if (await target.get('kv', 'migration.legacyDb')) return { migrated: 0, skipped: true };
+  const list = typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [];
+  if (!list.some((d) => d.name === LEGACY_DB_NAME)) { await target.put('kv', { at: new Date().toISOString(), migrated: 0, legacyFound: false }, 'migration.legacyDb'); return { migrated: 0, skipped: false }; }
+  const legacy = await openDB(LEGACY_DB_NAME);
+  let migrated = 0;
+  for (const name of STORES) {
+    if (!legacy.objectStoreNames.contains(name)) continue;
+    const tx = legacy.transaction(name); const store = tx.objectStore(name);
+    const keys = await store.getAllKeys(); const values = await store.getAll(); await tx.done;
+    for (let i = 0; i < keys.length; i++) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const t = target as any;
+      if (await t.get(name, keys[i]) === undefined) { await (name === 'kv' || name === 'outbox' ? t.put(name, values[i], keys[i]) : t.put(name, values[i])); migrated++; }
+    }
+  }
+  legacy.close();
+  await target.put('kv', { at: new Date().toISOString(), migrated, legacyFound: true }, 'migration.legacyDb');
+  return { migrated, skipped: false };
+}
+
 export function db() {
-  dbp ??= openDB<SWDB>('ssbn', 1, {
-    upgrade(d) {
-      d.createObjectStore('journeys', { keyPath: 'id' }).createIndex('byCreated', 'createdAt');
-      d.createObjectStore('activeTrack', { keyPath: 'id' });
-      d.createObjectStore('photos', { keyPath: 'id' }).createIndex('byJourney', 'journeyId');
-      d.createObjectStore('regions', { keyPath: 'id' });
-      d.createObjectStore('destinations', { keyPath: 'id' });
-      d.createObjectStore('videoProjects', { keyPath: 'id' });
-      d.createObjectStore('outbox', { autoIncrement: true });
-      d.createObjectStore('kv');
+  dbp ??= openDB<SWDB>('ssbn', 2, {
+    // Incremental migrations: never drop stores holding user data.
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore('journeys', { keyPath: 'id' }).createIndex('byCreated', 'createdAt');
+        d.createObjectStore('activeTrack', { keyPath: 'id' });
+        d.createObjectStore('photos', { keyPath: 'id' }).createIndex('byJourney', 'journeyId');
+        d.createObjectStore('regions', { keyPath: 'id' });
+        d.createObjectStore('destinations', { keyPath: 'id' });
+        d.createObjectStore('videoProjects', { keyPath: 'id' });
+        d.createObjectStore('outbox', { autoIncrement: true });
+        d.createObjectStore('kv');
+      }
+      if (oldVersion < 2) {
+        d.createObjectStore('packages', { keyPath: 'id' });
+        d.createObjectStore('videos', { keyPath: 'id' });
+      }
     },
-  });
+  }).then(async (d) => { try { await migrateLegacyDb(d); } catch { /* migration is best-effort; legacy DB untouched */ } return d; });
   return dbp;
 }
 
@@ -81,6 +125,19 @@ export const Regions = {
   async remove(id: string) { await (await db()).delete('regions', id); },
 };
 
+export const PackagesDb = {
+  async list() { return (await db()).getAll('packages'); },
+  async get(id: string) { return (await db()).get('packages', id); },
+  async put(p: OfflinePackageRecord) { await (await db()).put('packages', { ...p, updatedAt: new Date().toISOString() }); },
+  async remove(id: string) { await (await db()).delete('packages', id); },
+};
+
+export const VideosDb = {
+  async list() { return (await (await db()).getAll('videos')).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); },
+  async put(v: SWDB['videos']['value']) { await (await db()).put('videos', v); },
+  async remove(id: string) { await (await db()).delete('videos', id); },
+};
+
 export const Destinations = {
   async list() { return (await db()).getAll('destinations'); },
   async put(d: SavedDestination) { await (await db()).put('destinations', d); },
@@ -101,7 +158,8 @@ export const KV = {
 /** Deletes every local record (journeys, tracks, photos, offline maps, settings). */
 export async function deleteAllLocalData() {
   const d = await db();
-  for (const s of ['journeys', 'activeTrack', 'photos', 'regions', 'destinations', 'videoProjects', 'outbox', 'kv'] as const) await d.clear(s);
+  for (const s of ['journeys', 'activeTrack', 'photos', 'regions', 'destinations', 'videoProjects', 'outbox', 'kv', 'packages', 'videos'] as const) await d.clear(s);
+  try { const root = await navigator.storage.getDirectory(); for (const n of ['packages', 'videos']) await root.removeEntry(n, { recursive: true }).catch(() => {}); } catch { /* OPFS unavailable */ }
   if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith('sw-offline')) await caches.delete(k);
   try { Object.keys(localStorage).filter((k) => k.startsWith('sw.')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
   notify();

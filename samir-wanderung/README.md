@@ -1,5 +1,5 @@
 # SSBN
-**3D Hiking & Journey Animation — EXPLORE THE WORLD. EXPERIENCE THE JOURNEY.**
+**SMART 3D HIKING & NAVIGATION — EXPLORE. NAVIGATE. EXPERIENCE.**
 
 An independent hiking and cinematic navigation web app (installable PWA): real 3D terrain, a CesiumJS digital
 globe, real OpenStreetMap hiking routes (Valhalla), cinematic route simulation, live GPS recording, a video studio

@@ -85,6 +85,8 @@ export const PROVIDERS: Record<string, Provider> = {
 };
 
 export const MAP_STYLE_URL = import.meta.env.VITE_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
+/** Day = OpenFreeMap Liberty, Night = OpenFreeMap Fiord (dark blue). */
+export const styleUrlFor = (theme: 'day' | 'night') => (theme === 'night' ? 'https://tiles.openfreemap.org/styles/fiord' : MAP_STYLE_URL);
 export const TERRAIN_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 export const SATELLITE_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 export const CESIUM_ION_TOKEN: string | undefined = import.meta.env.VITE_CESIUM_ION_TOKEN || undefined;

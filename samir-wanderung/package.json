@@ -44,6 +44,7 @@
     "maplibre-contour": "^0.0.7",
     "maplibre-gl": "^4.7.1",
     "mp4-muxer": "^5.1.3",
+    "pmtiles": "^3.2.1",
     "postcss": "^8.4.47",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -62,7 +63,7 @@
     "node": ">=22.12"
   },
   "main": "electron/main.cjs",
-  "description": "SSBN — 3D Hiking & Journey Animation",
+  "description": "SSBN — SMART 3D HIKING & NAVIGATION",
   "author": "SSBN",
   "homepage": "https://github.com/samiribrahimhasso1985/Hasso",
   "build": {
@@ -107,6 +108,9 @@
     },
     "portable": {
       "artifactName": "SSBN-Portable-${version}.${ext}"
+    },
+    "extraMetadata": {
+      "productName": "SSBN"
     }
   }
 }

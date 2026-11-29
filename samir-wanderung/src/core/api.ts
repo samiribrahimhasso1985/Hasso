@@ -32,6 +32,11 @@ export const apiUrl = (path: string) => apiBase() + path;
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const method = opts.method ?? 'GET';
   const body = opts.body ?? (method === 'GET' ? undefined : {});
+  const { isOffline } = await import('./offlineMode');
+  if (isOffline()) {
+    const { handleOffline } = await import('./offlineApi');
+    return handleOffline<T>(method, path);
+  }
   if (isStandalone()) {
     const { handleLocally } = await import('./standalone');
     return handleLocally<T>(method, path, body);
