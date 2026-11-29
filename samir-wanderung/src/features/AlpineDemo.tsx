@@ -229,15 +229,15 @@ function EuropeTrails({ onPlan, onGlobe }: { onPlan: (n: string, c: [number, num
           <h2 className="font-display text-lg text-white">Hiking trails across Europe {data && <span className="text-sm text-slate-400">({data.count} · {countries.length} countries)</span>}</h2>
           {data && <p className="text-[11px] text-slate-500">{data.source}. Snapshot {new Date(data.fetchedAt).toLocaleDateString()}. {data.note}</p>}
         </div>
-        <div className="flex gap-2">
-          <select className="field w-auto" value={country} onChange={(e) => { setCountry(e.target.value); setLimit(30); }} aria-label="Country"><option value="">All countries</option>{countries.map((c) => <option key={c}>{c}</option>)}</select>
+        <div className="flex flex-wrap gap-2">
+          <select className="field w-auto max-w-full" value={country} onChange={(e) => { setCountry(e.target.value); setLimit(30); }} aria-label="Country"><option value="">All countries</option>{countries.map((c) => <option key={c}>{c}</option>)}</select>
           <input className="field w-44" placeholder="Search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(30); }} aria-label="Search trails" />
         </div>
       </div>
       {!data ? <Spinner /> : (
         <>
-          <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">{list.slice(0, limit).map((i) => (
-            <li key={i.id} className="rounded-lg border border-white/5 p-2 text-sm flex justify-between gap-2">
+          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">{list.slice(0, limit).map((i) => (
+            <li key={i.id} className="min-w-0 rounded-lg border border-white/5 p-2 text-sm flex justify-between gap-2">
               <div className="min-w-0"><div className="text-white truncate">{i.name}</div>
                 <div className="text-xs text-slate-400 truncate">{i.countries.join(', ')}{i.lengthKm ? ` · ${i.lengthKm} km` : ''} · <a className="hover:text-aqua-300" href={`https://www.wikidata.org/wiki/${i.id}`} target="_blank" rel="noreferrer">{i.id}</a></div></div>
               <div className="flex gap-1 shrink-0"><button className="btn btn-chip text-xs" aria-label={`Globe: ${i.name}`} onClick={() => onGlobe(i.name, [i.lon, i.lat])}>◍</button><button className="btn btn-chip text-xs" aria-label={`Plan: ${i.name}`} onClick={() => onPlan(i.name, [i.lon, i.lat])}>⇢</button></div>

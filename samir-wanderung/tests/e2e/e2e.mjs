@@ -368,7 +368,7 @@ if (want('alpine')) {
       await mp.waitForSelector('[data-testid=demo-route], [data-testid=demo-error]');
       assert(await mp.locator('[data-testid=demo-route]').count() === 1, 'route not shown');
       const mh = await mp.evaluate(() => document.querySelector('[data-testid=map]').getBoundingClientRect().height);
-      const over = await mp.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      const over = await mp.evaluate(() => document.documentElement.scrollWidth - 390);
       assert(mh > 200 && over <= 2, `map ${mh}px, overflow ${over}px`);
       await mp.waitForTimeout(5000);
       await mp.screenshot({ path: `${OUT}/22-alpine-${id}-mobile.png` });
@@ -382,9 +382,9 @@ if (want('mobile')) {
   await check('Mobile layout (390×844): no horizontal overflow on key pages', async () => {
     const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const p = await m.newPage(); const bad = [];
-    for (const h of ['home', 'planner', 'cinematic', 'live', 'atlas', 'safety', 'community', 'studio', 'settings']) {
+    for (const h of ['home', 'alpine', 'planner', 'cinematic', 'live', 'atlas', 'safety', 'community', 'studio', 'settings']) {
       await p.goto(`${BASE}/#/${h}`); await p.waitForTimeout(2500);
-      const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - 390); // fixed device width (innerWidth grows when content overflows)
       if (over > 2) bad.push(`${h}:${over}px`);
       if (['planner', 'live', 'atlas'].includes(h)) { const mh = await p.evaluate(() => document.querySelector('[data-testid=map]')?.getBoundingClientRect().height ?? -1); if (mh < 200) bad.push(`${h}: map height ${mh}`); }
       if (['home', 'planner', 'safety'].includes(h)) await p.screenshot({ path: `${OUT}/15-mobile-${h}.png` });

@@ -110,7 +110,9 @@ export class GlobeEngine {
         properties: { swId: p.id },
         point: { pixelSize: style.size, color, outlineColor: C.Color.WHITE, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
         label: style.labels ? { text: p.name, font: '600 14px Inter, "Noto Sans Arabic", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
-          style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY } : undefined,
+          style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          // Labels only when zoomed in, so neighbouring destinations do not overlap at whole-Earth scale.
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2_500_000) } : undefined,
       });
     }
     if (style.cluster) {
