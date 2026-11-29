@@ -7,3 +7,4 @@ test-results
 *.log
 server/data/media
 release
+*.tsbuildinfo
