@@ -305,6 +305,79 @@ if (want('offline')) {
   });
 }
 
+if (want('alpine')) {
+  const demos = [['feldberg', 'Feldberg'], ['oeschinensee', 'Oeschinensee'], ['schafberg', 'Schafberg']];
+  for (const [id, name] of demos) {
+    await check(`Alpine demo (desktop) ${name}: card → real route → validated stats → simulation`, async () => {
+      await page.goto(`${BASE}/#/alpine/${id}`); await page.reload();
+      await page.waitForSelector(`[data-testid=demo-card-${id}]`);
+      await page.click(`[data-testid=demo-select-${id}]`);
+      await mapIdle();
+      await page.click('[data-testid=demo-calculate]');
+      await page.waitForSelector('[data-testid=demo-route], [data-testid=demo-error]', { timeout: 120000 });
+      assert(await page.locator('[data-testid=demo-route]').count() === 1, 'route not shown: ' + (await page.locator('[data-testid=demo-error]').innerText().catch(() => '')));
+      const txt = await page.locator('[data-testid=demo-route]').innerText();
+      const km = parseFloat(txt.match(/([\d.,]+)\s*km/)[1].replace(',', '.'));
+      const asc = parseInt(txt.match(/Ascent\s*\n?\s*(\d+)/i)[1]); const desc = parseInt(txt.match(/Descent\s*\n?\s*(\d+)/i)[1]);
+      const dur = txt.match(/Est\. hiking time\s*\n?\s*([^\n]+)/i)[1]; const diff = txt.match(/Difficulty \(estimated\)\s*\n?\s*([^\n]+)/i)[1];
+      assert(await page.locator('[data-testid=demo-sim-label]').isVisible(), 'simulation label');
+      await page.waitForSelector('[data-testid=demo-play]:not([disabled])', { timeout: 120000 });
+      await setRange('section[aria-label="Route preview"] input[type=range]', 25);
+      await page.waitForTimeout(1500);
+      const prog = await page.locator('[data-testid=demo-progress]').innerText();
+      for (const m of ['follow', 'free', 'aerial']) await page.click(`[data-testid=demo-cam-${m}]`);
+      await page.waitForTimeout(6000);
+      await page.screenshot({ path: `${OUT}/19-alpine-${id}-desktop.png` });
+      assert(await page.locator('[data-testid=demo-live]').isVisible(), 'live entry');
+      return `${km} km, ↑${asc} m ↓${desc} m, ${dur}, ${diff}; preview at t=25s: ${prog}`;
+    });
+  }
+  await check('Alpine demo: cross-country route is refused (Feldberg start → Schafberg destination)', async () => {
+    await page.goto(`${BASE}/#/alpine/feldberg`); await page.reload();
+    await page.click('[data-testid=demo-select-feldberg]');
+    await page.fill('#demo-dest', '47.77614, 13.43439'); await page.press('#demo-dest', 'Enter');
+    await page.click('[data-testid=demo-calculate]');
+    await page.waitForSelector('[data-testid=demo-error]');
+    assert(!(await page.locator('[data-testid=demo-route]').count()), 'no route');
+    return (await page.locator('[data-testid=demo-error]').innerText()).slice(0, 90);
+  });
+  await check('Alpine demo: Europe hiking trail list (real Wikidata items)', async () => {
+    const t = await page.locator('[data-testid=europe-trails] h2').innerText();
+    assert(/\d{4}/.test(t), t);
+    return t;
+  });
+  await check('Globe: demo destinations on the 3D globe, flight to terrain, link back to demo', async () => {
+    await page.goto(`${BASE}/#/world`); await page.reload();
+    await page.waitForSelector('[data-testid=globe] canvas', { timeout: 90000 });
+    await page.waitForSelector('[data-testid=globe-demo-oeschinensee]');
+    await page.waitForTimeout(8000);
+    await page.screenshot({ path: `${OUT}/20-globe-europe-trails.png` });
+    await page.click('[data-testid=globe-demo-oeschinensee]');
+    await page.waitForSelector('.maplibregl-canvas', { timeout: 90000 });
+    await page.waitForSelector('[data-testid=terrain-open-demo]', { timeout: 30000 });
+    await page.waitForTimeout(10000);
+    await page.screenshot({ path: `${OUT}/21-globe-to-oeschinensee-terrain.png` });
+  });
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const mp = await m.newPage(); mp.setDefaultTimeout(120000);
+  for (const [id, name] of demos) {
+    await check(`Alpine demo (mobile 390×844) ${name}: route, map visible, no overflow`, async () => {
+      await mp.goto(`${BASE}/#/alpine/${id}`); await mp.reload();
+      await mp.click(`[data-testid=demo-select-${id}]`); await mp.waitForTimeout(4000);
+      await mp.click('[data-testid=demo-calculate]');
+      await mp.waitForSelector('[data-testid=demo-route], [data-testid=demo-error]');
+      assert(await mp.locator('[data-testid=demo-route]').count() === 1, 'route not shown');
+      const mh = await mp.evaluate(() => document.querySelector('[data-testid=map]').getBoundingClientRect().height);
+      const over = await mp.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert(mh > 200 && over <= 2, `map ${mh}px, overflow ${over}px`);
+      await mp.waitForTimeout(5000);
+      await mp.screenshot({ path: `${OUT}/22-alpine-${id}-mobile.png` });
+      return `map ${Math.round(mh)} px, overflow ${over}px`;
+    });
+  }
+  await m.close();
+}
+
 if (want('mobile')) {
   await check('Mobile layout (390×844): no horizontal overflow on key pages', async () => {
     const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

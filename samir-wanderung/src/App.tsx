@@ -6,6 +6,7 @@ import Home from './features/Home';
 
 const pages: Record<PageId, React.LazyExoticComponent<() => JSX.Element> | (() => JSX.Element)> = {
   home: Home,
+  alpine: lazy(() => import('./features/AlpineDemo')),
   world: lazy(() => import('./features/WorldExplorer')),
   planner: lazy(() => import('./features/Planner')),
   cinematic: lazy(() => import('./features/Cinematic')),
@@ -23,6 +24,7 @@ const pages: Record<PageId, React.LazyExoticComponent<() => JSX.Element> | (() =
 
 const NAV: { id: PageId; key: TKey; icon: string; main?: boolean }[] = [
   { id: 'home', key: 'nav.home', icon: '⌂', main: true },
+  { id: 'alpine', key: 'nav.alpine', icon: '⛰', main: true },
   { id: 'world', key: 'nav.world', icon: '◍', main: true },
   { id: 'planner', key: 'nav.planner', icon: '⇢', main: true },
   { id: 'cinematic', key: 'nav.cinematic', icon: '▶', main: true },

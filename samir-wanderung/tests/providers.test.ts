@@ -63,3 +63,24 @@ net('real providers', () => {
     for (const c of COUNTRIES) expect([c.name, ...(aliases[c.q] ?? [])], `${c.q} → ${labels[c.q]}`).toContain(labels[c.q]);
   }, 90_000);
 });
+
+net('alpine demo routes (live Valhalla + Nominatim)', () => {
+  const demos = [
+    { name: 'Feldberg', cc: 'de', start: [8.03485, 47.86022], dest: [8.00371, 47.87399] },
+    { name: 'Oeschinensee', cc: 'ch', start: [7.67151, 46.49556], dest: [7.714683, 46.497532] },
+    { name: 'Schafberg', cc: 'at', start: [13.44827, 47.73787], dest: [13.43439, 47.77614] },
+  ];
+  for (const d of demos) {
+    it(`${d.name}: coordinate lies in ${d.cc.toUpperCase()} and a real foot route reaches it`, async () => {
+      const rev = await P.reverse({ lon: d.dest[0], lat: d.dest[1], lang: 'en' });
+      expect(rev.countryCode).toBe(d.cc);
+      const res = await P.route({ locations: [{ lon: d.start[0], lat: d.start[1] }, { lon: d.dest[0], lat: d.dest[1] }], costing: 'pedestrian', costing_options: { pedestrian: { max_hiking_difficulty: 3 } } });
+      const c = decodePolyline(res.trip.legs[0].shape, 6);
+      const gap = (a: number[], b: number[]) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos((b[1] * Math.PI) / 180), (a[1] - b[1]) * 110540);
+      expect(gap(c.at(-1)!, d.dest)).toBeLessThan(100);
+      expect(gap(c[0], d.start)).toBeLessThan(100);
+      const h = await P.height({ polyline: encodePolyline(resample(c, 100).coords, 6) });
+      expect(h.heights.filter((x: number | null) => x != null).length).toBeGreaterThan(90);
+    }, 90_000);
+  }
+});

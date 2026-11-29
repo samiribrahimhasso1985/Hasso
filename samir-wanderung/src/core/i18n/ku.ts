@@ -2,7 +2,7 @@ import type { TKey } from './en';
 /** Kurdish (Kurmanji, Latin script). Needs review by a native speaker. */
 export const ku: Partial<Record<TKey, string>> = {
   'brand.tagline': 'CÎHANÊ KEŞF BIKE. RÊWÎTIYÊ BIJÎ.',
-  'nav.home': 'Destpêk', 'nav.world': 'Keşfkerê Cîhanê', 'nav.planner': 'Plansazkerê Rêwîtiyê', 'nav.cinematic': 'Rêwîtiya Sînemayî',
+  'nav.home': 'Destpêk', 'nav.alpine': 'Demoya Alpan', 'nav.world': 'Keşfkerê Cîhanê', 'nav.planner': 'Plansazkerê Rêwîtiyê', 'nav.cinematic': 'Rêwîtiya Sînemayî',
   'nav.live': 'Navîgasyona Zindî', 'nav.mountain': 'Keşfkerê Çiyayan', 'nav.journeys': 'Rêwîtiyên Min', 'nav.atlas': 'Atlasa Xwezayê',
   'nav.assistant': 'Alîkarê AI', 'nav.community': 'Civak', 'nav.studio': 'Studyoya Vîdyoyê', 'nav.safety': 'Navenda Ewlehiyê',
   'nav.offline': 'Nexşeyên Offline', 'nav.settings': 'Mîheng',

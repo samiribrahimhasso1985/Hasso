@@ -1,7 +1,7 @@
 import type { TKey } from './en';
 export const de: Partial<Record<TKey, string>> = {
   'brand.tagline': 'ENTDECKE DIE WELT. ERLEBE DIE REISE.',
-  'nav.home': 'Start', 'nav.world': 'Welt-Explorer', 'nav.planner': 'Routenplaner', 'nav.cinematic': 'Kino-Reise',
+  'nav.home': 'Start', 'nav.alpine': 'Alpen-Demo', 'nav.world': 'Welt-Explorer', 'nav.planner': 'Routenplaner', 'nav.cinematic': 'Kino-Reise',
   'nav.live': 'Live-Navigation', 'nav.mountain': 'Berg-Explorer', 'nav.journeys': 'Meine Touren', 'nav.atlas': 'Natur-Atlas',
   'nav.assistant': 'KI-Assistent', 'nav.community': 'Community', 'nav.studio': 'Video-Studio', 'nav.safety': 'Sicherheitszentrum',
   'nav.offline': 'Offline-Karten', 'nav.settings': 'Einstellungen',

@@ -17,6 +17,7 @@ export function loadCesium(): Promise<Cesium> {
 }
 
 export interface GlobePick { coord: LngLat; height: number | null }
+export interface GlobePoint { id: string; name: string; coord: LngLat }
 
 export class GlobeEngine {
   private C!: Cesium;
@@ -83,12 +84,49 @@ export class GlobeEngine {
     this.clickHandler?.destroy();
     this.clickHandler = new C.ScreenSpaceEventHandler(v.scene.canvas);
     this.clickHandler.setInputAction((e: { position: CesiumNS.Cartesian2 }) => {
+      // Clicked one of our point layers?
+      const hit = v.scene.pick(e.position) as { id?: CesiumNS.Entity } | undefined;
+      const pid = hit?.id?.properties?.swId?.getValue(C.JulianDate.now());
+      if (pid && this.pointHandler) { this.pointHandler(String(pid)); return; }
       const ray = v.camera.getPickRay(e.position);
       const cart = ray ? v.scene.globe.pick(ray, v.scene) : undefined;
       if (!cart) return;
       const c = C.Cartographic.fromCartesian(cart);
       fn({ coord: [C.Math.toDegrees(c.longitude), C.Math.toDegrees(c.latitude)], height: this.terrainReal ? c.height : null });
     }, C.ScreenSpaceEventType.LEFT_CLICK);
+  }
+
+  private pointHandler?: (id: string) => void;
+  onPointPick(fn: (id: string) => void) { this.pointHandler = fn; }
+
+  /** Adds a clustered point layer (real destinations only). */
+  async addPointLayer(points: GlobePoint[], style: { color: string; size: number; labels: boolean; cluster: boolean }) {
+    const C = this.C, v = this.viewer;
+    const ds = new C.CustomDataSource('sw-points');
+    const color = C.Color.fromCssColorString(style.color);
+    for (const p of points) {
+      ds.entities.add({
+        position: C.Cartesian3.fromDegrees(p.coord[0], p.coord[1]),
+        properties: { swId: p.id },
+        point: { pixelSize: style.size, color, outlineColor: C.Color.WHITE, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: style.labels ? { text: p.name, font: '600 14px Inter, "Noto Sans Arabic", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
+          style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY } : undefined,
+      });
+    }
+    if (style.cluster) {
+      ds.clustering.enabled = true; ds.clustering.pixelRange = 40; ds.clustering.minimumClusterSize = 3;
+      ds.clustering.clusterEvent.addEventListener((ids, cluster) => {
+        cluster.label.show = true; cluster.label.text = String(ids.length); cluster.label.font = '700 13px Inter, sans-serif';
+        cluster.label.fillColor = C.Color.BLACK; cluster.label.disableDepthTestDistance = Number.POSITIVE_INFINITY;
+        cluster.label.horizontalOrigin = C.HorizontalOrigin.CENTER; cluster.label.verticalOrigin = C.VerticalOrigin.CENTER;
+        cluster.billboard.show = false; cluster.point.show = true; cluster.point.pixelSize = 22 + Math.min(18, Math.log2(ids.length) * 3);
+        cluster.point.color = color.withAlpha(0.85); cluster.point.outlineColor = C.Color.WHITE; cluster.point.outlineWidth = 1;
+        cluster.point.disableDepthTestDistance = Number.POSITIVE_INFINITY;
+      });
+    }
+    await v.dataSources.add(ds);
+    v.scene.requestRender();
+    return ds;
   }
 
   setMarker(c: LngLat, label: string) {

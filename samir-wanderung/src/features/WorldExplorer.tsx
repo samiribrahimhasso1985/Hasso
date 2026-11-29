@@ -9,6 +9,7 @@ import type { Place } from '../engines/route/types';
 import type { LngLat } from '../engines/route/geo';
 import { CESIUM_ION_TOKEN } from '../config/providers';
 import { api } from '../core/api';
+import { ALPINE_DEMOS, loadEuropeTrails, type EuropeTrail } from '../data/alpineDemo';
 
 type CamMode = 'globe' | 'satellite' | 'terrain' | 'flyover' | 'free';
 
@@ -42,6 +43,8 @@ export default function WorldExplorer() {
   const [rotate, setRotate] = useState(!settings.reducedMotion);
   const [engine, setEngine] = useState<MapEngine | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [layerInfo, setLayerInfo] = useState<{ kind: 'demo' | 'trail'; id: string; name: string; detail: string; coord: LngLat } | null>(null);
+  const [trailCount, setTrailCount] = useState<number | null>(null);
   const noGl = !webglSupported();
 
   useEffect(() => {
@@ -50,6 +53,17 @@ export default function WorldExplorer() {
     GlobeEngine.create(ref.current, { lowPower: settings.lowPower }).then((x) => {
       if (!alive) { x.destroy(); return; }
       g = x; globeRef.current = x; setReady(true);
+      // Real destination layers: 3 Alpine demo destinations + European hiking trails (Wikidata snapshot).
+      const trails = new Map<string, EuropeTrail>();
+      loadEuropeTrails().then((d) => { if (!alive) return; d.items.forEach((t) => trails.set(t.id, t)); setTrailCount(d.count);
+        return x.addPointLayer(d.items.map((t) => ({ id: `trail:${t.id}`, name: t.name, coord: [t.lon, t.lat] as LngLat })), { color: '#ffb347', size: 7, labels: false, cluster: true }); })
+        .then(() => { if (alive) return x.addPointLayer(ALPINE_DEMOS.map((d) => ({ id: `demo:${d.id}`, name: d.name, coord: d.destination })), { color: '#14d3c8', size: 14, labels: true, cluster: false }); })
+        .catch(() => {});
+      x.onPointPick((pid) => {
+        const [kind, id] = pid.split(':');
+        if (kind === 'demo') { const d = ALPINE_DEMOS.find((y) => y.id === id)!; setLayerInfo({ kind: 'demo', id, name: d.name, detail: `${d.country} · ${d.region} · ${d.category}`, coord: d.destination }); }
+        else { const t = trails.get(id); if (t) setLayerInfo({ kind: 'trail', id, name: t.name, detail: `${t.countries.join(', ')}${t.lengthKm ? ` · ${t.lengthKm} km` : ''} · Wikidata ${t.id}`, coord: [t.lon, t.lat] }); }
+      });
       x.setAutoRotate(rotate);
       x.onPick(async ({ coord }) => {
         try {
@@ -131,6 +145,20 @@ export default function WorldExplorer() {
             ))}
           </div>
           {picked && !terrainView && <p className="text-xs text-slate-300 mt-2">⌖ {picked}</p>}
+          <div className="mt-2 flex flex-wrap gap-1" aria-label="Alpine demo">
+            {ALPINE_DEMOS.map((d) => <button key={d.id} className="btn btn-chip text-[11px] border-aqua-400/50" data-testid={`globe-demo-${d.id}`} onClick={() => flyTo({ name: d.name, coord: d.destination, origin: 'atlas', detail: d.country })}>⛰ {d.name}</button>)}
+          </div>
+          {trailCount != null && <p className="text-[10px] text-slate-400 mt-1"><span className="text-amber-300">●</span> {trailCount} real hiking trails in Europe (Wikidata) · <span className="text-aqua-300">●</span> Alpine demo</p>}
+          {layerInfo && (
+            <div className="mt-2 rounded-lg border border-white/10 p-2 text-xs" data-testid="globe-layer-info">
+              <div className="text-white text-sm">{layerInfo.name}</div><div className="text-slate-400">{layerInfo.detail}</div>
+              <div className="flex gap-1 mt-1">
+                <Btn variant="chip" onClick={() => flyTo({ name: layerInfo.name, coord: layerInfo.coord, origin: 'atlas' })}>↘ 3D</Btn>
+                {layerInfo.kind === 'demo' ? <Btn variant="chip" onClick={() => go('alpine', layerInfo.id)}>⇢ {t('nav.alpine')}</Btn>
+                  : <Btn variant="chip" onClick={() => { setPlan((c) => { const pts = [...c.points]; pts[pts.length - 1] = { name: layerInfo.name, coord: layerInfo.coord, origin: 'atlas' }; return { ...c, points: pts }; }); go('planner'); }}>⇢ {t('atlas.planHike')}</Btn>}
+              </div>
+            </div>
+          )}
           {target && !terrainView && <Btn variant="primary" className="mt-2 w-full" onClick={() => flyTo(target)}>↘ {t('map.mode.terrain')}</Btn>}
         </Glass>
         {!CESIUM_ION_TOKEN && <p className="text-[10px] text-slate-400 glass px-2 py-1">Globe: Esri imagery on a smooth ellipsoid (no Cesium ion token configured). Detailed real terrain is shown after zooming in (AWS Terrain Tiles via MapLibre).</p>}
@@ -148,6 +176,7 @@ export default function WorldExplorer() {
           </>}
           <button className="btn btn-chip text-xs" onClick={() => document.documentElement.requestFullscreen?.()} aria-label={t('map.fullscreen')}>⛶</button>
           {terrainView && <button className="btn btn-chip text-xs" onClick={returnToGlobe}>◍ {t('map.returnGlobe')}</button>}
+          {terrainView && target && ALPINE_DEMOS.some((d) => d.name === target.name) && <button className="btn btn-chip text-xs" data-testid="terrain-open-demo" onClick={() => go('alpine', ALPINE_DEMOS.find((d) => d.name === target.name)!.id)}>⛰ {t('nav.alpine')}</button>}
           {terrainView && target && <button className="btn btn-chip text-xs" onClick={() => { setPlan((c) => { const pts = [...c.points]; pts[pts.length - 1] = target; return { ...c, points: pts }; }); go('planner'); }}>⇢ {t('atlas.planHike')}</button>}
         </Glass>
       </div>
