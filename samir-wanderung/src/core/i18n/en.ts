@@ -239,6 +239,7 @@ export const en = {
   'safety.addItem': 'Add item',
 
   'offline.title': 'Offline Maps',
+  'offline.builderUnavailable': "This installation cannot build map packages (missing: {m}). Packages are built by an SSBN server — set its address in Settings → Server, then download here.",
   'offline.download': 'Download current view',
   'offline.regions': 'Downloaded regions',
   'offline.progress': 'Downloading',

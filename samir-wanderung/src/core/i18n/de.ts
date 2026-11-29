@@ -66,6 +66,7 @@ export const de: Partial<Record<TKey, string>> = {
   'safety.contact': 'Notfallkontakt', 'safety.closures': 'Wegsperrungen & offizielle Warnungen', 'safety.closuresUnavailable': 'Keine verifizierte Quelle für Sperrungen oder Lawinen verbunden. Prüfe lokale Behörden.',
   'safety.addItem': 'Punkt hinzufügen',
   'offline.title': 'Offline-Karten', 'offline.download': 'Aktuellen Ausschnitt laden', 'offline.regions': 'Geladene Regionen', 'offline.progress': 'Lädt',
+  'offline.builderUnavailable': "Diese Installation kann keine Kartenpakete erstellen (fehlt: {m}). Pakete erstellt ein SSBN-Server — Adresse unter Einstellungen → Server eintragen, dann hier herunterladen.",
   'offline.noPackage': "Offline-Modus ist an, aber kein geprüftes Kartenpaket deckt dieses Gebiet ab. Lade online eines unter „Offline-Karten“ herunter.",
   'offline.packageError': "Das Offline-Kartenpaket konnte nicht geöffnet werden. Führe in Offline-Karten „Prüfen“ aus.",
   'offline.modeOn': "Offline-Modus",

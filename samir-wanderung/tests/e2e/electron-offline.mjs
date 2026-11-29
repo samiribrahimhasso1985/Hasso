@@ -31,6 +31,14 @@ await step('App opens on the stable origin ssbn://app', async () => {
 });
 await step('API reachable through the ssbn:// protocol', async () => { const s = await page.evaluate(async () => (await fetch('/api/trails-db/countries')).status); if (s !== 200) throw new Error(`status ${s}`); return 'GET /api/trails-db/countries → 200'; });
 await step('OPFS available (secure context)', async () => { const ok = await page.evaluate(async () => { const r = await navigator.storage.getDirectory(); return isSecureContext && !!r; }); if (!ok) throw new Error('no OPFS'); return 'isSecureContext + navigator.storage.getDirectory()'; });
+// Packages are built by an SSBN server (the desktop app itself has no osmium/PostGIS on a normal PC):
+// configure it like a user does in Settings → Server.
+const SERVER = process.env.SSBN_SERVER || 'http://127.0.0.1:8787';
+await step('Configure SSBN server address (Settings → Server) and reach it via CORS', async () => {
+  await page.evaluate((s) => localStorage.setItem('sw.apiBase', s), SERVER); await page.reload(); await page.waitForSelector('[data-testid=lang-select]');
+  const r = await page.evaluate(async (s) => { const x = await fetch(s + '/api/offline/capabilities'); return [x.status, await x.text()]; }, SERVER);
+  if (r[0] !== 200) throw new Error(String(r)); return `${SERVER} → ${r[1].slice(0, 90)}`;
+});
 let pkgName = 'Desktop test package';
 await step('Download a map package in the desktop app', async () => {
   await page.evaluate(() => { location.hash = '#/offline'; });

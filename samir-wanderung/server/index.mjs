@@ -48,8 +48,21 @@ function cookieToken(req) {
   return m ? m[1] : null;
 }
 
+// CORS only for SSBN's own app shells (desktop ssbn://app, Capacitor) and origins listed in CORS_ORIGINS.
+const CORS_ORIGINS = new Set(['ssbn://app', 'capacitor://localhost', 'https://localhost', 'http://localhost', ...(process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean)]);
+function applyCors(req, res) {
+  const o = req.headers.origin; if (!o || !CORS_ORIGINS.has(o)) return false;
+  res.setHeader('access-control-allow-origin', o); res.setHeader('vary', 'Origin'); res.setHeader('access-control-allow-credentials', 'true');
+  res.setHeader('access-control-expose-headers', 'content-range, content-length, accept-ranges');
+  return true;
+}
+
 const server = createServer(async (req, res) => {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+  if (applyCors(req, res) && req.method === 'OPTIONS') {
+    res.writeHead(204, { 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type, range', 'access-control-max-age': '600' });
+    return res.end();
+  }
   const url = new URL(req.url, 'http://local');
   const ip = clientIp(req);
   try {
@@ -72,6 +85,7 @@ const server = createServer(async (req, res) => {
         if (key === 'POST /api/offline/estimate') return send(res, 200, O.estimate(await readJson(req)));
         if (key === 'POST /api/offline/packages') return send(res, 201, O.create(await readJson(req)));
         if (key === 'GET /api/offline/packages') return send(res, 200, { items: O.list() });
+        if (key === 'GET /api/offline/capabilities') return send(res, 200, O.capabilities());
         if (req.method === 'GET' && (m = rest.match(/^packages\/(pkg_[a-z0-9_]+)$/))) return send(res, 200, O.info(m[1]));
         if (req.method === 'GET' && (m = rest.match(/^packages\/(pkg_[a-z0-9_]+)\/update-check$/))) {
           const c = await T.countries(); return send(res, 200, await O.updateCheck(m[1], Object.fromEntries(c.countries.map((x) => [x.code, x.data_timestamp]))));

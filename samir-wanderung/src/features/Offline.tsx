@@ -64,6 +64,7 @@ export default function Offline() {
   const [activeId, setActive] = useState(getActivePackageId());
   const [readyId, setReadyId] = useState<string | null>(null);
   const alive = useRef(true);
+  const [builder, setBuilder] = useState<{ available: boolean; missing: string[] } | null>(null);
 
   const refresh = useCallback(async () => {
     const [p, s, j, l] = await Promise.all([PackagesDb.list(), storageBreakdown().catch(() => null), Journeys.list(), Regions.list()]);
@@ -71,6 +72,7 @@ export default function Offline() {
     setPkgs(p.sort((a, b) => b.createdAt.localeCompare(a.createdAt))); setStorage(s); setJourneyCount(j.length); setLegacy(l);
   }, []);
   useEffect(() => { alive.current = true; refresh(); return () => { alive.current = false; }; }, [refresh]);
+  useEffect(() => { if (!offline) api<{ builder: { available: boolean; missing: string[] } }>('/api/offline/capabilities').then((r) => setBuilder(r.builder)).catch(() => setBuilder(null)); }, [offline]);
   useEffect(() => { if (!offline) api<{ countries: Country[] }>('/api/trails-db/countries').then((r) => setCountries(r.countries)).catch(() => setCountries([])); }, [offline]);
 
   // ---- Map layers: selection, draft, coverage of downloaded packages
@@ -164,7 +166,7 @@ export default function Offline() {
 
   const step = readyId ? 5 : dl?.status === 'verifying' ? 4 : dl || build ? 3 : est ? 2 : ring ? 1 : 0;
   const totalStorage = useMemo(() => storage ? Object.values(storage.categories).reduce((a, b) => a + b, 0) : 0, [storage]);
-  const canDownload = !!ring && !!est?.allowed && !build && !dl && !offline && opfsAvailable();
+  const canDownload = !!ring && !!est?.allowed && !build && !dl && !offline && opfsAvailable() && builder?.available !== false;
 
   return (
     <div className="flex flex-col lg:flex-row lg:h-screen">
@@ -176,6 +178,7 @@ export default function Offline() {
           </ol>
           {!opfsAvailable() && <p className="text-xs text-red-300">This browser has no Origin Private File System — offline packages cannot be stored here.</p>}
           {offline && <p className="text-xs text-amber-200" role="status">{t('offline.needOnline')}</p>}
+          {!offline && builder && !builder.available && <p className="text-xs text-amber-200" role="status" data-testid="builder-unavailable">{t('offline.builderUnavailable').replace('{m}', builder.missing.join(', '))}</p>}
 
           {/* 1. SELECT REGION */}
           <section aria-label={t('offline.step.select')} className="space-y-2">

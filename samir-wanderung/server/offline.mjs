@@ -1,5 +1,5 @@
 // Offline map packages: estimate → build (background job) → serve files with HTTP Range (resumable downloads).
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -60,7 +60,23 @@ export function estimate({ polygon, level }, exclude = null) {
   };
 }
 
+/** The builder needs osmium, the pmtiles CLI, the trail database and country extracts — normally only on an SSBN server. */
+let builderCheck = null;
+export function builderStatus() {
+  if (builderCheck && Date.now() - builderCheck.at < 60_000) return builderCheck;
+  const ok = (cmd, args) => { try { return spawnSync(cmd, args, { timeout: 5000 }).status === 0; } catch { return false; } };
+  const missing = [];
+  if (!ok('osmium', ['--version'])) missing.push('osmium');
+  if (!ok(process.env.PMTILES_BIN || join(DATA, 'bin', 'pmtiles'), ['version'])) missing.push('pmtiles');
+  if (!ok('psql', ['--version'])) missing.push('psql');
+  if (!existsSync(join(DATA, 'raw')) || !readdirSync(join(DATA, 'raw')).some((f) => f.endsWith('.osm.pbf'))) missing.push('osm-extracts');
+  builderCheck = { at: Date.now(), available: missing.length === 0, missing };
+  return builderCheck;
+}
+
 export function create({ name, polygon, level }) {
+  const b = builderStatus();
+  if (!b.available) throw new HttpError(503, 'package_builder_unavailable', { missing: b.missing });
   const est = estimate({ polygon, level });
   if (!est.allowed) throw new HttpError(400, 'area_too_large', est);
   const id = `pkg_${Date.now().toString(36)}_${randomBytes(3).toString('hex')}`;
@@ -68,8 +84,16 @@ export function create({ name, polygon, level }) {
   const spec = { id, name: String(name ?? 'Hiking area').slice(0, 80), level, polygon: validatePolygon(polygon) };
   writeFileSync(join(dir, 'spec.json'), JSON.stringify(spec));
   writeFileSync(join(dir, 'progress.json'), JSON.stringify({ step: 'queued', done: 0, total: 0 }));
-  const child = spawn(process.execPath, [BUILDER, join(dir, 'spec.json')], { stdio: ['ignore', 'ignore', 'pipe'], env: process.env });
-  running.set(id, child); child.on('exit', () => running.delete(id));
+  // Inside the desktop app process.execPath is Electron: ELECTRON_RUN_AS_NODE makes it run the builder as plain Node.
+  const child = spawn(process.execPath, [BUILDER, join(dir, 'spec.json')], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+  let stderr = ''; child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-2000); });
+  running.set(id, child);
+  child.on('exit', (code) => {
+    running.delete(id);
+    // A crash before the builder wrote its own result must not leave the job "queued" forever.
+    const pf = join(dir, 'progress.json'); const p = existsSync(pf) ? JSON.parse(readFileSync(pf, 'utf8')) : {};
+    if (code !== 0 && p.step !== 'failed' && p.step !== 'done') writeFileSync(pf, JSON.stringify({ step: 'failed', done: 0, total: 0, error: `builder exited with code ${code}: ${stderr.split('\n').filter(Boolean).at(-1) ?? ''}` }));
+  });
   return { id, estimate: est };
 }
 
@@ -80,6 +104,8 @@ export function info(id) {
   const manifest = existsSync(join(dir, 'manifest.json')) ? JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) : null;
   return { id, progress, manifest, building: running.has(id) };
 }
+
+export function capabilities() { return { builder: builderStatus() }; }
 
 export function list() {
   return readdirSync(PKG).filter((d) => d.startsWith('pkg_')).map((id) => { try { const i = info(id); return { id, name: i.manifest?.name ?? JSON.parse(readFileSync(join(PKG, id, 'spec.json'), 'utf8')).name, status: i.progress?.step, createdAt: i.manifest?.createdAt ?? null, bytes: i.manifest?.files.reduce((a, f) => a + f.bytes, 0) ?? null }; } catch { return null; } }).filter(Boolean);
