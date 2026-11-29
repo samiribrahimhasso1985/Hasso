@@ -1,6 +1,10 @@
 // SSBN desktop app: runs the full server (API + built PWA) inside Electron on a private
 // 127.0.0.1 port and shows it in a sandboxed window. Data (SQLite, media) lives in the user profile.
-const { app, BrowserWindow, session, shell, Menu, net } = require('electron');
+const { app, BrowserWindow, session, shell, Menu, net, protocol } = require('electron');
+
+// Stable app origin ssbn://app — the embedded server's port changes on every start, and IndexedDB/OPFS
+// (offline map packages, journeys, videos) are keyed by origin, so the window must not use http://127.0.0.1:<port>.
+protocol.registerSchemesAsPrivileged([{ scheme: 'ssbn', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: false } }]);
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -18,7 +22,13 @@ async function createWindow() {
   globalThis.fetch = (url, opts) => net.fetch(url, opts);
   const { ready } = await import(pathToFileURL(path.join(ROOT, 'server', 'index.mjs')).href);
   const port = await ready;
-  const origin = `http://127.0.0.1:${port}`;
+  const backend = `http://127.0.0.1:${port}`;
+  const origin = 'ssbn://app';
+  // Every ssbn://app/... request is answered by the embedded server (method, headers incl. Range, body passed through).
+  protocol.handle('ssbn', (req) => {
+    const u = new URL(req.url);
+    return net.fetch(backend + u.pathname + u.search, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
+  });
 
   // Only grant what the app needs, and only to our own origin.
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => {
@@ -35,7 +45,7 @@ async function createWindow() {
   // External links open in the system browser; the window never navigates away from the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(origin)) { e.preventDefault(); shell.openExternal(url); } });
-  await win.loadURL(origin);
+  await win.loadURL(origin + '/');
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

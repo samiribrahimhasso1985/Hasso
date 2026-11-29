@@ -8,6 +8,8 @@ import { SceneRenderer, effectiveDuration, type MediaMap } from '../engines/vide
 import { chooseVideoCodec, exportVideo, mixAudio, ExportCancelled } from '../engines/video/VideoExporter';
 import { defaultProject, FORMATS, type FormatKey, type Scene, type SceneType, type VideoProjectData } from '../engines/video/VideoProject';
 import { download } from '../engines/gps/gpx';
+import { autoStyle } from '../engines/map/autoStyle';
+import { listVideos, removeVideo, saveVideo, videoBlobUrl } from '../engines/offline/videoLibrary';
 import type { Journey } from '../engines/route/types';
 
 const SCENE_TYPES: SceneType[] = ['title', 'worldZoom', 'route', 'photo', 'clip', 'end'];
@@ -57,6 +59,9 @@ function Editor({ project, journeys, onClose }: { project: VideoProject; journey
   const [missing, setMissing] = useState<string[]>([]);
   const [codecInfo, setCodecInfo] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [lib, setLib] = useState<Awaited<ReturnType<typeof listVideos>>>([]);
+  const [playing, setPlaying] = useState<string | null>(null);
+  useEffect(() => { listVideos().then(setLib).catch(() => setLib([])); }, []);
   const [result, setResult] = useState<{ url: string; blob: Blob; codec: string; bytes: number; frames: number } | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -98,7 +103,9 @@ function Editor({ project, journeys, onClose }: { project: VideoProject; journey
     if (!journey?.route || !holder.current) throw new Error('no_route');
     const el = holder.current;
     el.style.width = `${Math.round(f.width * scale)}px`; el.style.height = `${Math.round(f.height * scale)}px`;
-    const engine = new MapEngine({ container: el, center: journey.route.coords[0], zoom: 12, pitch: 55, interactive: false, preserveDrawingBuffer: true, pixelRatio: 1 });
+    // Offline: renders from the downloaded package (local tiles + DEM); online: theme style.
+    const st = await autoStyle(journey.route.coords[0]);
+    const engine = new MapEngine({ container: el, center: journey.route.coords[0], zoom: 12, pitch: 55, interactive: false, preserveDrawingBuffer: true, pixelRatio: 1, style: st.style, offline: st.offline, theme: st.theme });
     engineRef.current = engine;
     await engine.ready();
     engine.setRoutes([journey.route], journey.route.id);
@@ -230,8 +237,14 @@ function Editor({ project, journeys, onClose }: { project: VideoProject; journey
             </div>
             {progress !== null && <div><div className="h-2 rounded bg-white/10 overflow-hidden"><div className="h-full bg-aqua-400" style={{ width: `${progress * 100}%` }} /></div><div className="text-xs text-slate-300 mt-1" data-testid="render-progress">{t('studio.rendering')} {Math.round(progress * 100)}%</div></div>}
             <div ref={previewBox} />
-            {result && <div className="space-y-1" data-testid="render-done"><video src={result.url} controls className="w-full rounded-xl" /><div className="text-xs text-slate-300">{t('studio.done')}: {(result.bytes / 1e6).toFixed(1)} MB · {result.frames} frames · {result.codec}</div><Btn variant="primary" onClick={() => download(`${d.title.replace(/[^\w-]+/g, '_')}.mp4`, result.blob, 'video/mp4')}>{t('studio.download')}</Btn></div>}
+            {result && <div className="space-y-1" data-testid="render-done"><video src={result.url} controls className="w-full rounded-xl" /><div className="text-xs text-slate-300">{t('studio.done')}: {(result.bytes / 1e6).toFixed(1)} MB · {result.frames} frames · {result.codec}</div><div className="flex flex-wrap gap-1"><Btn variant="primary" onClick={() => download(`${d.title.replace(/[^\w-]+/g, '_')}.mp4`, result.blob, 'video/mp4')}>{t('studio.download')}</Btn>
+              <Btn data-testid="save-video" onClick={async () => { await saveVideo(result.blob, { name: d.title, codec: result.codec, durationS: effectiveDuration(d) }); setLib(await listVideos()); }}>▣ Save to device library (plays offline)</Btn></div></div>}
             {err != null && <ErrorBox error={err} />}
+            <details className="text-xs text-slate-300" open={lib.length > 0} data-testid="video-library"><summary>Device video library ({lib.length})</summary>
+              <ul className="space-y-1 mt-1">{lib.map((v) => <li key={v.id} className="flex items-center justify-between gap-2"><span className="truncate">{v.name} · {(v.bytes / 1e6).toFixed(1)} MB · {new Date(v.createdAt).toLocaleDateString()}</span>
+                <span className="flex gap-1 shrink-0"><Btn variant="chip" onClick={async () => setPlaying(await videoBlobUrl(v.file))}>▶</Btn><Btn variant="chip" onClick={async () => { await removeVideo(v.id, v.file); setLib(await listVideos()); }}>✕</Btn></span></li>)}</ul>
+              {playing && <video src={playing} controls autoPlay className="w-full rounded-xl mt-1" data-testid="library-player" />}
+            </details>
             {d.exports.length > 0 && <details className="text-xs text-slate-400"><summary>Export history ({d.exports.length})</summary><ul>{d.exports.map((x) => <li key={x.at}>{new Date(x.at).toLocaleString()} · {x.format} {x.fps}fps · {(x.bytes / 1e6).toFixed(1)} MB · {x.codec}</li>)}</ul></details>}
           </Glass>
         </div>

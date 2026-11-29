@@ -83,12 +83,14 @@ export async function activePackage(): Promise<OfflinePackageRecord | null> {
 
 /** DEM elevation from the package's terrarium PMTiles (works offline). */
 const demTiles = new Map<string, ImageData | null>();
+const demPm = new Map<string, PMTiles>();
 export async function localElevation(pkgId: string, lon: number, lat: number, z: number): Promise<number | null> {
   const n = 2 ** z; const xf = ((lon + 180) / 360) * n; const r = (lat * Math.PI) / 180;
   const yf = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
   const x = Math.floor(xf), y = Math.floor(yf); const key = `${pkgId}/${z}/${x}/${y}`;
   if (!demTiles.has(key)) {
-    const pm = new PMTiles(new FileSource(new File([await packageFile(pkgId, 'dem.pmtiles')], `${pkgId}-dem-sample`)));
+    let pm = demPm.get(pkgId);
+    if (!pm) { pm = new PMTiles(new FileSource(new File([await packageFile(pkgId, 'dem.pmtiles')], `${pkgId}-dem-sample`))); demPm.set(pkgId, pm); }
     const t = await pm.getZxy(z, x, y);
     if (!t?.data) demTiles.set(key, null);
     else { const bmp = await createImageBitmap(new Blob([t.data], { type: 'image/png' })); const c = new OffscreenCanvas(256, 256); const g = c.getContext('2d')!; g.drawImage(bmp, 0, 0); demTiles.set(key, g.getImageData(0, 0, 256, 256)); }

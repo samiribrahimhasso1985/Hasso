@@ -3,6 +3,8 @@ import { MapEngine, webglSupported, type MapMode } from '../engines/map/MapEngin
 import { useI18n } from '../core/i18n';
 import { useStore } from '../core/store';
 import type { LngLat } from '../engines/route/geo';
+import { useOfflineMode, useTheme } from '../core/useModes';
+import { autoStyle, NoOfflinePackageError } from '../engines/map/autoStyle';
 
 /**
  * React wrapper around MapEngine. Creates one map per mount and destroys it on unmount
@@ -19,18 +21,32 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
   const [terrainErr, setTerrainErr] = useState(false);
   const [noGl] = useState(() => !webglSupported());
   const [m, setM] = useState<MapMode>(mode);
+  const [offline] = useOfflineMode();
+  const [theme] = useTheme();
+  const [offlineState, setOfflineState] = useState<'none' | 'nopkg' | string>('none');
 
   useEffect(() => {
     if (noGl || !ref.current) return;
-    const engine = new MapEngine({ container: ref.current, center, zoom, pitch, preserveDrawingBuffer, lowPower: settings.lowPower });
-    engineRef.current = engine;
-    engine.setTerrainErrorHandler(() => setTerrainErr(true));
+    let engine: MapEngine | null = null;
     let cleanup: void | (() => void);
     let alive = true;
-    engine.ready().then(() => { if (!alive) return; engine.setMode(settings.lowPower ? 'flat' : mode); cleanup = onReady?.(engine); });
-    return () => { alive = false; if (typeof cleanup === 'function') cleanup(); engine.destroy(); engineRef.current = null; };
+    (async () => {
+      // OFFLINE: render only from a downloaded, verified package (OPFS) — never from the network.
+      let o: Awaited<ReturnType<typeof autoStyle>>;
+      try { o = await autoStyle(center); } catch (e) { if (e instanceof NoOfflinePackageError) { if (alive) setOfflineState('nopkg'); return; } throw e; }
+      if (!alive || !ref.current) return;
+      setOfflineState(o.offline ? o.packageName ?? '' : 'none');
+      engine = new MapEngine({ container: ref.current, center: o.center, zoom, pitch, preserveDrawingBuffer, lowPower: settings.lowPower, style: o.style, offline: o.offline, theme: o.theme });
+      engineRef.current = engine;
+      engine.setTerrainErrorHandler(() => setTerrainErr(true));
+      await engine.ready();
+      if (!alive) return;
+      engine.setMode(settings.lowPower ? 'flat' : mode === 'satellite' && offline ? 'terrain' : mode);
+      cleanup = onReady?.(engine);
+    })().catch((e) => { console.error(e); if (alive) setOfflineState('error'); });
+    return () => { alive = false; if (typeof cleanup === 'function') cleanup(); engine?.destroy(); engineRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [noGl]);
+  }, [noGl, offline, theme]);
 
   const setMode = (x: MapMode) => { setM(x); engineRef.current?.setMode(x); };
 
@@ -41,7 +57,7 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
       {showControls && (
         <div className="absolute top-3 end-3 z-10 flex flex-col gap-1.5">
           <div className="glass p-1 flex flex-col gap-1" role="group" aria-label="Map mode">
-            {(['terrain', 'satellite', 'flat'] as MapMode[]).map((x) => (
+            {(offline ? ['terrain', 'flat'] as MapMode[] : ['terrain', 'satellite', 'flat'] as MapMode[]).map((x) => (
               <button key={x} className={`btn btn-chip text-xs ${m === x ? 'is-active' : ''}`} aria-pressed={m === x} onClick={() => setMode(x)}>
                 {x === 'terrain' ? t('map.mode.terrain') : x === 'satellite' ? t('map.mode.satellite') : '2D'}
               </button>
@@ -54,6 +70,9 @@ export function MapView({ onReady, className = '', center, zoom, pitch, mode = '
           </div>
         </div>
       )}
+      {offline && offlineState === 'nopkg' && <div className="absolute inset-0 z-10 grid place-items-center p-6 text-center bg-ink-950/80" data-testid="offline-no-package"><div className="glass p-4 max-w-sm text-sm text-amber-100">{t('offline.noPackage')}</div></div>}
+      {offline && offlineState === 'error' && <div className="absolute inset-0 z-10 grid place-items-center p-6 text-center bg-ink-950/80"><div className="glass p-4 max-w-sm text-sm text-red-200">{t('offline.packageError')}</div></div>}
+      {offline && offlineState !== 'none' && offlineState !== 'nopkg' && offlineState !== 'error' && <div className="absolute top-3 start-3 z-10 glass px-2 py-1 text-[11px] text-amber-200" data-testid="offline-map-badge">● {t('offline.modeOn')} · {offlineState}</div>}
       {terrainErr && <div className="absolute bottom-10 start-3 z-10 glass px-3 py-2 text-xs text-amber-200">{t('map.terrainMissing')}</div>}
       {children}
     </div>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useOfflineMode } from '../core/useModes';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
 import { useI18n, type TKey } from '../core/i18n';
 import { useStore } from '../core/store';
@@ -21,7 +22,13 @@ const NET_COLOR: Record<string, string> = { iwn: '#ff5f6d', nwn: '#ffb347', rwn:
 const NET_LABEL: Record<string, string> = { iwn: 'International (iwn)', nwn: 'National (nwn)', rwn: 'Regional (rwn)', lwn: 'Local (lwn)', none: 'No network tag' };
 
 /** Europe Hiking Explorer: OSM route relations + trail network + official swisstopo trails from the PostGIS database. */
+const OfflineTrails = lazy(() => import('./OfflineTrails'));
 export default function TrailExplorer() {
+  const [offline] = useOfflineMode();
+  return offline ? <Suspense fallback={<Spinner />}><OfflineTrails /></Suspense> : <TrailExplorerOnline />;
+}
+
+function TrailExplorerOnline() {
   const { t, fmt } = useI18n();
   const { go, setActiveJourney, param } = useStore();
   const [engine, setEngine] = useState<MapEngine | null>(null);

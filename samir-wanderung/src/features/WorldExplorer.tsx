@@ -4,6 +4,7 @@ import { useStore } from '../core/store';
 import { Btn, Glass, PlaceSearch, Spinner, ErrorBox } from '../ui/components';
 import { MapView } from '../ui/MapView';
 import { GlobeEngine } from '../engines/globe/GlobeEngine';
+import { useOfflineMode } from '../core/useModes';
 import { webglSupported, type MapEngine } from '../engines/map/MapEngine';
 import type { Place } from '../engines/route/types';
 import type { LngLat } from '../engines/route/geo';
@@ -29,7 +30,20 @@ export const CONTINENTS: { id: string; name: string; coord: LngLat; height: numb
  * globe → eased flight to the selected place → crossfade into the detailed DEM terrain map
  * at the same centre → slow reveal orbit → stable 3D view.
  */
+/** OFFLINE: the Cesium globe needs online imagery/terrain, so a local MapLibre 3D terrain view of the downloaded package is shown instead. */
 export default function WorldExplorer() {
+  const [offline] = useOfflineMode();
+  const { t } = useI18n();
+  if (offline) return (
+    <div className="relative h-[calc(100vh-56px)] md:h-screen" data-testid="world-offline">
+      <MapView className="absolute inset-0" zoom={11} pitch={60} mode="terrain" />
+      <div className="absolute bottom-4 inset-x-4 md:w-[420px] z-20 glass p-3 text-xs text-amber-100">{t('offline.modeOn')}: the 3D globe (CesiumJS, online imagery) is not available offline. Showing local 3D terrain from your downloaded package.</div>
+    </div>
+  );
+  return <WorldExplorerOnline />;
+}
+
+function WorldExplorerOnline() {
   const { t } = useI18n();
   const { settings, setFocus, go, setPlan, param } = useStore();
   const ref = useRef<HTMLDivElement>(null);

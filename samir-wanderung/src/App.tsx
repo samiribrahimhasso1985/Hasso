@@ -3,6 +3,8 @@ import { useI18n, LANGS, type Lang, type TKey } from './core/i18n';
 import { useStore, type PageId } from './core/store';
 import { Spinner } from './ui/components';
 import Home from './features/Home';
+import { useOfflineMode, useTheme } from './core/useModes';
+import { blockedRequests } from './core/offlineMode';
 
 const pages: Record<PageId, React.LazyExoticComponent<() => JSX.Element> | (() => JSX.Element)> = {
   home: Home,
@@ -46,6 +48,8 @@ export default function App() {
   const { t, lang, setLang } = useI18n();
   const { page, go, online, settings } = useStore();
   const [menu, setMenu] = useState(false);
+  const [offline, userOffline, setOffline] = useOfflineMode();
+  const [theme, setTheme] = useTheme();
   const Page = pages[page];
 
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [page]);
@@ -61,6 +65,18 @@ export default function App() {
             <div className="font-display text-lg md:text-xl font-bold tracking-[0.18em] text-white">SS<span className="text-aqua-400">BN</span></div>
             <div className="hidden md:block text-[9px] tracking-[0.2em] text-slate-500 mt-1">{t('brand.tagline')}</div>
           </button>
+          <div className="flex md:mt-3 gap-1.5 items-center" role="group" aria-label="Modes">
+            <button className={`btn btn-chip text-xs whitespace-nowrap ${userOffline ? 'is-active' : ''}`} aria-pressed={userOffline} data-testid="offline-toggle"
+              title={offline && !userOffline ? t('safety.offlineState') : undefined} onClick={() => setOffline(!userOffline)}>
+              {offline ? '● ' : '○ '}{offline ? t('offline.modeOn') : t('offline.modeOff')}
+            </button>
+            <div className="glass p-0.5 flex rounded-full">
+              {(['day', 'night'] as const).map((x) => (
+                <button key={x} className={`btn btn-chip text-xs ${theme === x ? 'is-active' : ''}`} aria-pressed={theme === x} data-testid={`theme-${x}`} onClick={() => setTheme(x)}>
+                  {x === 'day' ? '☀' : '☾'}<span className="hidden md:inline ms-1">{t(x === 'day' ? 'offline.day' : 'offline.night')}</span>
+                </button>))}
+            </div>
+          </div>
           <button className="md:hidden btn btn-chip" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>
         </div>
         <nav id="nav" aria-label="Main" className={`${menu ? 'block' : 'hidden'} md:block absolute md:static top-full inset-x-0 bg-ink-950 md:bg-transparent border-b md:border-0 border-white/10 md:flex-1 overflow-y-auto scrollbar-thin`}>
@@ -80,6 +96,7 @@ export default function App() {
               {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
             </select>
             {!online && <div className="mt-3 text-xs text-amber-300" role="status">● {t('safety.offlineState')}</div>}
+            {offline && <div className="mt-2 text-[11px] text-slate-400" data-testid="blocked-count">{blockedRequests.length} {t('offline.blocked')}</div>}
           </div>
         </nav>
       </aside>

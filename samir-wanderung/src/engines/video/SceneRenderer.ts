@@ -150,7 +150,9 @@ export class SceneRenderer {
       this.text(`${r.distanceKm.toFixed(1)} km · ↑ ${r.ascent} m · ${r.maxEle != null ? `▲ ${r.maxEle} m` : ''}`, W / 2, H * 0.58, 34, '#cbd5e1', 500);
       this.text([pr.destination, pr.country, pr.date].filter(Boolean).join(' · '), W / 2, H * 0.64, 26, '#94a3b8', 400);
       if (pr.branding.creditText) this.text(pr.branding.creditText, W / 2, H * 0.72, 24, '#94a3b8', 400);
-      this.text('Map data © OpenStreetMap contributors · OpenFreeMap · Terrain Tiles (AWS) · Routing: Valhalla', W / 2, H * 0.92, 16, '#64748b', 400, 'Inter, sans-serif');
+      // Outro brand line
+      this.text('SSBN · SMART 3D HIKING & NAVIGATION · EXPLORE. NAVIGATE. EXPERIENCE.', W / 2, H * 0.82, 20, '#14d3c8', 500, 'Inter, sans-serif');
+      this.text(`Map data © OpenStreetMap contributors · OpenFreeMap · Terrain Tiles (AWS) · Routing: ${r.provider === 'offline-graph' ? 'SSBN offline graph (OSM)' : 'Valhalla'}`, W / 2, H * 0.92, 16, '#64748b', 400, 'Inter, sans-serif');
     }
   }
 

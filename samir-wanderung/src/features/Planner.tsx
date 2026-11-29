@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useOfflineMode } from '../core/useModes';
 import { useI18n, type TKey } from '../core/i18n';
 import { useStore } from '../core/store';
 import { MapView } from '../ui/MapView';
@@ -14,6 +15,7 @@ import { api, ApiError } from '../core/api';
 import maplibregl from 'maplibre-gl';
 
 export default function Planner() {
+  const [offline] = useOfflineMode();
   const { t, fmt, lang } = useI18n();
   const { plan, setPlan, routes, setRoutes, selectedRouteId, selectRoute, go, setActiveJourney, param, focus, settings } = useStore();
   const [engine, setEngine] = useState<MapEngine | null>(null);
@@ -140,7 +142,9 @@ export default function Planner() {
             <select id="rtype" className="field" value={plan.type} onChange={(e) => setPlan({ type: e.target.value as typeof plan.type })}>
               {ROUTE_TYPES.map((x) => <option key={x} value={x}>{t(`planner.type.${x}` as TKey)}</option>)}
             </select>
-            <p className="text-[11px] text-slate-500 mt-1">Valhalla pedestrian costing (OSM sac_scale limit, hill avoidance, path preference). Scenic routing is not offered: the backend cannot compute it.</p>
+            <p className="text-[11px] text-slate-500 mt-1">{offline
+              ? 'Offline Mode: routes are calculated on this device from the downloaded OSM foot network (sac_scale limit per route type, oneway:foot, no car roads as targets). Only points inside a downloaded package can be routed.'
+              : 'Valhalla pedestrian costing (OSM sac_scale limit, hill avoidance, path preference). Scenic routing is not offered: the backend cannot compute it.'}</p>
           </div>
           <Toggle checked={plan.roundTrip} onChange={(v) => setPlan({ roundTrip: v })} label={t('planner.roundTrip')} />
           <Btn variant="primary" className="w-full" onClick={calculate} disabled={busy} data-testid="calculate">{busy ? <Spinner label={t('planner.calculating')} /> : t('planner.calculate')}</Btn>
@@ -174,7 +178,9 @@ export default function Planner() {
               <Stat label={t('planner.minEle')} value={selected.minEle != null ? `${selected.minEle} m` : t('common.unknown')} />
               <Stat label={t('planner.maxEle')} value={selected.maxEle != null ? `${selected.maxEle} m` : t('common.unknown')} />
               <Stat label={t('planner.difficulty')} value={t(diffKey(selected.difficulty))} note={selected.maxSac != null ? `OSM sac_scale max ${selected.maxSac}` : 'sac_scale unknown'} />
-              <Stat label="Valhalla" value={formatDuration(selected.valhallaTimeS / 3600)} note="routing engine time" />
+              {selected.provider === 'offline-graph'
+                ? <Stat label="Routing" value="Offline graph" note="downloaded OSM foot network (no internet)" />
+                : <Stat label="Valhalla" value={formatDuration(selected.valhallaTimeS / 3600)} note="routing engine time" />}
             </div>
             <p className="text-[11px] text-slate-500">{t('planner.durationNote')}</p>
             <ElevationProfile samples={selected.elevation} onHover={setHoverD} />

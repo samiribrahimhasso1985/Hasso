@@ -118,9 +118,9 @@ async function main(spec) {
       run('osmium', ['extract', '-p', join(TMP, 'polygon.geojson'), join(DATA, 'raw', `${c.extract}.osm.pbf`), '-o', out, '--overwrite', '-s', 'complete_ways']);
       parts.push(out);
     }
-    const area = join(TMP, 'area.pbf');
-    if (parts.length > 1) run('osmium', ['merge', ...parts, '-o', area, '--overwrite']); else renameSync(parts[0], area);
-    run('osmium', ['tags-filter', area, 'w/highway=path,footway,track,steps,pedestrian,living_street,residential,service,unclassified,tertiary,tertiary_link,secondary,secondary_link,primary,primary_link,bridleway,cycleway,road', 'w/foot=yes,designated,permissive', '-o', join(TMP, 'walk.pbf'), '--overwrite']);
+    const areaPbf = join(TMP, 'area.pbf');
+    if (parts.length > 1) run('osmium', ['merge', ...parts, '-o', areaPbf, '--overwrite']); else renameSync(parts[0], areaPbf);
+    run('osmium', ['tags-filter', areaPbf, 'w/highway=path,footway,track,steps,pedestrian,living_street,residential,service,unclassified,tertiary,tertiary_link,secondary,secondary_link,primary,primary_link,bridleway,cycleway,road', 'w/foot=yes,designated,permissive', '-o', join(TMP, 'walk.pbf'), '--overwrite']);
     run('osmium', ['add-locations-to-ways', join(TMP, 'walk.pbf'), '-o', join(TMP, 'walk-loc.pbf'), '--overwrite']);
     const routeWays = new Set(execFileSync('psql', [...PG, '-c', `SELECT string_agg(DISTINCT member_id::text, ',') FROM route_segments rs JOIN hiking_routes h ON h.osm_relation_id = rs.route_id WHERE rs.member_type = 'w' AND ST_Intersects(h.geom, ${poly})`], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim().split(',').filter(Boolean).map(Number));
     const opl = spawnSync('osmium', ['cat', join(TMP, 'walk-loc.pbf'), '-t', 'way', '-f', 'opl,locations_on_ways=true'], { encoding: 'utf8', maxBuffer: 2 ** 31 - 1 }).stdout;
@@ -128,7 +128,7 @@ async function main(spec) {
     writeFileSync(join(OUT, 'graph.json.gz'), gzipSync(JSON.stringify(graph))); files['graph.json.gz'] = 0;
 
     progress('search index');
-    run('osmium', ['tags-filter', area, 'n/place=city,town,village,hamlet,locality,isolated_dwelling', 'n/natural=peak,volcano,saddle', 'n/tourism=alpine_hut,wilderness_hut,viewpoint', 'n/amenity=shelter', 'nwr/natural=water', 'nwr/water=lake', '-o', join(TMP, 'poi.pbf'), '--overwrite']);
+    run('osmium', ['tags-filter', areaPbf, 'n/place=city,town,village,hamlet,locality,isolated_dwelling', 'n/natural=peak,volcano,saddle', 'n/tourism=alpine_hut,wilderness_hut,viewpoint', 'n/amenity=shelter', 'nwr/natural=water', 'nwr/water=lake', '-o', join(TMP, 'poi.pbf'), '--overwrite']);
     const poi = spawnSync('osmium', ['export', join(TMP, 'poi.pbf'), '-f', 'geojsonseq', '-a', 'type,id', '-x', 'print_record_separator=false'], { encoding: 'utf8', maxBuffer: 1 << 30 }).stdout;
     const ring = ringOf(spec.polygon);
     const search = [];
@@ -143,7 +143,9 @@ async function main(spec) {
       const coords = f.geometry.type === 'LineString' ? f.geometry.coordinates : f.geometry.coordinates.flat(); const mid = coords[Math.floor(coords.length / 2)];
       search.push([f.properties.name ?? f.properties.ref, `route:${f.properties.network ?? 'none'}`, +mid[0].toFixed(6), +mid[1].toFixed(6), null, `relation/${f.properties.id}`]);
     }
-    writeFileSync(join(OUT, 'search.json.gz'), gzipSync(JSON.stringify(search))); files['search.json.gz'] = 0;
+    // Neighbouring country extracts overlap at borders: keep each OSM object once.
+    const seenOsm = new Set(); const searchUnique = search.filter((e) => (seenOsm.has(e[5]) ? false : (seenOsm.add(e[5]), true)));
+    writeFileSync(join(OUT, 'search.json.gz'), gzipSync(JSON.stringify(searchUnique))); files['search.json.gz'] = 0;
 
     // 5. styles, sprites and glyphs for offline rendering (day = liberty, night = fiord)
     progress('map assets');
@@ -171,7 +173,7 @@ async function main(spec) {
       format: 'ssbn-offline-package', version: 1, id: spec.id, name: spec.name, level: spec.level, levelLabel: L.label, createdAt: new Date().toISOString(),
       polygon: spec.polygon, bbox: bboxOf(spec.polygon), areaKm2: Math.round(area * 10) / 10, zoom: { vector: [0, Math.min(L.vectorMax, tj.maxzoom ?? 14)], dem: [0, L.demMax] },
       countries: countries.map((c) => ({ code: c.code, osmDataTimestamp: c.ts || null })),
-      counts: { vectorTiles: vtiles.length, demTiles: dtiles.length, routes: trailCounts[0], trailSegments: trailCounts[1], graphNodes: graph.nodes.length / 2, graphEdges: graph.edges.length, searchEntries: search.length },
+      counts: { vectorTiles: vtiles.length, demTiles: dtiles.length, routes: trailCounts[0], trailSegments: trailCounts[1], graphNodes: graph.nodes.length / 2, graphEdges: graph.edges.length, searchEntries: searchUnique.length },
       files: Object.keys(files).map((name) => ({ name, bytes: statSync(join(OUT, name)).size, sha256: sha256(join(OUT, name)) })),
       sources: [
         { data: 'Vector map', provider: 'OpenFreeMap / OpenMapTiles / OpenStreetMap contributors', license: 'ODbL 1.0 (data), OpenMapTiles schema', attribution: '© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors' },

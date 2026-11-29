@@ -137,14 +137,15 @@ export default function LiveNavigation() {
             <Stat label={t('live.altitude')} value={st.position?.alt != null ? `${Math.round(st.position.alt)} m` : t('common.unknown')} note="GPS" />
             <Stat label={t('live.speed')} value={st.position?.speed != null ? `${fmt(st.position.speed * 3.6)} km/h` : '–'} />
             {remaining != null && <Stat label={t('cine.remaining')} value={`${fmt(Math.max(0, remaining), 2)} km`} />}
+            {planned && deviation && <Stat label="Progress" value={`${Math.round(Math.min(100, (100 * deviation.along) / (planned.cum.at(-1)! || 1)))}%`} />}
             <Stat label={t('safety.battery')} value={health.battery != null ? `${Math.round(health.battery * 100)}%${health.charging ? ' ⚡' : ''}` : t('common.unknown')} />
           </div>
           {planned ? (deviation && st.position && (offRoute ? (
             <div className="rounded-lg border border-orange-400/40 bg-orange-500/10 p-2 text-sm text-orange-200" role="alert" data-testid="off-route">
               ⚠ {t('live.offRoute')} ({Math.round(deviation.distance)} m)
               <div className="mt-2 flex gap-2">
-                {online && activeJourney?.request ? <Btn variant="chip" onClick={reroute} disabled={rerouting}>{t('live.reroute')}</Btn>
-                  : <span className="text-xs">{online ? 'Imported routes cannot be re-routed.' : 'Offline rerouting is unavailable: return to the downloaded route or use another reliable navigation method.'}</span>}
+                {activeJourney?.request ? <Btn variant="chip" onClick={reroute} disabled={rerouting} data-testid="reroute">{t('live.reroute')}{online ? '' : ' (offline graph)'}</Btn>
+                  : <span className="text-xs">Imported routes cannot be re-routed.</span>}
               </div>
               {rerouteErr != null && <ErrorBox error={rerouteErr} />}
             </div>
@@ -155,6 +156,7 @@ export default function LiveNavigation() {
             <Btn onClick={exportGpx} disabled={!st.track.length && !planned}>{t('live.exportGpx')}</Btn>
             {activeJourney && <Btn onClick={() => { setActiveJourney(null); setPlanned(null); }}>✕ {activeJourney.name.slice(0, 20)}</Btn>}
           </div>
+          <p className="text-[11px] text-slate-500">GPS needs no internet: the position comes from the device's satellite receiver. Tracks stay on this device and are never uploaded automatically. Continuous GPS with the screen on uses noticeably more battery — enable Battery saver in Settings for long hikes.</p>
           <p className="text-[11px] text-slate-500">GPS works while this page is open and the screen is on (Screen Wake Lock requested when supported). Background tracking with the screen off is not available in a web app.</p>
         </Glass>
         {planned && planned.elevation.some((e) => e.h != null) && <Glass className="p-3"><ElevationProfile samples={planned.elevation} marker={deviation?.along ?? null} /></Glass>}

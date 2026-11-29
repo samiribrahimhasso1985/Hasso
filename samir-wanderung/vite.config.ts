@@ -7,7 +7,7 @@ const cesiumSource = 'node_modules/cesium/Build/Cesium';
 const cesiumBase = 'cesium';
 
 export default defineConfig({
-  define: { CESIUM_BASE_URL: JSON.stringify(`/${cesiumBase}`) },
+  define: { CESIUM_BASE_URL: JSON.stringify(`/${cesiumBase}`), __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.1.0') },
   plugins: [
     react(),
     viteStaticCopy({
