@@ -21,8 +21,8 @@ android {
         applicationId = "com.fx3studio.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0-beta1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Android tablets are ARM devices; add "x86_64" here to run on an x86 emulator.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
