@@ -112,7 +112,7 @@ object FilterCatalog {
         FilterPreset("artistic", "Artistic", FilterCategory.CREATIVE, EditParams(
             saturation = 0.25f, splitShadowHue = 270f, splitShadowAmount = 0.35f, splitHighlightHue = 50f, splitHighlightAmount = 0.3f,
             fade = 0.2f, hsl = hsl(hue = bands(blue = 0.3f, aqua = 0.2f)))),
-    )
+    ).map { it.copy(builtIn = true) }
 
     private val byId = builtIn.associateBy { it.id }
     fun find(id: String): FilterPreset? = byId[id]

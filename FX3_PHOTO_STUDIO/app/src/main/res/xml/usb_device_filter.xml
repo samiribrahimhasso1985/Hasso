@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Any Sony device (vendor 0x054C = 1356) -->
+    <usb-device vendor-id="1356" />
+    <!-- Any PTP / MTP still-image class device -->
+    <usb-device class="6" subclass="1" protocol="1" />
+    <!-- UVC video class (HDMI capture cards) -->
+    <usb-device class="14" />
+    <usb-device class="239" subclass="2" protocol="1" />
+</resources>

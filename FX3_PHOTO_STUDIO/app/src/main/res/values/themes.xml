@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FX3Studio" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/studio_black</item>
+        <item name="android:statusBarColor">@color/studio_black</item>
+        <item name="android:navigationBarColor">@color/studio_black</item>
+        <item name="colorPrimary">@color/studio_blue</item>
+    </style>
+    <color name="studio_black">#FF0B0D10</color>
+    <color name="studio_blue">#FF3FA9FF</color>
+    <color name="ic_background">#FF0B0D10</color>
+</resources>

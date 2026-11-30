@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FX3 Photo Studio</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_live">Live Studio</string>
+    <string name="nav_editor">Photo Editor</string>
+    <string name="nav_ai">AI Studio</string>
+    <string name="nav_filters">Filters</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_print">Print Studio</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_lighting">Lighting</string>
+    <string name="nav_share">QR Sharing</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_export">Export</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_compare">Hold to compare</string>
+    <string name="action_select_photo">Select photo</string>
+    <string name="action_import">Import</string>
+    <string name="action_reconnect">Reconnect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_print">Print</string>
+    <string name="action_share">Share</string>
+    <string name="action_new">New</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Close</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_backup">Backup</string>
+    <string name="action_restore">Restore</string>
+    <string name="search">Search</string>
+    <string name="intensity">Intensity</string>
+    <string name="none">None</string>
+    <string name="loading">Processing…</string>
+    <string name="done">Done</string>
+    <string name="no_photos">No photographs yet. Connect the camera or import images.</string>
+    <string name="select_photo_first">Select a photograph first.</string>
+    <string name="confirm_delete_title">Delete permanently?</string>
+    <string name="confirm_delete_body">Selected data and files will be securely overwritten and deleted. This cannot be undone.</string>
+
+    <!-- Connection -->
+    <string name="status_no_device">No camera connected</string>
+    <string name="status_detected">Camera detected</string>
+    <string name="status_awaiting_permission">Waiting for USB permission</string>
+    <string name="status_permission_denied">USB permission denied</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_error">Connection problem</string>
+    <string name="conn_usb_transfer">USB image transfer (PTP/MTP)</string>
+    <string name="conn_remote">Remote control (Sony PC Remote · experimental)</string>
+    <string name="conn_uvc">HDMI capture card (UVC)</string>
+    <string name="conn_available">Available</string>
+    <string name="conn_unavailable">Not available</string>
+    <string name="conn_log">Connection log</string>
+    <string name="conn_devices">USB devices</string>
+    <string name="conn_help_title">How to connect the Sony FX3</string>
+    <string name="conn_help_body">• Image transfer: on the FX3 set MENU → Network/USB → USB Connection Mode to \"MTP\" (or \"Select When Connect\"), then plug the USB-C cable into the tablet.\n• Remote shutter and settings: choose PC Remote. Android support for Sony\'s remote protocol is experimental: Sony\'s official Camera Remote SDK has no Android version.\n• Live view: USB live view is not guaranteed on Android. For a reliable live picture connect the FX3 HDMI output to a USB (UVC) HDMI capture card and plug the card into the tablet. Turn off HDMI info display for a clean feed.\n• \"Mass Storage\" mode is not supported.</string>
+    <string name="camera_images">Images on camera</string>
+    <string name="import_new">Import new</string>
+    <string name="import_selected">Import selected</string>
+    <string name="imported_badge">Imported</string>
+    <string name="import_target">Import into</string>
+    <string name="no_customer">No customer</string>
+    <string name="refresh">Refresh</string>
+    <string name="transfer_unavailable">This camera mode does not expose memory-card files. Switch the camera USB mode to MTP to transfer images.</string>
+
+    <!-- Live studio -->
+    <string name="live_source">Video source</string>
+    <string name="live_no_source">No live source. Connect an HDMI→USB capture card (UVC) – or enable experimental USB live view in Settings when the camera is in PC Remote mode.</string>
+    <string name="live_capture">Capture</string>
+    <string name="live_grid">Grid</string>
+    <string name="live_safe">Safe frames</string>
+    <string name="live_histogram">Histogram</string>
+    <string name="live_peaking">Focus peaking</string>
+    <string name="live_zoom">Zoom</string>
+    <string name="live_fullscreen">Full screen</string>
+    <string name="live_recent">Recent photographs</string>
+    <string name="live_capture_by_camera">Shutter fired on camera via USB</string>
+    <string name="live_capture_by_grab">Frame grabbed from capture card (resolution of the video feed)</string>
+    <string name="live_camera_settings">Camera settings (reported by camera)</string>
+    <string name="live_builtin_camera">Show tablet cameras</string>
+    <string name="live_usb_liveview">USB live view (experimental)</string>
+    <string name="camera_permission_needed">Camera permission is required to display the capture card.</string>
+
+    <!-- Editor -->
+    <string name="tab_light">Light</string>
+    <string name="tab_color">Color</string>
+    <string name="tab_detail">Detail</string>
+    <string name="tab_effects">Effects</string>
+    <string name="tab_curves">Curves</string>
+    <string name="tab_hsl">HSL</string>
+    <string name="tab_geometry">Geometry</string>
+    <string name="tab_filters">Filters</string>
+    <string name="adj_exposure">Exposure</string>
+    <string name="adj_contrast">Contrast</string>
+    <string name="adj_highlights">Highlights</string>
+    <string name="adj_shadows">Shadows</string>
+    <string name="adj_fade">Fade</string>
+    <string name="adj_temperature">Temperature</string>
+    <string name="adj_tint">Tint</string>
+    <string name="adj_saturation">Saturation</string>
+    <string name="adj_vibrance">Vibrance</string>
+    <string name="adj_sharpness">Sharpness</string>
+    <string name="adj_clarity">Clarity</string>
+    <string name="adj_noise">Noise reduction</string>
+    <string name="adj_vignette">Vignette</string>
+    <string name="adj_grain">Grain</string>
+    <string name="adj_mono">Black &amp; white</string>
+    <string name="adj_rotation">Straighten</string>
+    <string name="adj_rotate90">Rotate 90°</string>
+    <string name="adj_flip">Flip</string>
+    <string name="adj_persp_v">Vertical perspective</string>
+    <string name="adj_persp_h">Horizontal perspective</string>
+    <string name="adj_crop">Crop ratio</string>
+    <string name="adj_hue">Hue</string>
+    <string name="adj_luminance">Luminance</string>
+    <string name="curve_channel">Channel</string>
+    <string name="editor_saved">Edit saved (original preserved)</string>
+    <string name="editor_exported">Exported to Pictures/FX3 Studio</string>
+    <string name="editor_original">Original</string>
+    <string name="editor_backend">Renderer</string>
+    <string name="save_as_filter">Save as custom filter</string>
+
+    <!-- AI -->
+    <string name="ai_faces">Face detection</string>
+    <string name="ai_skin">Skin retouch</string>
+    <string name="ai_eyes">Eye enhancement</string>
+    <string name="ai_lighting">Portrait lighting</string>
+    <string name="ai_bg_remove">Background removal</string>
+    <string name="ai_bg_replace">Background replacement</string>
+    <string name="ai_enhance">Photo enhancement</string>
+    <string name="ai_autocolor">Automatic color correction</string>
+    <string name="ai_quality">Image quality analysis</string>
+    <string name="ai_bestshot">Best shot selection</string>
+    <string name="ai_direction">Light direction</string>
+    <string name="ai_warmth">Warmth</string>
+    <string name="ai_faces_found">%1$d face(s) detected</string>
+    <string name="ai_no_face">No face detected</string>
+    <string name="ai_identity_note">AI tools adjust tone and texture only. Facial shape and identity are never altered. The original photograph is always preserved.</string>
+    <string name="ai_save_version">Save as AI version</string>
+    <string name="ai_revert">Revert to original</string>
+    <string name="ai_offline">On-device (offline)</string>
+    <string name="ai_cloud">Cloud processing</string>
+    <string name="ai_cloud_consent_title">Upload photograph?</string>
+    <string name="ai_cloud_consent_body">This photograph will be sent to your configured server: %1$s. Only continue if the customer has agreed.</string>
+    <string name="ai_disabled">On-device AI is disabled in Settings.</string>
+    <string name="ai_analyze_session">Analyze session / selection</string>
+    <string name="ai_recommended">Recommended</string>
+    <string name="ai_never_delete">Recommendations only – nothing is ever deleted automatically.</string>
+
+    <!-- Filters -->
+    <string name="filters_favorites">Favorites</string>
+    <string name="filters_custom">Custom</string>
+    <string name="filters_import">Import presets</string>
+    <string name="filters_export">Export presets</string>
+    <string name="filters_batch">Apply to multiple photographs</string>
+    <string name="filters_applied">Filter applied to %1$d photographs</string>
+    <string name="filter_name">Filter name</string>
+
+    <!-- Gallery -->
+    <string name="gal_all">All</string>
+    <string name="gal_favorites">Favorites</string>
+    <string name="gal_edited">Edited</string>
+    <string name="gal_raw">RAW</string>
+    <string name="gal_unassigned">Unassigned</string>
+    <string name="gal_albums">Albums</string>
+    <string name="gal_new_album">New album</string>
+    <string name="gal_add_to_album">Add to album</string>
+    <string name="gal_assign_customer">Assign to customer</string>
+    <string name="gal_storage">Storage</string>
+    <string name="gal_import_files">Import files</string>
+    <string name="gal_bursts">Bursts</string>
+    <string name="gal_duplicates">Possible duplicates</string>
+    <string name="gal_selected">%1$d selected</string>
+    <string name="gal_export_originals">Export originals</string>
+    <string name="gal_export_edited">Export edited</string>
+    <string name="gal_raw_note">RAW files are kept untouched. They are displayed and edited using the camera\'s embedded JPEG preview; full RAW decoding is not available on Android.</string>
+
+    <!-- Customers -->
+    <string name="cust_new">New customer</string>
+    <string name="cust_name">Name</string>
+    <string name="cust_phone">Phone</string>
+    <string name="cust_email">Email</string>
+    <string name="cust_notes">Notes</string>
+    <string name="cust_sessions">Sessions</string>
+    <string name="cust_new_session">New session</string>
+    <string name="cust_session_title">Session title</string>
+    <string name="cust_session_notes">Session notes</string>
+    <string name="cust_photos">%1$d photos</string>
+    <string name="cust_set_active">Use for new captures</string>
+    <string name="cust_active">Active for captures</string>
+    <string name="cust_delete">Delete customer data securely</string>
+    <string name="cust_export">Export customer photographs</string>
+
+    <!-- Print -->
+    <string name="print_paper">Paper size</string>
+    <string name="print_landscape">Landscape</string>
+    <string name="print_margins">Margins (mm)</string>
+    <string name="print_spacing">Spacing (mm)</string>
+    <string name="print_layout">Layout</string>
+    <string name="print_grid">Grid</string>
+    <string name="print_size">Image size (mm)</string>
+    <string name="print_fit">Fit</string>
+    <string name="print_fill">Fill</string>
+    <string name="print_copies">Copies of each</string>
+    <string name="print_passport">ID / passport template</string>
+    <string name="print_passport_note">Produces prints at the selected size only. FX3 Photo Studio does not check compliance with any country\'s official photo requirements – verify them before use.</string>
+    <string name="print_preview">Preview</string>
+    <string name="print_pages">%1$d page(s)</string>
+    <string name="print_cut_marks">Cut marks</string>
+
+    <!-- Sharing -->
+    <string name="share_local">Local Wi-Fi sharing</string>
+    <string name="share_local_desc">The customer scans the QR code with a phone on the same Wi-Fi network. Access is limited to the selected photos with a random token that expires.</string>
+    <string name="share_expires">Expires after (hours)</string>
+    <string name="share_create">Create QR code</string>
+    <string name="share_active">Active shares</string>
+    <string name="share_revoke">Revoke</string>
+    <string name="share_no_wifi">No Wi-Fi address found. Connect the tablet to Wi-Fi.</string>
+    <string name="share_remote">Upload to share server</string>
+    <string name="share_remote_desc">Uploads the selected photos to your configured server, which returns an expiring link.</string>
+    <string name="share_android">Share via Android</string>
+    <string name="share_server_off">Server stopped</string>
+    <string name="share_server_on">Server running on %1$s</string>
+
+    <!-- Lighting -->
+    <string name="light_new">New lighting preset</string>
+    <string name="light_key">Key</string>
+    <string name="light_fill">Fill</string>
+    <string name="light_rim">Rim</string>
+    <string name="light_background">Background</string>
+    <string name="light_hair">Hair</string>
+    <string name="light_power">Power %</string>
+    <string name="light_temp">Color temp. (K)</string>
+    <string name="light_lens">Lens</string>
+    <string name="light_note">Planning presets only – FX3 Photo Studio does not control lighting hardware.</string>
+    <string name="light_add">Add light</string>
+    <string name="light_drag">Drag lights on the diagram to position them.</string>
+
+    <!-- Settings -->
+    <string name="set_usb">USB connection</string>
+    <string name="set_auto_connect">Connect automatically when the camera is attached</string>
+    <string name="set_auto_reconnect">Reconnect automatically after cable disconnection</string>
+    <string name="set_sony_remote">Enable Sony PC Remote protocol (experimental)</string>
+    <string name="set_liveview">Enable USB live view (experimental)</string>
+    <string name="set_import">Image import</string>
+    <string name="set_auto_import">Import new captures automatically</string>
+    <string name="set_import_raw">Import RAW (ARW)</string>
+    <string name="set_import_jpeg">Import JPEG / HEIF</string>
+    <string name="set_export">Export</string>
+    <string name="set_quality">JPEG quality</string>
+    <string name="set_strip_gps">Remove location data on export</string>
+    <string name="set_storage">Storage location</string>
+    <string name="set_storage_external">App folder on shared storage (recommended)</string>
+    <string name="set_storage_internal">Private internal storage</string>
+    <string name="set_ai">AI</string>
+    <string name="set_ai_ondevice">On-device AI</string>
+    <string name="set_cloud_ai">Optional cloud AI (requires consent per upload)</string>
+    <string name="set_cloud_endpoint">Cloud AI endpoint (https://)</string>
+    <string name="set_offline">Offline mode (block all network use)</string>
+    <string name="set_language">Language</string>
+    <string name="set_lang_system">System default</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_theme_dark">Dark</string>
+    <string name="set_theme_system">System</string>
+    <string name="set_theme_light">Light</string>
+    <string name="set_backup">Backup</string>
+    <string name="set_backup_originals">Include original files in backups</string>
+    <string name="set_privacy">Privacy</string>
+    <string name="set_secure_delete">Overwrite files before deleting</string>
+    <string name="set_share_server">Share-link server URL (https://)</string>
+    <string name="set_about">About &amp; hardware status</string>
+    <string name="set_about_body">FX3 Photo Studio 1.0. Camera integration has been tested against a simulated PTP device only. Real Sony FX3 compatibility must be verified with the hardware test plan.</string>
+
+    <!-- Home -->
+    <string name="home_title">Studio dashboard</string>
+    <string name="home_connection">Camera connection</string>
+    <string name="home_recent_sessions">Recent sessions</string>
+    <string name="home_recent_photos">Recent photographs</string>
+    <string name="home_photos">Photographs</string>
+    <string name="home_customers">Customers</string>
+    <string name="home_quick">Quick actions</string>
+    <string name="home_no_sessions">No sessions yet.</string>
+</resources>
