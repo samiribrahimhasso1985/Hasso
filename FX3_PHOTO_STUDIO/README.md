@@ -6,6 +6,11 @@ customer management, printing (incl. ID/passport layouts), QR sharing and lighti
 Kotlin · Jetpack Compose · Clean Architecture + MVVM · Room · DataStore · OpenGL ES 3 · ML Kit (offline).
 Languages: English, Deutsch, العربية (RTL).
 
+**1.1.0 adds:** AI Connection Center (Claude · ChatGPT · Gemini through a self‑hosted HTTPS backend – keys never in the APK),
+AI Studio Director with an 8‑option provider selector and multi‑provider comparison, AI usage/budget dashboard, and the
+AI Smart Background Director (segmentation, edge refinement, lighting match, shadows, approve‑to‑save as a new photo).
+Provider setup: [docs/AI_PROVIDER_SETUP.md](docs/AI_PROVIDER_SETUP.md).
+
 > **Hardware status:** camera integration was tested only against a simulated PTP device. It has **not** been
 > verified with a real Sony FX3 yet — run [docs/HARDWARE_TEST_PLAN.md](docs/HARDWARE_TEST_PLAN.md).
 > See [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) for what is implemented, tested and unverified.
@@ -31,7 +36,8 @@ keyPassword=…
 ```
 `keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias fx3studio`
 then `./gradlew :app:assembleRelease` produces `app/build/outputs/apk/release/app-release.apk`.
-Without that file the release APK is unsigned and cannot be installed.
+Without that file the release APK is unsigned and cannot be installed. Keep the keystore and passwords outside the
+repository (they are git‑ignored) and back them up: updates must be signed with the same key.
 
 ## Install on the tablet
 1. Enable *Developer options → USB debugging* (or allow "Install unknown apps" for your file manager).
@@ -61,7 +67,10 @@ core-imaging/  GPU (ES 3.0) / CPU renderer, geometry, export
 ai/            ML Kit portrait AI (offline) + optional consent-gated cloud client
 data/          Room, DataStore, file store, backup/restore
 app/           Compose UI, navigation, DI, QR share server, print adapter
-docs/          ARCHITECTURE.md, HARDWARE_TEST_PLAN.md, IMPLEMENTATION_REPORT.md
+ai-core/       pure Kotlin multi-AI contract: providers, schema, validation, routing, orchestration, merging, cost
+backend/       self-hosted AI backend (Claude/OpenAI/Gemini), Dockerfile + deploy/ (compose, Caddy TLS, secrets)
+feature-background/  Smart Background Director (ui/, domain/, data/, processing/)
+docs/          ARCHITECTURE.md, HARDWARE_TEST_PLAN.md, IMPLEMENTATION_REPORT.md, AI_PROVIDER_SETUP.md
 ```
 
 ## Screenshots

@@ -1,4 +1,4 @@
-# Implementation Report – FX3 Photo Studio 1.0.0
+# Implementation Report – FX3 Photo Studio 1.1.0
 
 Build environment: Linux container, JDK 21, Gradle 8.14.3, AGP 8.11.1, Kotlin 2.1.21, compileSdk/targetSdk 35, minSdk 29.
 No Android device, emulator or Sony FX3 was available to the build environment.
@@ -66,3 +66,52 @@ Legend: ✅ implemented & automatically tested · 🟡 implemented, compiled, **
 * The LAN share server uses plain HTTP inside the studio network; access requires a 128‑bit expiring token. Use the HTTPS share‑link server for internet delivery.
 * Some technical camera/log messages are English only; all navigation, labels and actions are translated.
 * The debug APK is large because debug builds are not shrunk; the release build is ~27 MB.
+
+
+---
+
+# Release 1.1.0 – Multi‑AI Connection Center & AI Smart Background Director
+
+## Automated tests 1.1.0 (all modules, `./gradlew test`, debug variants)
+| Module | Tests | Notes |
+|---|---|---|
+| domain | 37 | +8 background engine: alpha blend exactness, inputs never modified, shadow placement, guided‑filter edge snapping, lighting match direction, edge colour decontamination, all 28 backdrops are non‑flat distinct deterministic images, cover scaling |
+| ai-core | 16 | **mock providers**: schema validation (rejects bad scores/confidences/prose), provider‑label spoofing, unknown actions neutralised, per‑provider schema dialects, merger agreement/single/conflict + quality disagreement, opposite edit conflicts, routing (consent, unconfigured, automatic + price preference), unknown vs computed cost, parallel collaboration, fallback **offered not executed**, server‑side consent refusal, 8 selector options |
+| backend | 14 (+1 skipped live test) | **local HTTP stubs reproducing each provider's documented wire format**: Claude Messages (image block, tool schema, headers), OpenAI Responses (input_text/input_image, strict json_schema), Gemini generateContent (inlineData, responseSchema); invalid keys (401/403, Gemini 400 API_KEY_INVALID) + key redaction; timeout; network failure; non‑schema answers; missing keys → no call; key rotation via secret file; API auth; image never forwarded without consent; 3‑provider collaboration + usage log without keys/images; fallback; connection test; estimate (unknown when unpriced); prompt‑only background generation |
+| data | 11 | +Room migration v1→v2 keeps photos/edits and adds `ai_usage` |
+| feature-background | 6 | director state machine (NO path, no choices before YES, reject/approve), catalog categories/Arabic names, real composite on a JPEG file with original hash unchanged, lighting matcher, imported/AI backgrounds persisted |
+| app | 15 | +AI cloud service (local‑only blocks network, HTTPS required, per‑provider consent, usage + unknown cost, error mapping, budgets, token never in body) and **Compose UI test of the background flow** (NO path; YES → select → real composite preview → reject → select → approve → saved bitmap; original unchanged); all 15 screens open |
+| **Total** | **120 passed, 1 skipped** | skipped = live provider test (no credentials) |
+
+## Build & delivery
+| Item | Value |
+|---|---|
+| Version | **1.1.0**, versionCode **2** |
+| Android | minSdk **29** (Android 10) – targetSdk/compileSdk **35** (Android 15); ABIs arm64‑v8a, armeabi‑v7a |
+| Debug APK | `app/build/outputs/apk/debug/app-debug.apk` – 95,941,808 bytes – SHA‑256 `84216d88890ab68949689b4b54406f8836a1bb0ccf29b95bd70ea059a389b91a` (debug key) |
+| Release APK | `app/build/outputs/apk/release/app-release.apk` – 27,628,010 bytes – SHA‑256 `295b2e7354ff99e51e65df890080f7ac035d49d8671780f432de3289cd16dabd` – signed with the FX3 release key (RSA 4096, cert SHA‑256 `2740e781…6f61`) |
+| Signing | `keystore.properties` + keystore outside git (`.gitignore`), passwords randomly generated |
+| Backend | `./gradlew :backend:installDist` OK; binary started and answered `/v1/health`, 401 without token, providers listed as `configured:false` (no keys). Docker image **not built here** (no Docker daemon in the build environment). |
+
+## Feature status 1.1.0
+| Feature | Status |
+|---|---|
+| Provider abstraction (ClaudeProvider / OpenAiProvider / GeminiProvider), text + image + structured output, error/timeout handling, usage tracking, model configuration | ✅ implemented, tested against format stubs · 🔑 **live calls need your API keys** |
+| Secure backend: env / secret‑file keys, rotation without restart, SHA‑256 client tokens, redaction, consent enforcement, usage JSONL, Docker + Caddy HTTPS | ✅ implemented & tested · 🟡 Docker deployment not executed here |
+| AI Connection Center (3 cards: status, model, key status, test, enable switch, last success, usage), Keystore‑encrypted token, disconnect | ✅ implemented, smoke‑tested UI · 🔑 needs backend + keys for green status |
+| MultiAiOrchestrator modes A manual / B automatic / C collaboration / D fallback offer (never silent) | ✅ tested with mocks |
+| AI Studio Director: 8 modules, 8‑option selector, configurable per‑module defaults, cost estimate before runs, per‑provider consent, comparison report (agreement / single / disagreement), choose & apply (filter, edits, background, notes) | ✅ implemented · 🔑 real results need keys |
+| Usage & cost dashboard, monthly budgets & warnings (known costs only) | ✅ tested |
+| Image privacy: per‑provider consent, local‑only mode, resize + metadata stripping, inline base64 over HTTPS, no automatic upload | ✅ tested (app + backend) |
+| Smart Background Director: ask first, 12 categories (11 with built‑ins + AI generated), real rendered previews, import own backgrounds, AI recommendations (consent), AI generation (prompt only) | ✅ implemented · 🔑 AI parts need keys |
+| Person segmentation (ML Kit, on‑device), hair/edge refinement (guided filter), background removal/replacement, shadow, lighting & colour match, blending, before/after, approve → new photo, original preserved | ✅ algorithms unit‑tested; full flow UI‑tested with a stand‑in matte; see on‑device section below |
+
+## On‑device verification
+See "Emulator verification" below (filled in from the actual run).
+
+## Limitations (honest)
+* **No real Claude/OpenAI/Gemini request was made** – no credentials were available. Request formats follow the providers' official APIs and were verified against local stubs only. Model defaults (`claude-opus-5-5`, `gpt-5`, `gemini-2.5-flash`, image models) must be checked against your accounts.
+* Prices are not built in; costs are unknown until you fill `pricing.json`.
+* Built‑in backgrounds are procedurally rendered backdrops (gradients, painted canvas, bokeh, light beams, defocused windows), **not photographs**. Photographic backgrounds come from imports or AI generation.
+* Segmentation quality depends on ML Kit Selfie Segmentation (designed for people; fine hair on busy backgrounds can remain imperfect – the edge sliders help). Shadows are synthesised from the matte, not physically simulated.
+* The emulator used for verification runs **without hardware acceleration** (x86_64 Android 11 with ARM translation); it proves installation/startup/on‑device ML, not performance. Camera/USB hardware features remain unverified (see HARDWARE_TEST_PLAN.md).

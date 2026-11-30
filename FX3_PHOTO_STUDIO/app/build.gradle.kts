@@ -19,8 +19,8 @@ android {
         applicationId = "com.fx3studio.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Android tablets are ARM devices; add "x86_64" here to run on an x86 emulator.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -103,4 +103,14 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
+
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+}
+
+// Robolectric/Compose UI tests need the debug-only ui-test-manifest; run unit tests on the debug variant only.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
 }

@@ -60,6 +60,28 @@ NoDevice ─attach(PTP)→ [no permission] AwaitingPermission ─granted→ Conn
 ### AI
 AI raster operations (skin, eyes, lighting, background) produce a **derived working base** file; the original is untouched and "Revert to original" removes the working base. Enhancement and auto colour produce **edit parameters**, so they remain fully adjustable.
 
+## 3b. Release 1.1 additions
+
+```
+app ──▶ feature-background (Smart Background Director: ui/ domain/ data/ processing/)
+ │            └──▶ domain/background (BackgroundCompositor, BackdropRenderer) + ai (ML Kit segmentation)
+ ├──▶ aiconnect (AiCloudService, KeystoreTokenStore, ImageUploadPreparer, CloudBackgroundAdvisor)
+ │            └── HTTPS ──▶ backend/ (JDK HttpServer)
+ └──▶ ai-core (pure Kotlin, shared with backend)                │
+        AiProvider · RecommendationSchema · ResponseValidator    ├── providers/  ClaudeProvider · OpenAiProvider · GeminiProvider
+        AiRoutingEngine · MultiAiOrchestrator                    ├── orchestration via ai-core MultiAiOrchestrator
+        RecommendationMerger · PricingTable · api DTOs           ├── security/ ClientAuth (SHA-256 tokens) · Redactor
+                                                                  ├── usage/ UsageStore (JSONL)  · config/ SecretSource (rotation)
+                                                                  └── api/ ApiServer  (+ Dockerfile, docker-compose, Caddy TLS)
+```
+
+| Component | Responsibility |
+|---|---|
+| `ai-core` | Provider abstraction, the structured recommendation contract (+ per‑provider JSON schema dialects), strict validation, routing (manual / automatic / collaboration / fallback **offer**), parallel orchestration, recommendation merging (agreement / single provider / conflict), cost from configured prices only. |
+| `backend` | Holds provider keys (env or rotating secret files). Claude via **Messages API** (image content block + forced tool use for structured output), OpenAI via **Responses API** (`input_image` data URL + strict `json_schema`), Gemini via **generateContent** (`inlineData` + `responseSchema`). Enforces client auth and image consent, redacts secrets, records usage. |
+| `app/aiconnect` | HTTPS‑only client, Keystore‑encrypted token, local‑only mode, per‑provider consent, upload resizing, usage table (Room v2) and budgets. |
+| `feature-background` | Ask → choose → preview → approve workflow; 28 rendered backdrops in 11 categories + imported + AI‑generated; ML Kit segmentation → guided‑filter matte refinement → colour decontamination → lighting match → cast/contact shadow → light wrap → alpha blend; result saved as a new photo. |
+
 ## 4. Roadmap
 
 | Phase | Content | Status |
@@ -70,4 +92,5 @@ AI raster operations (skin, eyes, lighting, background) produce a **derived work
 | 4 | GPU renderer, export, UVC capture adapter, on‑device AI | Done, compiled; needs device validation |
 | 5 | Compose UI, localisation, printing, sharing, lighting | Done, Robolectric smoke + screenshot tests |
 | 6 | **Hardware validation with a real FX3** (see HARDWARE_TEST_PLAN.md) | Pending — requires hardware |
+| 6b | Multi‑AI Connection Center, backend, Director, Smart Background Director (1.1.0) | Done; live provider calls pending credentials |
 | 7 | Next: userspace UVC driver (libuvc) for tablets without external‑camera HAL; LibRaw‑based RAW development; tethered video controls | Not started |
