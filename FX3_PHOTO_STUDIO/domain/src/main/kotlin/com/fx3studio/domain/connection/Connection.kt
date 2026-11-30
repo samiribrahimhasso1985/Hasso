@@ -10,8 +10,12 @@ data class UsbDeviceInfo(
     val serialNumber: String?,
     val interfaces: List<UsbInterfaceInfo>,
 ) {
-    /** Stable identity used to recognise the same camera after a cable re-plug (the device node changes). */
-    val identityKey: String get() = "%04x:%04x:%s".format(vendorId, productId, serialNumber ?: productName ?: "")
+    /**
+     * Stable identity used to recognise the same camera after a cable re-plug (the device node changes).
+     * The USB serial is deliberately excluded: Android 10+ only reveals it after permission is granted,
+     * which would make the key change mid-connection.
+     */
+    val identityKey: String get() = "%04x:%04x:%s".format(vendorId, productId, productName ?: "")
     val displayName: String get() = listOfNotNull(manufacturerName, productName).joinToString(" ").ifBlank {
         "USB %04X:%04X".format(vendorId, productId)
     }
