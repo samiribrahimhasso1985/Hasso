@@ -106,8 +106,21 @@ Legend: ✅ implemented & automatically tested · 🟡 implemented, compiled, **
 | Smart Background Director: ask first, 12 categories (11 with built‑ins + AI generated), real rendered previews, import own backgrounds, AI recommendations (consent), AI generation (prompt only) | ✅ implemented · 🔑 AI parts need keys |
 | Person segmentation (ML Kit, on‑device), hair/edge refinement (guided filter), background removal/replacement, shadow, lighting & colour match, blending, before/after, approve → new photo, original preserved | ✅ algorithms unit‑tested; full flow UI‑tested with a stand‑in matte; see on‑device section below |
 
-## On‑device verification
-See "Emulator verification" below (filled in from the actual run).
+## On‑device verification (actual results)
+Environment: Android 11 (API 30) x86_64 Google APIs emulator with ARM→x86 NDK translation, **software CPU emulation only**
+(the build container has no KVM; Google does not support this mode).
+
+| Check | Result |
+|---|---|
+| Install signed `app-release.apk` | ✅ **Installed** – `dumpsys package`: versionCode 2, versionName 1.1.0, minSdk 29, targetSdk 35 |
+| Start the app | ❌ **Not verified.** ActivityManager started the process 5×; each time ARM translation initialised and the system then killed it with `failed to attach … start timeout` (Android allows ~10 s). Google Play services was killed the same way, with repeated ANRs. No Java exception, native crash or tombstone from FX3 Photo Studio was logged. |
+| Instrumented test `OnDeviceBackgroundTest` (real ML Kit segmentation on the NASA public‑domain portrait, composite, save, original hash check) | ⏸ Built (`app-debug-androidTest.apk`) but **not executed**: same start timeout. |
+
+Startup of the real activity, all 15 destinations, and the background workflow were exercised under Robolectric
+(`AppSmokeTest`, `ScreenshotTest`, `BackgroundFlowUiTest`). **Startup on a real device or a hardware‑accelerated emulator is
+still outstanding.** Run on any Android 10+ device:
+`adb install -r app-release.apk && adb shell am start -n com.fx3studio.app/.MainActivity`, and for the ML Kit test
+`./gradlew :app:connectedDebugAndroidTest`.
 
 ## Limitations (honest)
 * **No real Claude/OpenAI/Gemini request was made** – no credentials were available. Request formats follow the providers' official APIs and were verified against local stubs only. Model defaults (`claude-opus-5-5`, `gpt-5`, `gemini-2.5-flash`, image models) must be checked against your accounts.
