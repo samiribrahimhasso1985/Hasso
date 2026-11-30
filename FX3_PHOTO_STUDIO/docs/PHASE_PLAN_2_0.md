@@ -48,3 +48,30 @@ Hochskalierung/Restaurierung kennzeichnen rekonstruierte Details. Kein Compositi
 Pose‑Coach, finale Aufbereitung) → P5 Editor (LUT/Color‑Match, Beauty, Batch) → P6 Buchung, Rechnung, Auslieferung,
 Kundenauswahl, Sitzungs‑Workflow → P7 Passfoto, Familie, Produkt, Restaurierung, Upscaler, Greenscreen → P8 Druckhistorie,
 Backup → P9 Tests → P10 APK.
+
+## Nachtrag: 23 zusätzlich freigegebene Module – Einordnung (ohne Doppelfunktionen)
+
+| Modul | Baut auf / Zuordnung | Hardware-/Fähigkeitsstatus |
+|---|---|---|
+| AI Exposure Guard | Live-Histogramm + Clipping (camera-uvc) + `StudioAnalyzer` | Live nur über UVC-Karte bzw. experimentelles PTP-Live-View |
+| AI Focus Assistant | Fokus-Peaking + Laplace-Schärfe auf Gesicht (vorhanden) | wie oben |
+| Live Client Monitor | LAN-Server (QR-Freigabe) streamt Live-Frames an ein Kundentablet | **unverifiziert**, abhängig von Live-Quelle |
+| AI Shooting Planner | Buchung + Sitzungstyp + Pose/Licht-Bibliothek + Multi-AI | – |
+| AI Photo Style Transfer | LUT/Color-Match (lokal) + optional Cloud-Bildmodell | Cloud braucht Schlüssel |
+| Virtual Studio | Smart Background Director + Greenscreen | – |
+| AI Magazine Cover | Vorlagen-Layout (Text/Grafik) auf Foto, Export als neues Bild | – |
+| Creative Photo Composer | Collagen/Mehrfachkomposition, **Kennzeichnung als Komposit** | – |
+| Customer Touch Screen | Kunden-Modus (eingeschränkte UI, Bildschirm-Fixierung) | – |
+| AI Photo Album Designer | Seitenlayouts + PDF-Export (wie Rechnungs-PDF) | – |
+| Photo Wall Preview | Foto auf Wandfoto perspektivisch einsetzen (Homographie) | – |
+| Customer Approval Portal | = Kundenauswahl/Freigabe (feature-delivery) – **keine Dublette** | – |
+| Studio Inventory / Equipment Health | neue Tabellen (Inventar, Wartung, Auslösezähler soweit lesbar) | Kamera-Zähler nur wenn per PTP gemeldet |
+| Studio Profit Analyzer | = Umsatzberichte (feature-invoices) + Kosten | – |
+| Employee Workspace | Rollen & Berechtigungen (Admin/Fotograf/Assistenz), PIN | – |
+| Studio Activity Log | Audit-Log-Tabelle, alle Module schreiben hinein | – |
+| Smart Storage Manager | Speicherstatistik + Backup-Status (vorhanden) erweitern | – |
+| Multi-Camera Sync | mehrere PTP-Verbindungen + Zeitstempel-Abgleich | **nicht verifiziert** – kein zweites Gerät |
+| Remote Studio | gesicherter Fernzugriff über Backend | **nicht verifiziert** |
+| 360° Photo Studio | Drehteller-Serien-Workflow (Bildfolge + Viewer) | Drehteller-Steuerung **nicht verfügbar** |
+| Photo to Video | Diashow-Video (MediaCodec/MediaMuxer, H.264) | – |
+| FX3 Smart Studio Brain | = MultiAiOrchestrator + Workflow-Empfehlungen – **keine Dublette** | Cloud braucht Schlüssel |
