@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_ask_title">Would you like to add a new background to this photo?</string>
+    <string name="bg_ask_yes">Yes – add a new background</string>
+    <string name="bg_ask_no">No – keep the original background</string>
+    <string name="bg_choose_title">Choose a background</string>
+    <string name="bg_preview_title">Background preview</string>
+    <string name="bg_approve">Approve and save as new photo</string>
+    <string name="bg_reject">Reject – choose another background</string>
+    <string name="bg_kept">The original photo was kept unchanged.</string>
+    <string name="bg_saved">Saved as a new photo. The original was not changed.</string>
+    <string name="bg_open_editor">Open in editor</string>
+    <string name="bg_before_after">Hold for original · drag the split line</string>
+    <string name="bg_processing">Segmenting and compositing…</string>
+    <string name="bg_import">Import background image</string>
+    <string name="bg_ai_recommend">AI background recommendation</string>
+    <string name="bg_ai_generate">Generate background with AI</string>
+    <string name="bg_ai_prompt">Describe the background (no people)</string>
+    <string name="bg_ai_generate_note">Only your text is sent to the provider – not the customer\'s photo. The provider may charge for this request.</string>
+    <string name="bg_ai_unavailable">Cloud AI is not set up (AI Connection Center) or local-only mode is on. On-device background replacement still works.</string>
+    <string name="bg_consent_title">Send this photo for AI analysis?</string>
+    <string name="bg_consent_body">A resized copy is sent only to the providers you tick below. The original stays on this tablet. Only continue if the customer agreed.</string>
+    <string name="bg_send">Send</string>
+    <string name="bg_cancel">Cancel</string>
+    <string name="bg_recommended">Recommended by</string>
+    <string name="bg_edges">Edge &amp; hair refinement</string>
+    <string name="bg_hardness">Edge hardness</string>
+    <string name="bg_light_match">Lighting &amp; colour match</string>
+    <string name="bg_shadow">Shadow</string>
+    <string name="bg_shadow_dir">Shadow direction</string>
+    <string name="bg_wrap">Light wrap</string>
+    <string name="bg_update">Update preview</string>
+    <string name="bg_rendered_note">Built-in backgrounds are rendered backdrops (not stock photos). Import your own photos into any category.</string>
+    <string name="bg_no_person">No person was detected – background replacement needs a visible person.</string>
+    <string name="bg_delete">Delete</string>
+</resources>

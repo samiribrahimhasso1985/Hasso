@@ -25,4 +25,7 @@ include(
     ":core-imaging",
     ":ai",
     ":data",
+    ":ai-core",
+    ":feature-background",
+    ":backend",
 )

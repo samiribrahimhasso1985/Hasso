@@ -221,6 +221,10 @@ fun EditorScreen(c: AppContainer, nav: Navigator, photoId: Long?) {
                 IconButton(onClick = vm::redo, enabled = canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.action_redo)) }
                 OutlinedButton(onClick = { picker = true }) { Text(stringResource(R.string.action_select_photo)) }
                 Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { nav.background(photo!!.id) }) { Text(stringResource(R.string.nav_background)) }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { nav.director(photo!!.id) }) { Text(stringResource(R.string.nav_director)) }
+                Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { vm.change { EditDocument() } }) { Text(stringResource(R.string.action_reset)) }
                 Spacer(Modifier.width(8.dp))
                 Button(onClick = vm::save) { Text(stringResource(R.string.action_save)) }

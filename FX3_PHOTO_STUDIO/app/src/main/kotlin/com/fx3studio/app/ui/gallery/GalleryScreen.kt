@@ -93,16 +93,20 @@ class GalleryViewModel(val c: AppContainer) : ViewModel() {
     fun refreshStats() = viewModelScope.launch { stats.value = c.photos.storageStats() }
     fun toggle(id: Long) { selection.value = if (id in selection.value) selection.value - id else selection.value + id }
 
+    val askBackgroundFor = MutableStateFlow<Long?>(null)
+
     fun importUris(uris: List<Uri>) = viewModelScope.launch {
         var n = 0
+        var lastId: Long? = null
         val s = c.settings.value
         for (u in uris) runCatching {
             val name = c.app.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "import_${System.currentTimeMillis()}.jpg"
             val mime = c.app.contentResolver.getType(u) ?: if (RawPreviewExtractor.isRawFileName(name)) "image/x-sony-arw" else "image/jpeg"
-            withContext(Dispatchers.IO) { c.app.contentResolver.openInputStream(u)!!.use { c.photos.importFromStream(NewPhoto(name, mime, System.currentTimeMillis(), PhotoSource.IMPORT, s.activeCustomerId, s.activeSessionId), it) } }
+            lastId = withContext(Dispatchers.IO) { c.app.contentResolver.openInputStream(u)!!.use { c.photos.importFromStream(NewPhoto(name, mime, System.currentTimeMillis(), PhotoSource.IMPORT, s.activeCustomerId, s.activeSessionId), it) } }.id
             n++
         }.onFailure { message.value = it.message }
         message.value = "✓ $n"; refreshStats()
+        if (n == 1 && s.askBackgroundAfterCapture) askBackgroundFor.value = lastId
     }
 
     fun favorite(ids: Collection<Long>, fav: Boolean) = viewModelScope.launch { ids.forEach { c.photos.setFavorite(it, fav) } }
@@ -140,6 +144,8 @@ fun GalleryScreen(c: AppContainer, nav: Navigator) {
     var customerMenu by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.importUris(it) }
     LaunchedEffect(Unit) { vm.refreshStats() }
+    val askBg by vm.askBackgroundFor.collectAsStateWithLifecycle()
+    LaunchedEffect(askBg) { askBg?.let { vm.askBackgroundFor.value = null; nav.background(it) } }
 
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         ScreenTitle(stringResource(R.string.nav_gallery)) {
@@ -199,12 +205,12 @@ fun GalleryScreen(c: AppContainer, nav: Navigator) {
             confirmButton = { TextButton(onClick = { if (name.isNotBlank()) vm.createAlbum(name, selection); albumDialog = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { albumDialog = false }) { Text(stringResource(R.string.action_cancel)) } })
     }
-    viewer?.let { p -> PhotoViewer(p, onClose = { viewer = null }, onEdit = { viewer = null; nav.editor(p.id) }, onAi = { viewer = null; nav.ai(p.id) }, onFavorite = { vm.favorite(listOf(p.id), !p.favorite); viewer = p.copy(favorite = !p.favorite) }) }
+    viewer?.let { p -> PhotoViewer(p, onClose = { viewer = null }, onEdit = { viewer = null; nav.editor(p.id) }, onAi = { viewer = null; nav.ai(p.id) }, onBackground = { viewer = null; nav.background(p.id) }, onFavorite = { vm.favorite(listOf(p.id), !p.favorite); viewer = p.copy(favorite = !p.favorite) }) }
 }
 
 /** Full-screen viewer with pinch zoom and pan. */
 @Composable
-fun PhotoViewer(p: Photo, onClose: () -> Unit, onEdit: () -> Unit, onAi: () -> Unit, onFavorite: () -> Unit) {
+fun PhotoViewer(p: Photo, onClose: () -> Unit, onEdit: () -> Unit, onAi: () -> Unit, onBackground: () -> Unit, onFavorite: () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val state = rememberTransformableState { z, pan, _ -> scale = (scale * z).coerceIn(1f, 8f); offset += pan }
@@ -221,6 +227,7 @@ fun PhotoViewer(p: Photo, onClose: () -> Unit, onEdit: () -> Unit, onAi: () -> U
                 IconButton(onClick = onFavorite) { Icon(if (p.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = Color.White) }
                 Button(onClick = onEdit) { Text(stringResource(R.string.nav_editor)) }
                 Button(onClick = onAi) { Text(stringResource(R.string.nav_ai)) }
+                Button(onClick = onBackground) { Text(stringResource(R.string.nav_background)) }
                 IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.action_close), tint = Color.White) }
             }
         }

@@ -104,6 +104,8 @@ class LiveViewModel(val c: AppContainer) : ViewModel() {
     val message = MutableStateFlow<String?>(null)
     val busy = MutableStateFlow(false)
     val flash = MutableStateFlow(0)
+    /** Photo just captured: the UI asks "add a new background?" when enabled in Settings. */
+    val captured = MutableStateFlow<Long?>(null)
     var peaking = false
     private var liveJob: Job? = null
 
@@ -129,14 +131,14 @@ class LiveViewModel(val c: AppContainer) : ViewModel() {
         try {
             if (useRemote) {
                 val shots = c.remote.capture()
-                if (shots.isNotEmpty()) { flash.value++; message.value = "✓ " + shots.joinToString { it.fileName } }
+                if (shots.isNotEmpty()) { flash.value++; message.value = "✓ " + shots.joinToString { it.fileName }; captured.value = shots.last().id }
                 else message.value = c.remote.state.value.lastError
             } else if (uvcAvailable) {
                 val tmp = File.createTempFile("grab", ".jpg", c.app.cacheDir)
                 c.uvc.captureStill(tmp)
                 val s = c.settings.value
                 val name = "HDMI_%d.jpg".format(System.currentTimeMillis())
-                tmp.inputStream().use { c.photos.importFromStream(NewPhoto(name, "image/jpeg", System.currentTimeMillis(), PhotoSource.UVC_CAPTURE, s.activeCustomerId, s.activeSessionId), it) }
+                captured.value = tmp.inputStream().use { c.photos.importFromStream(NewPhoto(name, "image/jpeg", System.currentTimeMillis(), PhotoSource.UVC_CAPTURE, s.activeCustomerId, s.activeSessionId), it) }.id
                 tmp.delete()
                 flash.value++
                 message.value = "✓ $name"
@@ -197,6 +199,8 @@ fun LiveStudioScreen(c: AppContainer, nav: Navigator) {
             null -> { c.uvc.stop(); vm.stopPtpLiveView(); if (sources.none { it.external }) c.uvc.markNoSource() }
         }
     }
+    val captured by vm.captured.collectAsStateWithLifecycle()
+    LaunchedEffect(captured) { captured?.let { vm.captured.value = null; if (c.settings.value.askBackgroundAfterCapture) nav.background(it) } }
     LaunchedEffect(peaking) { c.uvc.peakingEnabled = peaking; vm.peaking = peaking }
     LaunchedEffect(flashCount) { if (flashCount > 0) { flashAlpha.snapTo(0.8f); flashAlpha.animateTo(0f, tween(350)) } }
     DisposableEffect(Unit) {

@@ -84,6 +84,7 @@ fun SettingsScreen(c: AppContainer) {
                     Toggle(stringResource(R.string.set_auto_import), s.autoImportNewCaptures) { v -> update { it.copy(autoImportNewCaptures = v) } }
                     Toggle(stringResource(R.string.set_import_raw), s.importRaw) { v -> update { it.copy(importRaw = v) } }
                     Toggle(stringResource(R.string.set_import_jpeg), s.importJpeg) { v -> update { it.copy(importJpeg = v) } }
+                    Toggle(stringResource(R.string.set_ask_background), s.askBackgroundAfterCapture) { v -> update { it.copy(askBackgroundAfterCapture = v) } }
                 }
                 SectionCard(stringResource(R.string.set_export)) {
                     var q by remember(s.exportJpegQuality) { mutableStateOf(s.exportJpegQuality.toFloat()) }

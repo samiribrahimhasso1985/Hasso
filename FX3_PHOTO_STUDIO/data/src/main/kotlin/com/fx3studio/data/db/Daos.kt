@@ -146,12 +146,35 @@ interface LedgerDao {
     @Query("DELETE FROM imported_objects WHERE photoId IN (:ids)") suspend fun forget(ids: List<Long>)
 }
 
+@Dao
+interface AiUsageDao {
+    @Insert suspend fun insert(e: AiUsageEntity): Long
+
+    @Query("SELECT * FROM ai_usage WHERE timestamp >= :from ORDER BY timestamp DESC LIMIT 500")
+    fun observeSince(from: Long): Flow<List<AiUsageEntity>>
+
+    @Query(
+        """SELECT provider, model, COUNT(*) AS requests, SUM(CASE WHEN ok THEN 0 ELSE 1 END) AS errors,
+           COALESCE(SUM(inputTokens), 0) AS inputTokens, COALESCE(SUM(outputTokens), 0) AS outputTokens,
+           COALESCE(SUM(costUsd), 0) AS knownCostUsd, SUM(CASE WHEN costUsd IS NULL THEN 1 ELSE 0 END) AS unknownCostRequests,
+           AVG(durationMs) AS avgDurationMs, MAX(CASE WHEN ok THEN timestamp END) AS lastSuccess
+           FROM ai_usage WHERE timestamp >= :from AND timestamp < :to GROUP BY provider, model ORDER BY provider""",
+    )
+    fun observeSummary(from: Long, to: Long): Flow<List<AiUsageSummaryRow>>
+
+    @Query("SELECT COALESCE(SUM(costUsd), 0) FROM ai_usage WHERE timestamp >= :from AND timestamp < :to AND (:provider = '' OR provider = :provider)")
+    suspend fun knownCost(from: Long, to: Long, provider: String): Double
+
+    @Query("SELECT MAX(timestamp) FROM ai_usage WHERE ok = 1 AND provider = :provider")
+    fun observeLastSuccess(provider: String): Flow<Long?>
+}
+
 @Database(
     entities = [
         CustomerEntity::class, SessionEntity::class, PhotoEntity::class, AlbumEntity::class, AlbumPhotoEntity::class,
-        CustomFilterEntity::class, FavoriteFilterEntity::class, LightingPresetEntity::class, ImportedObjectEntity::class,
+        CustomFilterEntity::class, FavoriteFilterEntity::class, LightingPresetEntity::class, ImportedObjectEntity::class, AiUsageEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class StudioDatabase : RoomDatabase() {
@@ -161,4 +184,20 @@ abstract class StudioDatabase : RoomDatabase() {
     abstract fun filters(): FilterDao
     abstract fun lighting(): LightingDao
     abstract fun ledger(): LedgerDao
+    abstract fun aiUsage(): AiUsageDao
+
+    companion object {
+        /** v1 -> v2: adds the AI usage table. Existing photos, customers and edits are untouched. */
+        val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ai_usage` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, " +
+                        "`provider` TEXT NOT NULL, `model` TEXT NOT NULL, `task` TEXT NOT NULL, `inputTokens` INTEGER, `outputTokens` INTEGER, " +
+                        "`costUsd` REAL, `durationMs` INTEGER NOT NULL, `ok` INTEGER NOT NULL, `error` TEXT)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_usage_timestamp` ON `ai_usage` (`timestamp`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_usage_provider` ON `ai_usage` (`provider`)")
+            }
+        }
+    }
 }

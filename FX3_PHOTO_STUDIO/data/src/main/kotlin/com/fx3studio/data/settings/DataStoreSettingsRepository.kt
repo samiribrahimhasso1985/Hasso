@@ -44,7 +44,17 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         val histogram = booleanPreferencesKey("histogram")
         val activeCustomer = longPreferencesKey("activeCustomer")
         val activeSession = longPreferencesKey("activeSession")
+        val aiBackend = stringPreferencesKey("aiBackendUrl")
+        val aiEnabled = stringPreferencesKey("aiEnabledProviders")
+        val aiTasks = stringPreferencesKey("aiTaskSelections")
+        val aiBudgets = stringPreferencesKey("aiBudgets")
+        val aiWarn = intPreferencesKey("aiBudgetWarn")
+        val aiEdge = intPreferencesKey("aiUploadMaxEdge")
+        val askBg = booleanPreferencesKey("askBackground")
     }
+
+    private fun mapOf(s: String?): Map<String, String> = s.orEmpty().split(';').mapNotNull { e -> e.split('=').takeIf { it.size == 2 && it[0].isNotBlank() }?.let { it[0] to it[1] } }.toMap()
+    private fun encode(m: Map<String, *>) = m.entries.joinToString(";") { "${it.key}=${it.value}" }
 
     private inline fun <reified E : Enum<E>> enumOf(v: String?, d: E): E = v?.let { runCatching { enumValueOf<E>(it) }.getOrNull() } ?: d
 
@@ -78,6 +88,13 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             showHistogram = p[K.histogram] ?: d.showHistogram,
             activeCustomerId = p[K.activeCustomer],
             activeSessionId = p[K.activeSession],
+            aiBackendUrl = p[K.aiBackend] ?: d.aiBackendUrl,
+            aiEnabledProviders = p[K.aiEnabled]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.aiEnabledProviders,
+            aiTaskSelections = mapOf(p[K.aiTasks]),
+            aiBudgetsUsd = mapOf(p[K.aiBudgets]).mapNotNull { (k, v) -> v.toDoubleOrNull()?.let { k to it } }.toMap(),
+            aiBudgetWarnPercent = (p[K.aiWarn] ?: d.aiBudgetWarnPercent).coerceIn(10, 100),
+            aiUploadMaxEdge = p[K.aiEdge] ?: d.aiUploadMaxEdge,
+            askBackgroundAfterCapture = p[K.askBg] ?: d.askBackgroundAfterCapture,
         )
     }
 
@@ -95,6 +112,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             p[K.grid] = s.gridOverlay; p[K.histogram] = s.showHistogram
             if (s.activeCustomerId != null) p[K.activeCustomer] = s.activeCustomerId!! else p.remove(K.activeCustomer)
             if (s.activeSessionId != null) p[K.activeSession] = s.activeSessionId!! else p.remove(K.activeSession)
+            p[K.aiBackend] = s.aiBackendUrl.trim(); p[K.aiEnabled] = s.aiEnabledProviders.joinToString(",")
+            p[K.aiTasks] = encode(s.aiTaskSelections); p[K.aiBudgets] = encode(s.aiBudgetsUsd.filterValues { it > 0 })
+            p[K.aiWarn] = s.aiBudgetWarnPercent.coerceIn(10, 100); p[K.aiEdge] = s.aiUploadMaxEdge.coerceIn(0, 4096); p[K.askBg] = s.askBackgroundAfterCapture
         }
     }
 

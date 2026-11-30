@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Filter
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PhotoCamera
@@ -74,6 +76,8 @@ enum class Dest(val route: String, val label: Int, val icon: ImageVector) {
     LIVE("live", R.string.nav_live, Icons.Default.Videocam),
     EDITOR("editor", R.string.nav_editor, Icons.Default.Tune),
     AI("ai", R.string.nav_ai, Icons.Default.AutoAwesome),
+    DIRECTOR("director", R.string.nav_director, Icons.Default.Psychology),
+    AI_CONNECT("aiconnect", R.string.nav_ai_connect, Icons.Default.Hub),
     FILTERS("filters", R.string.nav_filters, Icons.Default.Filter),
     GALLERY("gallery", R.string.nav_gallery, Icons.Default.Collections),
     CUSTOMERS("customers", R.string.nav_customers, Icons.Default.People),
@@ -89,6 +93,8 @@ class Navigator(private val nav: NavHostController) {
     fun editor(photoId: Long) = nav.navigate("editor?photoId=$photoId") { launchSingleTop = true }
     fun ai(photoId: Long) = nav.navigate("ai?photoId=$photoId") { launchSingleTop = true }
     fun customer(id: Long) = nav.navigate("customer/$id")
+    fun director(photoId: Long?) = nav.navigate("director?photoId=${photoId ?: -1}") { launchSingleTop = true }
+    fun background(photoId: Long, preselected: String? = null) = nav.navigate("background/$photoId?bg=${preselected ?: ""}")
     fun share(ids: List<Long>) = nav.navigate("share?ids=${ids.joinToString(",")}")
     fun print(ids: List<Long>) = nav.navigate("print?ids=${ids.joinToString(",")}")
     fun back() = nav.popBackStack()
@@ -147,6 +153,13 @@ fun StudioApp(container: AppContainer, openCameraOnStart: Boolean) {
                         }
                         composable(Dest.SETTINGS.route) { SettingsScreen(container) }
                         composable(Dest.LIGHTING.route) { LightingScreen(container) }
+                        composable(Dest.AI_CONNECT.route) { com.fx3studio.app.ui.aiconnect.AiConnectionCenterScreen(container) }
+                        composable("director?photoId={photoId}", arguments = listOf(navArgument("photoId") { type = NavType.LongType; defaultValue = -1L })) {
+                            com.fx3studio.app.ui.director.AiDirectorScreen(container, navigator, it.arguments?.getLong("photoId")?.takeIf { id -> id > 0 })
+                        }
+                        composable("background/{photoId}?bg={bg}", arguments = listOf(navArgument("photoId") { type = NavType.LongType }, navArgument("bg") { type = NavType.StringType; defaultValue = "" })) {
+                            com.fx3studio.app.ui.background.BackgroundRoute(container, navigator, it.arguments!!.getLong("photoId"), it.arguments?.getString("bg")?.ifBlank { null })
+                        }
                     }
                 }
             }

@@ -33,6 +33,19 @@ data class AppSettings(
     val showHistogram: Boolean = true,
     val activeCustomerId: Long? = null,
     val activeSessionId: Long? = null,
+    // ---- AI Connection Center (provider keys never live in the app; only the backend URL + an app token)
+    val aiBackendUrl: String = "",
+    /** Providers the photographer has enabled ("connected") in the app: claude, openai, gemini. */
+    val aiEnabledProviders: Set<String> = setOf("claude", "openai", "gemini"),
+    /** Per Director module provider selection overrides, task wire name -> selection wire name. */
+    val aiTaskSelections: Map<String, String> = emptyMap(),
+    /** Monthly budgets in USD (null = none). Keys: "total", "claude", "openai", "gemini". */
+    val aiBudgetsUsd: Map<String, Double> = emptyMap(),
+    val aiBudgetWarnPercent: Int = 80,
+    /** Long edge (px) photos are resized to before an approved upload; 0 = original size. */
+    val aiUploadMaxEdge: Int = 1600,
+    /** Ask "add a new background?" after a capture or import. */
+    val askBackgroundAfterCapture: Boolean = true,
 )
 
 interface SettingsRepository {

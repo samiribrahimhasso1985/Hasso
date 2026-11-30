@@ -1,0 +1,42 @@
+# Self-hosting: HTTPS via Caddy (automatic Let's Encrypt) in front of the backend.
+#   cd backend/deploy && cp .env.example .env && (edit .env) && docker compose up -d --build
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Provider keys are read from Docker secrets files; replace the files to rotate keys (no restart needed).
+      FX3_CLAUDE_API_KEY_FILE: /run/secrets/claude_api_key
+      FX3_OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
+      FX3_GEMINI_API_KEY_FILE: /run/secrets/gemini_api_key
+      FX3_CLIENT_TOKEN_SHA256_FILE: /run/secrets/client_token_sha256
+      FX3_PRICING_FILE: /config/pricing.json
+    secrets: [claude_api_key, openai_api_key, gemini_api_key, client_token_sha256]
+    volumes:
+      - usage-data:/data
+      - ./pricing.json:/config/pricing.json:ro
+    expose: ["8080"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["443:443", "80:80"]
+    environment:
+      FX3_DOMAIN: ${FX3_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [backend]
+
+secrets:
+  claude_api_key: { file: ./secrets/claude_api_key }
+  openai_api_key: { file: ./secrets/openai_api_key }
+  gemini_api_key: { file: ./secrets/gemini_api_key }
+  client_token_sha256: { file: ./secrets/client_token_sha256 }
+
+volumes:
+  usage-data:
+  caddy-data:

@@ -105,3 +105,33 @@ data class SessionWithCustomerRow(
     val sId: Long, val sCustomerId: Long, val sTitle: String, val sDate: Long, val sNotes: String,
     val cId: Long, val cName: String, val cPhone: String, val cEmail: String, val cNotes: String, val cCreatedAt: Long,
 )
+
+/** One cloud AI call as reported by the backend (no images, prompts or keys). */
+@Entity(tableName = "ai_usage", indices = [Index("timestamp"), Index("provider")])
+data class AiUsageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val timestamp: Long,
+    val provider: String,
+    val model: String,
+    val task: String,
+    val inputTokens: Long?,
+    val outputTokens: Long?,
+    /** Null = unknown (provider did not report usage or no price configured). */
+    val costUsd: Double?,
+    val durationMs: Long,
+    val ok: Boolean,
+    val error: String?,
+)
+
+data class AiUsageSummaryRow(
+    val provider: String,
+    val model: String,
+    val requests: Int,
+    val errors: Int,
+    val inputTokens: Long,
+    val outputTokens: Long,
+    val knownCostUsd: Double,
+    val unknownCostRequests: Int,
+    val avgDurationMs: Double,
+    val lastSuccess: Long?,
+)

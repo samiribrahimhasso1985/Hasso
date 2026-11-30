@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_ask_title">هل تريد إضافة خلفية جديدة للصورة؟</string>
+    <string name="bg_ask_yes">نعم، أريد إضافة خلفية</string>
+    <string name="bg_ask_no">لا، الاحتفاظ بالخلفية الأصلية</string>
+    <string name="bg_choose_title">اختر الخلفية المناسبة</string>
+    <string name="bg_preview_title">معاينة الخلفية</string>
+    <string name="bg_approve">اعتماد هذه الخلفية وحفظها كصورة جديدة</string>
+    <string name="bg_reject">اختيار خلفية أخرى</string>
+    <string name="bg_kept">تم الاحتفاظ بالصورة الأصلية.</string>
+    <string name="bg_saved">تم حفظ الصورة الجديدة. لم يتم تعديل الأصل.</string>
+    <string name="bg_open_editor">فتح في المحرر</string>
+    <string name="bg_before_after">اضغط مطولاً للأصل · اسحب خط المقارنة</string>
+    <string name="bg_processing">جارٍ فصل الشخص ودمج الخلفية…</string>
+    <string name="bg_import">استيراد صورة خلفية</string>
+    <string name="bg_ai_recommend">توصية الخلفية بالذكاء الاصطناعي</string>
+    <string name="bg_ai_generate">إنشاء خلفية بالذكاء الاصطناعي</string>
+    <string name="bg_ai_prompt">صف الخلفية (بدون أشخاص)</string>
+    <string name="bg_ai_generate_note">يُرسل النص فقط إلى المزود – وليس صورة العميل. قد يفرض المزود رسوماً على هذا الطلب.</string>
+    <string name="bg_ai_unavailable">الذكاء الاصطناعي السحابي غير مُعد أو أن الوضع المحلي مفعّل. استبدال الخلفية على الجهاز يعمل.</string>
+    <string name="bg_consent_title">إرسال هذه الصورة للتحليل؟</string>
+    <string name="bg_consent_body">تُرسل نسخة مصغرة فقط إلى المزودين المحددين أدناه. تبقى الصورة الأصلية على الجهاز. تابع فقط بموافقة العميل.</string>
+    <string name="bg_send">إرسال</string>
+    <string name="bg_cancel">إلغاء</string>
+    <string name="bg_recommended">موصى بها من</string>
+    <string name="bg_edges">تحسين الحواف والشعر</string>
+    <string name="bg_hardness">صلابة الحواف</string>
+    <string name="bg_light_match">مطابقة الإضاءة والألوان</string>
+    <string name="bg_shadow">الظل</string>
+    <string name="bg_shadow_dir">اتجاه الظل</string>
+    <string name="bg_wrap">التفاف الضوء</string>
+    <string name="bg_update">تحديث المعاينة</string>
+    <string name="bg_rendered_note">الخلفيات المدمجة مرسومة برمجياً (وليست صوراً جاهزة). يمكنك استيراد صورك الخاصة لأي فئة.</string>
+    <string name="bg_no_person">لم يتم اكتشاف شخص – يتطلب استبدال الخلفية ظهور شخص.</string>
+    <string name="bg_delete">حذف</string>
+</resources>

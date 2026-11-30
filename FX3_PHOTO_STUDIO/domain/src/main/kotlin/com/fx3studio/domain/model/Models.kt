@@ -38,7 +38,7 @@ data class Photo(
     val editSourcePath: String get() = workingPath ?: displayPath
 }
 
-enum class PhotoSource { PTP_TRANSFER, SONY_REMOTE, UVC_CAPTURE, IMPORT }
+enum class PhotoSource { PTP_TRANSFER, SONY_REMOTE, UVC_CAPTURE, IMPORT, BACKGROUND_COMPOSITE }
 
 data class Customer(
     val id: Long = 0,

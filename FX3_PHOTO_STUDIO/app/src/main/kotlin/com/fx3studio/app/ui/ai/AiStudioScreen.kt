@@ -232,6 +232,8 @@ fun AiStudioScreen(c: AppContainer, nav: Navigator, photoId: Long?) {
                 Text(photo?.fileName ?: stringResource(R.string.nav_ai), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 OutlinedButton(onClick = { picker = true }) { Text(stringResource(R.string.action_select_photo)) }
                 Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { nav.director(photo?.id) }) { Text(stringResource(R.string.nav_director)) }
+                Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = vm::undo, enabled = dirty) { Text(stringResource(R.string.action_undo)) }
                 Spacer(Modifier.width(8.dp))
                 if (photo?.workingPath != null) { OutlinedButton(onClick = vm::revert) { Text(stringResource(R.string.ai_revert)) }; Spacer(Modifier.width(8.dp)) }

@@ -68,6 +68,8 @@ dependencies {
     implementation(project(":core-imaging"))
     implementation(project(":ai"))
     implementation(project(":data"))
+    implementation(project(":ai-core"))
+    implementation(project(":feature-background"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

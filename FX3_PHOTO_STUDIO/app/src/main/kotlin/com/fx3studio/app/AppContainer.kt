@@ -52,7 +52,7 @@ class AppContainer(val app: Application) {
     val settingsRepository = DataStoreSettingsRepository(PreferenceDataStoreFactory.create { app.preferencesDataStoreFile("settings") })
     val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(scope, SharingStarted.Eagerly, AppSettings())
 
-    val db: StudioDatabase = Room.databaseBuilder(app, StudioDatabase::class.java, "studio.db").build()
+    val db: StudioDatabase = Room.databaseBuilder(app, StudioDatabase::class.java, "studio.db").addMigrations(StudioDatabase.MIGRATION_1_2).build()
 
     /** Library root. Changing the location affects new imports; existing files keep their paths. */
     val fileStore = FileStore {
@@ -91,6 +91,17 @@ class AppContainer(val app: Application) {
     val shareRegistry = ShareRegistry()
     val shareServer = LocalShareServer(this)
     val shareUpload = ShareUploadClient({ settings.value.shareServerUrl }, { !settings.value.offlineMode })
+
+    // ---- AI Connection Center: provider keys live on the backend; the app holds only an encrypted access token.
+    val tokenStore: com.fx3studio.app.aiconnect.TokenStore = com.fx3studio.app.aiconnect.KeystoreTokenStore(app)
+    val aiCloud = com.fx3studio.app.aiconnect.AiCloudService({ settings.value }, tokenStore, db.aiUsage())
+
+    // ---- Smart Background Director
+    val backgrounds = com.fx3studio.feature.background.data.BackgroundRepository(File(app.filesDir, "backgrounds"))
+    val backgroundComposer = com.fx3studio.feature.background.processing.BackgroundComposer(
+        com.fx3studio.feature.background.processing.MlKitPersonSegmentationEngine(portraitAi), backgrounds,
+    )
+    val backgroundAdvisor = com.fx3studio.app.aiconnect.CloudBackgroundAdvisor(this)
 
     fun lookupFilter(id: String): EditParams? = (FilterCatalog.find(id) ?: customFilters.value.firstOrNull { it.id == id })?.params
 

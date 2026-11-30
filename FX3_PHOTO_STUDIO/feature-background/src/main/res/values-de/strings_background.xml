@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_ask_title">Möchten Sie dem Foto einen neuen Hintergrund geben?</string>
+    <string name="bg_ask_yes">Ja – neuen Hintergrund hinzufügen</string>
+    <string name="bg_ask_no">Nein – Originalhintergrund behalten</string>
+    <string name="bg_choose_title">Hintergrund wählen</string>
+    <string name="bg_preview_title">Hintergrundvorschau</string>
+    <string name="bg_approve">Freigeben und als neues Foto speichern</string>
+    <string name="bg_reject">Ablehnen – anderen Hintergrund wählen</string>
+    <string name="bg_kept">Das Originalfoto bleibt unverändert.</string>
+    <string name="bg_saved">Als neues Foto gespeichert. Das Original bleibt unverändert.</string>
+    <string name="bg_open_editor">Im Editor öffnen</string>
+    <string name="bg_before_after">Halten für Original · Trennlinie ziehen</string>
+    <string name="bg_processing">Freistellen und Zusammensetzen…</string>
+    <string name="bg_import">Hintergrundbild importieren</string>
+    <string name="bg_ai_recommend">KI-Hintergrundempfehlung</string>
+    <string name="bg_ai_generate">Hintergrund mit KI erzeugen</string>
+    <string name="bg_ai_prompt">Hintergrund beschreiben (keine Personen)</string>
+    <string name="bg_ai_generate_note">Nur Ihr Text wird gesendet – nicht das Kundenfoto. Der Anbieter kann Kosten berechnen.</string>
+    <string name="bg_ai_unavailable">Cloud-KI ist nicht eingerichtet oder der Nur-lokal-Modus ist aktiv. Der Hintergrundtausch auf dem Gerät funktioniert trotzdem.</string>
+    <string name="bg_consent_title">Foto zur KI-Analyse senden?</string>
+    <string name="bg_consent_body">Eine verkleinerte Kopie geht nur an die unten gewählten Anbieter. Das Original bleibt auf dem Tablet. Nur mit Zustimmung des Kunden fortfahren.</string>
+    <string name="bg_send">Senden</string>
+    <string name="bg_cancel">Abbrechen</string>
+    <string name="bg_recommended">Empfohlen von</string>
+    <string name="bg_edges">Kanten- &amp; Haarverfeinerung</string>
+    <string name="bg_hardness">Kantenhärte</string>
+    <string name="bg_light_match">Licht- &amp; Farbangleichung</string>
+    <string name="bg_shadow">Schatten</string>
+    <string name="bg_shadow_dir">Schattenrichtung</string>
+    <string name="bg_wrap">Lichtsaum</string>
+    <string name="bg_update">Vorschau aktualisieren</string>
+    <string name="bg_rendered_note">Eingebaute Hintergründe sind gerenderte Kulissen (keine Stockfotos). Eigene Fotos lassen sich in jede Kategorie importieren.</string>
+    <string name="bg_no_person">Keine Person erkannt – der Hintergrundtausch braucht eine sichtbare Person.</string>
+    <string name="bg_delete">Löschen</string>
+</resources>

@@ -75,6 +75,7 @@ class CameraViewModel(val c: AppContainer) : ViewModel() {
     val fraction = MutableStateFlow<Float?>(null)
     val message = MutableStateFlow<String?>(null)
     val loading = MutableStateFlow(false)
+    val askBackgroundFor = MutableStateFlow<Long?>(null)
 
     init {
         viewModelScope.launch { c.transfer.autoImports.collect { e -> if (e is ImportEvent.Imported) message.value = "Auto-imported ${e.fileName}" } }
@@ -95,8 +96,10 @@ class CameraViewModel(val c: AppContainer) : ViewModel() {
 
     fun import(onlySelected: Boolean) = viewModelScope.launch {
         val list = if (onlySelected) images.value.filter { it.info.handle in selection.value } else images.value
+        var lastImported: Long? = null
         c.transfer.importImages(list, onlyNew = !onlySelected).collect { e ->
             when (e) {
+                is ImportEvent.Imported -> lastImported = e.photoId
                 is ImportEvent.Started -> { progress.value = "0 / ${e.total}"; fraction.value = 0f }
                 is ImportEvent.Progress -> {
                     progress.value = "${e.progress.index} / ${e.progress.total} · ${e.progress.fileName} · ${formatBytes(e.progress.bytesDone)}"
@@ -107,6 +110,7 @@ class CameraViewModel(val c: AppContainer) : ViewModel() {
                     progress.value = null; fraction.value = null
                     message.value = "Imported ${e.imported}, skipped ${e.skipped}, failed ${e.failed}" + if (e.interrupted) " – interrupted" else ""
                     selection.value = emptySet()
+                    if (e.imported == 1 && c.settings.value.askBackgroundAfterCapture) askBackgroundFor.value = lastImported
                     refresh()
                 }
                 else -> {}
@@ -130,6 +134,8 @@ fun CameraScreen(c: AppContainer, nav: Navigator) {
     val settings by c.settings.collectAsStateWithLifecycle()
     val customers by c.customers.observeCustomers("").collectAsStateWithLifecycle(emptyList())
     val connected = state as? CameraConnectionState.Connected
+    val askBg by vm.askBackgroundFor.collectAsStateWithLifecycle()
+    LaunchedEffect(askBg) { askBg?.let { vm.askBackgroundFor.value = null; nav.background(it) } }
 
     LaunchedEffect(connected?.camera?.serial, connected?.camera?.capabilities?.imageTransfer) {
         if (connected?.camera?.capabilities?.imageTransfer == true) vm.refresh()
