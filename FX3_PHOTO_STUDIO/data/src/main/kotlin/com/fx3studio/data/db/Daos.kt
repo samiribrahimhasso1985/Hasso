@@ -173,8 +173,12 @@ interface AiUsageDao {
     entities = [
         CustomerEntity::class, SessionEntity::class, PhotoEntity::class, AlbumEntity::class, AlbumPhotoEntity::class,
         CustomFilterEntity::class, FavoriteFilterEntity::class, LightingPresetEntity::class, ImportedObjectEntity::class, AiUsageEntity::class,
+        SessionTypeEntity::class, BookingEntity::class, ServiceItemEntity::class, InvoiceEntity::class, InvoiceItemEntity::class,
+        PaymentEntity::class, StudioProfileEntity::class, DeliveryShareEntity::class, CustomerSelectionEntity::class,
+        WorkflowStateEntity::class, BatchJobEntity::class, BatchItemEntity::class, PrintJobEntity::class, LutEntity::class,
     ],
-    version = 2,
+    version = 3,
+    autoMigrations = [androidx.room.AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
 abstract class StudioDatabase : RoomDatabase() {
@@ -185,6 +189,13 @@ abstract class StudioDatabase : RoomDatabase() {
     abstract fun lighting(): LightingDao
     abstract fun ledger(): LedgerDao
     abstract fun aiUsage(): AiUsageDao
+    abstract fun bookings(): BookingDao
+    abstract fun invoices(): InvoiceDao
+    abstract fun delivery(): DeliveryDao
+    abstract fun workflow(): WorkflowDao
+    abstract fun batch(): BatchDao
+    abstract fun prints(): PrintDao
+    abstract fun luts(): LutDao
 
     companion object {
         /** v1 -> v2: adds the AI usage table. Existing photos, customers and edits are untouched. */

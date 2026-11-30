@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_apply">Anwenden</string>
+    <string name="ui_cancel">Abbrechen</string>
+    <string name="ui_confirm">Bestätigen</string>
+    <string name="ui_select_photo">Foto wählen</string>
+    <string name="ui_no_photos">Noch keine Fotos. Kamera verbinden oder Bilder importieren.</string>
+</resources>

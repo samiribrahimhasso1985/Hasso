@@ -39,3 +39,22 @@ object Log {
     @Volatile var sink: (String) -> Unit = { System.err.println(it) }
     fun info(redactor: Redactor, msg: String) = sink("[fx3-backend] " + redactor.redact(msg))
 }
+
+/** Token bucket per client token hash: [perMinute] requests per minute with a burst of the same size. */
+class RateLimiter(private val perMinute: Int, private val clock: () -> Long = System::currentTimeMillis) {
+    private data class Bucket(var tokens: Double, var last: Long)
+    private val buckets = java.util.concurrent.ConcurrentHashMap<String, Bucket>()
+
+    fun tryAcquire(key: String): Boolean {
+        if (perMinute <= 0) return true
+        val now = clock()
+        val b = buckets.computeIfAbsent(key) { Bucket(perMinute.toDouble(), now) }
+        synchronized(b) {
+            b.tokens = minOf(perMinute.toDouble(), b.tokens + (now - b.last) * perMinute / 60_000.0)
+            b.last = now
+            if (b.tokens < 1.0) return false
+            b.tokens -= 1.0
+            return true
+        }
+    }
+}

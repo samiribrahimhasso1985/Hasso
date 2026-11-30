@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_apply">تطبيق</string>
+    <string name="ui_cancel">إلغاء</string>
+    <string name="ui_confirm">تأكيد</string>
+    <string name="ui_select_photo">اختيار صورة</string>
+    <string name="ui_no_photos">لا توجد صور بعد. قم بتوصيل الكاميرا أو استيراد الصور.</string>
+</resources>

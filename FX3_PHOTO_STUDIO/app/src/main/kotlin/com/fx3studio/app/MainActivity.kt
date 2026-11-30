@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+@dagger.hilt.android.AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    private val container get() = (application as FX3App).container
+    @javax.inject.Inject lateinit var container: AppContainer
 
     /** Set when Android launched us because a USB camera was attached; the UI then opens the Camera screen. */
     var launchedByUsb = false

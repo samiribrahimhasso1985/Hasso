@@ -298,6 +298,20 @@ class BackendTest {
         } finally { server.stop() }
     }
 
+    @Test fun rateLimitPerClientToken() {
+        var now = 0L
+        val l = com.fx3studio.backend.security.RateLimiter(3) { now }
+        repeat(3) { assertTrue(l.tryAcquire("a")) }
+        assertFalse(l.tryAcquire("a")); assertTrue("other clients unaffected", l.tryAcquire("b"))
+        now += 20_000; assertTrue("refills over time", l.tryAcquire("a"))
+        val server = ApiServer.create(config(env(mapOf("FX3_RATE_LIMIT_PER_MINUTE" to "2")))).start("127.0.0.1")
+        try {
+            assertEquals(200, call(server, "GET", "/v1/providers").first)
+            assertEquals(200, call(server, "GET", "/v1/providers").first)
+            assertEquals(429, call(server, "GET", "/v1/providers").first)
+        } finally { server.stop() }
+    }
+
     // ---------------- optional live tests (real APIs, real keys)
     @Test fun liveProvidersWhenCredentialsConfigured() = runBlocking {
         assumeTrue("set FX3_LIVE_TESTS=1 and FX3_*_API_KEY to run", System.getenv("FX3_LIVE_TESTS") == "1")

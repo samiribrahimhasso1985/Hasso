@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 val keystoreProps = Properties().apply {
@@ -69,6 +71,8 @@ dependencies {
     implementation(project(":ai"))
     implementation(project(":data"))
     implementation(project(":ai-core"))
+    implementation(project(":core-ui"))
+    implementation(project(":core-security"))
     implementation(project(":feature-background"))
 
     implementation(libs.androidx.core.ktx)
@@ -94,6 +98,12 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.zxing.core)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.work.runtime)
+    testImplementation(libs.work.testing)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

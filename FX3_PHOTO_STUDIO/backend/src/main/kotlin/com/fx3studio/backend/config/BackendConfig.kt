@@ -47,6 +47,8 @@ data class BackendConfig(
     val providerTimeoutMs: Long,
     val maxImageBytes: Int,
     val maxBodyBytes: Int,
+    /** Requests per minute per app token (0 = unlimited). */
+    val rateLimitPerMinute: Int = 60,
 ) {
     companion object {
         /**
@@ -76,6 +78,7 @@ data class BackendConfig(
                 providerTimeoutMs = v("FX3_PROVIDER_TIMEOUT_MS", "90000").toLong(),
                 maxImageBytes = v("FX3_MAX_IMAGE_BYTES", (8 * 1024 * 1024).toString()).toInt(),
                 maxBodyBytes = v("FX3_MAX_BODY_BYTES", (12 * 1024 * 1024).toString()).toInt(),
+                rateLimitPerMinute = v("FX3_RATE_LIMIT_PER_MINUTE", "60").toInt(),
             )
         }
     }

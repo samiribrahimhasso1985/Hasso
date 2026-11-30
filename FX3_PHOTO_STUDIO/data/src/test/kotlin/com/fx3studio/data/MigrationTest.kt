@@ -26,6 +26,11 @@ class MigrationTest {
             c.moveToFirst(); assertEquals("a.jpg", c.getString(0)); assertEquals("{\"filterId\":\"teal_orange\"}", c.getString(1)); assertEquals(1, c.getInt(2))
         }
         db.query("SELECT COUNT(*) FROM ai_usage").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
-        db.execSQL("INSERT INTO ai_usage (timestamp, provider, model, task, inputTokens, outputTokens, costUsd, durationMs, ok, error) VALUES (1, 'claude', 'm', 't', 1, 1, NULL, 5, 1, NULL)")
+        db.close()
+        val v3 = helper.runMigrationsAndValidate("mig.db", 3, true)
+        v3.query("SELECT COUNT(*) FROM photos").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        v3.execSQL("INSERT INTO bookings (customerId, sessionTypeId, startAt, endAt, status, notes, reminderMinutesBefore, studioSessionId) VALUES (1, NULL, 1, 2, 'CONFIRMED', '', 60, NULL)")
+        v3.execSQL("INSERT INTO ai_usage (timestamp, provider, model, task, inputTokens, outputTokens, costUsd, durationMs, ok, error) VALUES (1, 'claude', 'm', 't', 1, 1, NULL, 5, 1, NULL)")
+        v3.close()
     }
 }

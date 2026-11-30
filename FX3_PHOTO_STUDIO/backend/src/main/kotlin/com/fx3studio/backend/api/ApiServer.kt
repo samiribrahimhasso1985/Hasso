@@ -51,6 +51,7 @@ class ApiServer(
 ) {
     private val redactor = Redactor(config)
     private val auth = ClientAuth(config)
+    private val limiter = com.fx3studio.backend.security.RateLimiter(config.rateLimitPerMinute)
     private val router = AiRoutingEngine(config.pricing)
     private val orchestrator = MultiAiOrchestrator(providers, router)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = true }
@@ -87,7 +88,9 @@ class ApiServer(
         val path = ex.requestURI.path.trimEnd('/')
         val method = ex.requestMethod
         if (path == "/v1/health" && method == "GET") { send(ex, 200, mapOf("status" to "ok")); return }
-        if (!auth.allowed(ex.requestHeaders.getFirst("authorization"))) { send(ex, 401, ErrorBody("unauthorized")); return }
+        val authHeader = ex.requestHeaders.getFirst("authorization")
+        if (!auth.allowed(authHeader)) { send(ex, 401, ErrorBody("unauthorized")); return }
+        if (!limiter.tryAcquire(com.fx3studio.backend.security.Hashing.sha256Hex(authHeader!!))) { send(ex, 429, ErrorBody("rate limit exceeded", "rate_limited")); return }
         when {
             path == "/v1/providers" && method == "GET" -> send(ex, 200, providers.values.map { p ->
                 val c = config.providers[p.id]!!

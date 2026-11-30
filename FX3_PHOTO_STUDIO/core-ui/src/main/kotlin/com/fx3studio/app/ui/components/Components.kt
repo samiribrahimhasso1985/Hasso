@@ -51,7 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.fx3studio.app.R
+import com.fx3studio.core.ui.R
 import com.fx3studio.app.ui.theme.StudioColors
 import com.fx3studio.domain.model.Photo
 import java.io.File
@@ -148,11 +148,11 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ConfirmDialog(title: String, body: String, onConfirm: () -> Unit, onDismiss: () -> Unit, confirmText: String = stringResource(R.string.action_confirm)) {
+fun ConfirmDialog(title: String, body: String, onConfirm: () -> Unit, onDismiss: () -> Unit, confirmText: String = stringResource(R.string.ui_confirm)) {
     AlertDialog(
         onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(body) },
         confirmButton = { TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirmText, color = StudioColors.Red) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
 }
 
@@ -162,9 +162,9 @@ fun PhotoPickerDialog(photos: List<Photo>, multi: Boolean, initial: Set<Long> = 
     var chosen by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.action_select_photo)) },
+        title = { Text(stringResource(R.string.ui_select_photo)) },
         text = {
-            if (photos.isEmpty()) EmptyState(stringResource(R.string.no_photos))
+            if (photos.isEmpty()) EmptyState(stringResource(R.string.ui_no_photos))
             else LazyVerticalGrid(GridCells.Adaptive(120.dp), Modifier.height(480.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(photos, key = { it.id }) { p ->
                     PhotoThumb(p, selected = p.id in chosen, onClick = {
@@ -175,9 +175,9 @@ fun PhotoPickerDialog(photos: List<Photo>, multi: Boolean, initial: Set<Long> = 
             }
         },
         confirmButton = {
-            if (multi) TextButton(onClick = { onPicked(photos.filter { it.id in chosen }); onDismiss() }) { Text(stringResource(R.string.action_apply) + " (${chosen.size})") }
+            if (multi) TextButton(onClick = { onPicked(photos.filter { it.id in chosen }); onDismiss() }) { Text(stringResource(R.string.ui_apply) + " (${chosen.size})") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
 }
 
