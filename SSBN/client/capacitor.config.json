@@ -1,0 +1,7 @@
+{
+  "appId": "iq.ssbn.client",
+  "appName": "SSBN",
+  "webDir": "dist",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true }
+}

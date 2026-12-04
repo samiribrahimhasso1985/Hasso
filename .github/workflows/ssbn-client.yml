@@ -1,0 +1,53 @@
+name: SSBN client builds
+# Builds the Windows installer on a Windows runner (NSIS needs Windows or Wine)
+# and the Android APK. Download them from the run's "Artifacts" section.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["SSBN/client/**", ".github/workflows/ssbn-client.yml"]
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: SSBN/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: SSBN/client/package-lock.json
+      - run: npm ci
+      - run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSBN-Windows-installer
+          path: SSBN/client/release/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SSBN/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: SSBN/client/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: chmod +x android/gradlew && npm run android:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSBN-Android-apk
+          path: SSBN/client/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
