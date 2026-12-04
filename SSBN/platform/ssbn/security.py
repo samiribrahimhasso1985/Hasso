@@ -38,7 +38,10 @@ CITIZEN = "citizen"
 # Professional roles. moh_registrar is the Ministry of Health officer who
 # verifies qualifications and grants every other professional role.
 ROLES = ("registrar", "doctor", "nurse", "lab_tech", "pharmacist", "trainer",
-         "auditor", "admin", "moh_registrar")
+         "auditor", "admin", "moh_registrar", "planner", "safety_officer")
+
+# Professional roles that may report a patient-safety incident.
+INCIDENT_REPORTERS = {"registrar", "doctor", "nurse", "lab_tech", "pharmacist"}
 
 PERMISSIONS: dict[str, set[str]] = {
     "person.register": {"registrar", "doctor", "nurse", "moh_registrar"},
@@ -51,6 +54,9 @@ PERMISSIONS: dict[str, set[str]] = {
     "facility.manage": {"admin"},
     "role.grant": {"moh_registrar"},
     "insurance.issue": {"moh_registrar"},
+    # National Command Center: aggregated figures only, never patient identities.
+    "analytics.national": {"planner"},
+    "incident.review": {"safety_officer"},
 }
 
 # Who may write which kind of clinical entry.

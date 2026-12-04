@@ -218,6 +218,10 @@ class Medication(ClinicalMixin, Base):
     dosage: Mapped[str | None] = mapped_column(String(255))
     start_date: Mapped[date | None] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
+    # Safety alerts shown when prescribing, and the prescriber's reason if
+    # they proceeded anyway (shown to the pharmacist at dispensing).
+    safety_alerts: Mapped[list | None] = mapped_column(JSON)
+    override_reason: Mapped[str | None] = mapped_column(Text)
 
 
 class Immunization(ClinicalMixin, Base):
@@ -248,6 +252,11 @@ class Observation(ClinicalMixin, Base):
     # releases it.
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     released_by: Mapped[str | None] = mapped_column(String(36))
+    # Critical values must be acknowledged by a clinician; unacknowledged ones
+    # escalate (see safety.py).
+    critical: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    critical_ack_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    critical_ack_by: Mapped[str | None] = mapped_column(String(36))
 
 
 # --------------------------------------------------------- history & audit --
@@ -296,3 +305,51 @@ class CareRelationship(Base):
     reason: Mapped[str] = mapped_column(String(32))  # encounter | primary_facility | break_glass
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# --------------------------------------------------------------- patient safety --
+
+class Incident(Base):
+    """Patient-safety incident or near miss. Reporting is non-punitive and may
+    be anonymous: then the reporter is not stored anywhere, audit included."""
+    __tablename__ = "incidents"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    reported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    reporter_id: Mapped[str | None] = mapped_column(String(36))
+    reporter_role: Mapped[str | None] = mapped_column(String(32))
+    facility_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"))
+    patient_id: Mapped[str | None] = mapped_column(ForeignKey("persons.id"))
+    category: Mapped[str] = mapped_column(String(32))
+    severity: Mapped[str] = mapped_column(String(16))
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    description: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(24), default="new")  # new | under_review | rca | closed
+    root_cause: Mapped[str | None] = mapped_column(Text)
+    actions: Mapped[str | None] = mapped_column(Text)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+# ----------------------------------------------------------- digital health twin --
+
+class FacilityCapacity(Base):
+    """Latest bed and ICU figures reported by a facility."""
+    __tablename__ = "facility_capacity"
+    facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"), primary_key=True)
+    beds_total: Mapped[int] = mapped_column(Integer)
+    beds_occupied: Mapped[int] = mapped_column(Integer)
+    icu_total: Mapped[int] = mapped_column(Integer, default=0)
+    icu_occupied: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class StockItem(Base):
+    """Stock of an essential medicine at a facility."""
+    __tablename__ = "stock_items"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"), index=True)
+    item: Mapped[str] = mapped_column(String(128))
+    unit: Mapped[str] = mapped_column(String(32))
+    quantity: Mapped[int] = mapped_column(Integer)
+    min_level: Mapped[int] = mapped_column(Integer)
+    monthly_use: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

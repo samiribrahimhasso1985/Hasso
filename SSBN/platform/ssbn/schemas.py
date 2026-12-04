@@ -215,6 +215,8 @@ class AllergyOut(EntryMeta, AllergyIn):
 
 class MedicationIn(BaseModel):
     name: str
+    override_reason: str | None = Field(None, min_length=10,
+                                        description="Required to proceed despite a safety alert; logged.")
     code: str | None = None
     dosage: str | None = None
     start_date: date | None = None
@@ -224,7 +226,7 @@ class MedicationIn(BaseModel):
 
 
 class MedicationOut(EntryMeta, MedicationIn):
-    pass
+    safety_alerts: list | None = None
 
 
 class ImmunizationIn(BaseModel):
@@ -256,6 +258,8 @@ class ObservationIn(BaseModel):
 
 class ObservationOut(EntryMeta, ObservationIn):
     released_at: datetime | None = None
+    critical: bool = False
+    critical_ack_at: datetime | None = None
 
 
 class EntryPatch(BaseModel):

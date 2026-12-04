@@ -2,17 +2,18 @@
 the patient's access log."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from .. import audit
+from .. import audit, safety
 from ..clinical import KINDS, PROTECTED_FIELDS, Kind
 from ..db import get_db
 from ..i18n import SSBNError
-from ..models import AuditEvent, CareRelationship, Encounter, Observation, Person, utcnow
+from ..models import Allergy, AuditEvent, CareRelationship, Encounter, Medication, Observation, Person, utcnow
 from ..schemas import BreakGlassIn, EntryPatch, PatientOut, PatientRecord
 from ..security import (
     BREAK_GLASS_HOURS, OBSERVATION_CATEGORIES, WRITE_ROLES, CurrentUser, current_user,
@@ -86,6 +87,72 @@ def access_log(patient_id: str, limit: int = Query(100, le=500), db: Session = D
     return out
 
 
+# -------------------------------------------------------- medication safety --
+
+def _prescription_alerts(db: Session, patient_id: str, drug: str) -> list[safety.Alert]:
+    current = [m.name for m in db.scalars(select(Medication).where(
+        Medication.patient_id == patient_id, Medication.status == "active"))]
+    allergies = [a.substance for a in db.scalars(select(Allergy).where(
+        Allergy.patient_id == patient_id, Allergy.status == "active"))]
+    return safety.check_prescription(drug, current, allergies)
+
+
+class DrugCheckIn(BaseModel):
+    name: str
+
+
+@router.post("/patients/{patient_id}/medication-check")
+def medication_check(patient_id: str, body: DrugCheckIn, db: Session = Depends(get_db),
+                     user: CurrentUser = Depends(require("record.read"))):
+    """Check a drug against the patient's current medicines and allergies
+    before prescribing. Nothing is saved."""
+    p = load_patient(db, patient_id)
+    ensure_clinical_read(db, user, p)
+    return {"alerts": [a.to_dict() for a in _prescription_alerts(db, p.id, body.name)]}
+
+
+# --------------------------------------------------------- critical results --
+
+@router.get("/critical-results")
+def critical_results(db: Session = Depends(get_db), user: CurrentUser = Depends(require("record.read"))):
+    """Unacknowledged critical results for patients of the user's facility."""
+    if not user.facility_id:
+        return []
+    cared = select(CareRelationship.patient_id).where(CareRelationship.facility_id == user.facility_id)
+    rows = db.execute(
+        select(Observation, Person).join(Person, Person.id == Observation.patient_id)
+        .where(Observation.critical.is_(True), Observation.critical_ack_at.is_(None),
+               Observation.status != "entered-in-error",
+               or_(Person.primary_facility_id == user.facility_id, Person.id.in_(cared)))
+        .order_by(Observation.created_at))
+    now = utcnow()
+    out = []
+    for o, p in rows:
+        created = o.created_at if o.created_at.tzinfo else o.created_at.replace(tzinfo=timezone.utc)
+        age = int((now - created).total_seconds() // 60)
+        out.append({"observation_id": o.id, "patient_id": p.id, "patient_name": p.name_ar,
+                    "health_id": p.health_id, "code": o.code, "display": o.display,
+                    "value": o.value_number, "unit": o.unit, "reported_at": created,
+                    "minutes_waiting": age,
+                    "escalated": age >= safety.CRITICAL_ESCALATION_MINUTES,
+                    "escalation_after_minutes": safety.CRITICAL_ESCALATION_MINUTES})
+    return out
+
+
+@router.post("/records/observations/{entry_id}/acknowledge")
+def acknowledge_critical(entry_id: str, db: Session = Depends(get_db),
+                         user: CurrentUser = Depends(require("record.read"))):
+    row = db.get(Observation, entry_id)
+    if row is None or not row.critical:
+        raise SSBNError(404, "record_not_found")
+    ensure_clinical_read(db, user, load_patient(db, row.patient_id))
+    if row.critical_ack_at is None:
+        row.critical_ack_at, row.critical_ack_by = utcnow(), user.id
+        audit.log(db, user, "update", "Observation", row.id, row.patient_id, purpose="critical result acknowledged")
+        db.commit()
+    return KINDS["observations"].schema_out.model_validate(row)
+
+
 # ------------------------------------------------------------ full record --
 
 @router.get("/patients/{patient_id}/record", response_model=PatientRecord)
@@ -140,8 +207,21 @@ def create_entry(patient_id: str, kind: str, body: dict, db: Session = Depends(g
                 raise SSBNError(409, "version_conflict")
             return k.schema_out.model_validate(existing)
 
+    alerts = []
+    if kind == "medications":
+        alerts = [a.to_dict() for a in _prescription_alerts(db, p.id, data.name)]
+        if alerts and not data.override_reason:
+            # The prescriber must change the drug or state why they proceed.
+            raise SSBNError(409, "medication_safety_alert", alerts=alerts)
+
     row = k.model(**data.model_dump(), patient_id=p.id, facility_id=user.facility_id,
                   created_by=user.id, updated_by=user.id)
+    if kind == "medications":
+        row.safety_alerts = alerts or None
+        if not alerts:
+            row.override_reason = None
+    if kind == "observations":
+        row.critical = safety.is_critical(data.code, data.value_number)
     if kind == "encounters" and data.ended_at is not None:
         row.status = "completed"
     # Results entered by a clinician are released at once; results reported
@@ -152,6 +232,9 @@ def create_entry(patient_id: str, kind: str, body: dict, db: Session = Depends(g
     db.flush()
     audit.record_version(db, row, k.resource_type, user)
     audit.log(db, user, "create", k.resource_type, row.id, p.id)
+    if alerts:
+        audit.log(db, user, "safety_override", k.resource_type, row.id, p.id,
+                  purpose=data.override_reason, detail={"alerts": alerts})
     db.commit()
     return k.schema_out.model_validate(row)
 

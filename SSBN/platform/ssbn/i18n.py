@@ -128,6 +128,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ckb": "ئەم کەسە پێشتر کارتی دڵنیایی تەندروستی هەیە.",
         "en": "This person already has a health-insurance card.",
     },
+    "medication_safety_alert": {
+        "ar": "تنبيه سلامة دوائية: غيّر الدواء أو اذكر سبب المتابعة.",
+        "ckb": "ئاگاداری سەلامەتی دەرمان: دەرمانەکە بگۆڕە یان هۆکار بنووسە.",
+        "en": "Medication safety alert: change the drug or state a reason to proceed.",
+    },
     "invalid_status": {
         "ar": "حالة السجل غير مسموحة.",
         "ckb": "دۆخی تۆمارەکە ڕێگەپێدراو نییە.",

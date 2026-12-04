@@ -24,12 +24,12 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import audit, health_id
+from . import audit, health_id, safety
 from .config import get_settings
 from .db import get_db, init_db
 from .models import (
-    Allergy, CareRelationship, Condition, Encounter, Facility, Guardianship, Immunization,
-    InsuranceEnrollment, Medication, Observation, Person, RoleAssignment,
+    Allergy, CareRelationship, Condition, Encounter, Facility, FacilityCapacity, Guardianship, Immunization,
+    Incident, InsuranceEnrollment, Medication, Observation, Person, RoleAssignment, StockItem,
 )
 from .security import CurrentUser
 from .text import normalize_name
@@ -64,6 +64,7 @@ CONDITIONS = [
     ("5A00", "Hypothyroidism", 20, 0.05, ("Levothyroxine 50 mcg", "1 tablet daily before breakfast")),
     ("3A50", "Thalassaemia", 0, 0.03, ("Folic acid 5 mg", "1 tablet daily")),
     ("GB61", "Chronic kidney disease", 45, 0.04, None),
+    ("5C80.0", "Hypercholesterolaemia", 40, 0.15, ("Simvastatin 40 mg", "1 tablet at night")),
 ]
 ALLERGENS = [("Penicillin", "high", "Urticaria"), ("Sulfonamides", "high", "Rash"),
              ("Aspirin", "low", "Gastric pain"), ("Peanut", "high", "Swelling of lips"),
@@ -77,7 +78,18 @@ LABS = {
     "a1c": ("4548-4", "Hemoglobin A1c/Hemoglobin.total in Blood", "%", 4.0, 5.6),
     "cr": ("2160-0", "Creatinine [Mass/volume] in Serum or Plasma", "mg/dL", 0.6, 1.3),
     "tsh": ("3016-3", "Thyrotropin [Units/volume] in Serum or Plasma", "m[IU]/L", 0.4, 4.0),
+    "k": ("2823-3", "Potassium [Moles/volume] in Serum or Plasma", "mmol/L", 3.5, 5.1),
 }
+# Occupancy pressure per governorate code, for a plausible national picture.
+PRESSURE = {"BSR": 0.95, "BGD": 0.87, "KRB": 0.90, "NIN": 0.88, "NJF": 0.84, "MYS": 0.83}
+ESSENTIAL_MEDICINES = [("Insulin (rapid-acting) 100 IU/mL", "vial", 400), ("Metformin 500 mg", "tablet", 30000),
+                       ("Amoxicillin 500 mg", "capsule", 12000), ("Salbutamol inhaler", "inhaler", 600),
+                       ("Paracetamol 500 mg", "tablet", 50000), ("Amlodipine 5 mg", "tablet", 20000)]
+INCIDENT_SAMPLES = [("medication_error", "no_harm", "Paediatric dose prepared at adult strength; caught before administration."),
+                    ("delayed_result", "harm", "Critical potassium result not acknowledged for over an hour."),
+                    ("fall", "no_harm", "Elderly inpatient fell while walking to the bathroom at night."),
+                    ("wrong_patient", "near_miss", "Two patients with similar names; wrong wristband nearly applied."),
+                    ("communication", "no_harm", "Discharge medication list incomplete at handover.")]
 VITALS = [("8480-6", "Systolic blood pressure", "mm[Hg]"), ("8462-4", "Diastolic blood pressure", "mm[Hg]"),
           ("8867-4", "Heart rate", "/min"), ("29463-7", "Body weight", "kg")]
 
@@ -151,7 +163,7 @@ class Generator:
         # this bootstrap stands in for; every other role is granted by them.
         self.registrars = {auth: self._staff("moh_registrar", None, authority=auth, granted_by=None)
                            for auth in ("federal_moh", "krg_moh")}
-        for role in ("auditor", "admin"):
+        for role in ("auditor", "admin", "planner", "safety_officer"):
             self._staff(role, None, authority="federal_moh", granted_by=None)
         out = []
         for code, ar, en, authority in GOVERNORATES[:n_governorates]:
@@ -171,6 +183,7 @@ class Generator:
                 staff = {role: self._staff(role, f, authority=authority,
                                            granted_by=self.registrars[authority].id) for role in roles}
                 out.append((f, staff))
+                self._operations(f, code)
         # One person, several verified roles: the first primary-care doctor is
         # also a certified first-aid trainer, through a separate portal.
         if out:
@@ -181,6 +194,31 @@ class Generator:
                                            authority=doc.authority, evidence_ref="SYN-ACADEMY-CERT-001",
                                            granted_by=self.registrars[doc.authority].id, is_synthetic=True))
         return out
+
+    def _operations(self, f: Facility, gov_code: str) -> None:
+        """Synthetic capacity, medicine stock and safety incidents."""
+        r = self.r
+        if f.kind == "hospital" and self.db.get(FacilityCapacity, f.id) is None:
+            beds = r.choice([120, 200, 260, 340, 450, 600])
+            pressure = PRESSURE.get(gov_code, r.uniform(0.6, 0.8))
+            icu = max(8, beds // 15)
+            self.db.add(FacilityCapacity(facility_id=f.id, beds_total=beds,
+                                         beds_occupied=min(beds, int(beds * min(0.99, r.gauss(pressure, 0.03)))),
+                                         icu_total=icu, icu_occupied=min(icu, int(icu * r.uniform(0.6, 0.97)))))
+        if f.kind in ("hospital", "phc") and not self.db.scalar(select(StockItem.id).where(StockItem.facility_id == f.id)):
+            for item, unit, monthly in ESSENTIAL_MEDICINES:
+                use = int(monthly * (1 if f.kind == "hospital" else 0.3))
+                low = r.random() < (0.35 if gov_code in ("MYS", "MTH", "NIN") else 0.08)
+                qty = int(use * (r.uniform(0.1, 0.45) if low else r.uniform(0.8, 3.0)))
+                self.db.add(StockItem(facility_id=f.id, item=item, unit=unit, quantity=qty,
+                                      min_level=int(use * 0.5), monthly_use=use))
+        if f.kind == "hospital":
+            for _ in range(r.randint(0, 3)):
+                cat, sev, text = r.choice(INCIDENT_SAMPLES)
+                self.db.add(Incident(reporter_role=r.choice(["nurse", "doctor", "pharmacist"]), facility_id=f.id,
+                                     category=cat, severity=sev, description=text,
+                                     reported_at=_dt(self.today - timedelta(days=r.randint(0, 20)), 13),
+                                     status=r.choice(["new", "under_review", "rca", "closed"]), is_synthetic=True))
 
     def _staff(self, role: str, f: Facility | None, authority: str, granted_by: str | None) -> "Staff":
         a = self.db.scalar(select(RoleAssignment).where(
@@ -323,16 +361,24 @@ class Generator:
             results.append(("a1c", round(r.uniform(6.8, 10.5), 1), *LABS["a1c"][3:]))
         if "5A00" in diagnoses:
             results.append(("tsh", round(r.uniform(4.5, 12.0), 2), *LABS["tsh"][3:]))
+        if "GB61" in diagnoses or (age >= 18 and r.random() < 0.08):
+            # Kidney disease raises potassium; some values reach critical levels.
+            kval = round(r.uniform(5.6, 6.8) if "GB61" in diagnoses else r.uniform(3.6, 6.5), 1)
+            results.append(("k", kval, *LABS["k"][3:]))
         for key, val, lo_, hi_ in results:
             code, disp, unit = LABS[key][:3]
             released = r.random() < 0.8
+            critical = safety.is_critical(code, val)
             self._add(Observation(patient_id=p.id, facility_id=tech.facility_id, created_by=tech.id,
                                   updated_by=tech.id, category="laboratory", code=code, display=disp,
                                   value_number=val, unit=unit, reference_range=f"{lo_}-{hi_}",
                                   interpretation=_interp(val, lo_, hi_), effective_at=_dt(lab_day, 11),
                                   # most results already reviewed by the doctor; the rest still pending
                                   released_at=_dt(lab_day, 15) if released else None,
-                                  released_by=doc.id if released else None),
+                                  released_by=doc.id if released else None, critical=critical,
+                                  # most critical values were acknowledged; a few still wait
+                                  critical_ack_at=_dt(lab_day, 12) if critical and r.random() < 0.6 else None,
+                                  critical_ack_by=doc.id if critical else None),
                       "Observation", tech)
 
         # About one patient in six was also admitted to hospital.
