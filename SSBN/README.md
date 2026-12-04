@@ -16,6 +16,7 @@
 |---|---|---|---|
 | [SSBN-NTB-001](SSBN-NTB-001_National_Technical_Blueprint_v1.0.md) | National Technical Blueprint | 1.0 | Engineering Draft |
 | [SSBN-IDR-001](SSBN-IDR-001_National_Identity_and_Registration.md) | National Identity & Registration | 1.0 | Engineering Draft · منفَّذ |
+| [SSBN-HDS-001](SSBN-HDS-001_Healthcare_Directory_and_Professional_Credentialing.md) | Professional Credentialing · Healthcare Directory & Smart Matching · National Health Map | 1.0 | مقترح لـ Master Blueprint 2.0 · منفَّذ ببيانات اصطناعية |
 | SSBN-ARCH-001 | National Architecture | — | لم تُكتب بعد |
 | SSBN-DB-001 | Database Design | — | لم تُكتب بعد |
 | SSBN-API-001 | API Specification | — | لم تُكتب بعد |

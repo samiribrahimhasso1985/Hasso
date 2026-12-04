@@ -141,7 +141,7 @@ def test_command_center_aggregates_only(client, token):
     basra = next(g for g in d["governorates"] if g["governorate"] == "Basra")
     assert basra["occupancy_pct"] > 85 and basra["band"] in ("high", "critical")
     assert {g["authority"] for g in d["governorates"]} >= {"federal_moh", "krg_moh"}
-    assert d["national"]["facilities"] == 57
+    assert d["national"]["facilities"] == 19 * 7
     text = r.text
     assert "health_id" not in text and "name_ar" not in text  # no patient identities
     assert client.get("/analytics/national", headers=token(BGD_DOCTOR)).status_code == 403

@@ -42,10 +42,25 @@ class Facility(Base):
     name_ar: Mapped[str] = mapped_column(String(255))
     name_en: Mapped[str | None] = mapped_column(String(255))
     name_ku: Mapped[str | None] = mapped_column(String(255))
-    kind: Mapped[str] = mapped_column(String(32))  # hospital | phc | lab | pharmacy
+    # hospital | phc | clinic | lab | imaging | pharmacy | emergency
+    kind: Mapped[str] = mapped_column(String(32))
     governorate: Mapped[str] = mapped_column(String(64))
     # Federal Ministry of Health or Kurdistan Region Ministry of Health.
     authority: Mapped[str] = mapped_column(String(16))  # federal_moh | krg_moh | private
+    # Official workplace location. Shown publicly only once the competent
+    # authority has verified it; a requested change waits in pending_location
+    # and the last verified location stays public meanwhile.
+    address: Mapped[str | None] = mapped_column(Text)
+    lat: Mapped[float | None] = mapped_column(Float)
+    lon: Mapped[float | None] = mapped_column(Float)
+    location_verified_by: Mapped[str | None] = mapped_column(String(36))
+    location_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pending_location: Mapped[dict | None] = mapped_column(JSON)
+    phone: Mapped[str | None] = mapped_column(String(32))
+    opening_hours: Mapped[str | None] = mapped_column(String(128))
+    emergency_24h: Mapped[bool] = mapped_column(Boolean, default=False)
+    services: Mapped[list | None] = mapped_column(JSON)       # service codes, see directory.SERVICES
+    accessibility: Mapped[list | None] = mapped_column(JSON)  # see directory.ACCESSIBILITY
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -116,12 +131,26 @@ class RoleAssignment(Base):
     authority: Mapped[str] = mapped_column(String(16))  # federal_moh | krg_moh
     license_number: Mapped[str | None] = mapped_column(String(64))
     evidence_ref: Mapped[str | None] = mapped_column(String(128))  # syndicate / ministry decision ref
-    status: Mapped[str] = mapped_column(String(16), default="active")  # active | suspended | revoked
-    granted_by: Mapped[str | None] = mapped_column(String(36))
+    # Credentialing lifecycle (see credentialing.py):
+    # pending -> documents_verified -> professionally_approved -> active,
+    # then suspended or revoked. "expired" is derived: active with a required
+    # document past its expiry date (valid_until).
+    status: Mapped[str] = mapped_column(String(24), default="active")
+    requested_by: Mapped[str | None] = mapped_column(String(36))
+    approved_by: Mapped[str | None] = mapped_column(String(36))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    granted_by: Mapped[str | None] = mapped_column(String(36))  # who activated it
     granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     valid_until: Mapped[date | None] = mapped_column(Date)
     revoked_reason: Mapped[str | None] = mapped_column(String(255))
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    @property
+    def state(self) -> str:
+        """Status including the derived "expired" (see credentialing.py)."""
+        if self.status == "active" and self.valid_until is not None and self.valid_until < date.today():
+            return "expired"
+        return self.status
 
 
 class Guardianship(Base):
@@ -353,3 +382,81 @@ class StockItem(Base):
     min_level: Mapped[int] = mapped_column(Integer)
     monthly_use: Mapped[int] = mapped_column(Integer)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# ------------------------------------------------- professional credentialing --
+
+class CredentialDocument(Base):
+    """Evidence behind a professional role: official ministry letter,
+    qualification, specialty certificate, practice licence. A document counts
+    only once verified against its issuer; an uploaded picture alone never
+    does."""
+    __tablename__ = "credential_documents"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    assignment_id: Mapped[str] = mapped_column(ForeignKey("role_assignments.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(32))
+    title: Mapped[str | None] = mapped_column(String(255))       # e.g. "MBChB, University of Baghdad"
+    reference: Mapped[str] = mapped_column(String(128))          # number on the document
+    issuer: Mapped[str] = mapped_column(String(255))
+    issued_on: Mapped[date | None] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(16), default="submitted")  # submitted | verified | rejected
+    submitted_by: Mapped[str] = mapped_column(String(36))
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    verified_by: Mapped[str | None] = mapped_column(String(36))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verification_method: Mapped[str | None] = mapped_column(String(32))  # registry_check | issuer_confirmation
+    verification_ref: Mapped[str | None] = mapped_column(String(128))
+    rejection_reason: Mapped[str | None] = mapped_column(String(255))
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+# ------------------------------------------- directory, booking and ratings --
+
+class PractitionerSchedule(Base):
+    """Weekly clinic hours of one role assignment (one workplace)."""
+    __tablename__ = "practitioner_schedules"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    assignment_id: Mapped[str] = mapped_column(ForeignKey("role_assignments.id"), index=True)
+    weekdays: Mapped[list] = mapped_column(JSON)  # 0=Monday ... 6=Sunday
+    start_minute: Mapped[int] = mapped_column(Integer)  # minutes after midnight, Baghdad time
+    end_minute: Mapped[int] = mapped_column(Integer)
+    slot_minutes: Mapped[int] = mapped_column(Integer, default=20)
+
+
+class Appointment(Base):
+    __tablename__ = "appointments"
+    __table_args__ = (Index("ix_appt_slot", "assignment_id", "start_at"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), index=True)
+    booked_by: Mapped[str] = mapped_column(String(36))  # the patient or their guardian
+    assignment_id: Mapped[str] = mapped_column(ForeignKey("role_assignments.id"))
+    facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"))
+    start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(16), default="booked")  # booked | cancelled | completed | no_show
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Rating(Base):
+    """A patient's rating of one completed visit. Only a visit that really
+    happened can be rated, once. Ratings are shown without the patient's
+    identity, and only as an average of several."""
+    __tablename__ = "ratings"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    appointment_id: Mapped[str] = mapped_column(ForeignKey("appointments.id"), unique=True)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("persons.id"))
+    assignment_id: Mapped[str] = mapped_column(ForeignKey("role_assignments.id"), index=True)
+    practitioner_id: Mapped[str] = mapped_column(String(36), index=True)
+    facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"), index=True)
+    courtesy: Mapped[int] = mapped_column(Integer)      # التعامل
+    explanation: Mapped[int] = mapped_column(Integer)   # الشرح الطبي
+    waiting: Mapped[int] = mapped_column(Integer)       # الانتظار
+    service: Mapped[int] = mapped_column(Integer)       # جودة الخدمة
+    comment: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="published")  # published | hidden
+    hidden_reason: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)

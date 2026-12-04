@@ -58,6 +58,25 @@ class SyntheticInsuranceIssuer:
         return "SYN-HI-" + "".join(str(secrets.randbelow(10)) for _ in range(10))
 
 
+class CredentialRegistry(Protocol):
+    """Issuer registries: medical and health syndicates (licences), universities
+    and the Ministry of Higher Education (degrees), the Ministry of Health
+    (official letters, specialty boards)."""
+    def verify(self, kind: str, reference: str, issuer: str) -> CivilVerification: ...
+
+
+class SyntheticCredentialRegistry:
+    """Accepts only synthetic references ("SYN-..."). References containing
+    "FAKE" simulate a document the issuer does not recognise."""
+
+    def verify(self, kind: str, reference: str, issuer: str) -> CivilVerification:
+        if not reference.startswith("SYN-"):
+            return CivilVerification(False, reason="synthetic_registry_accepts_SYN_references_only")
+        if "FAKE" in reference:
+            return CivilVerification(False, reason="not_found_at_issuer")
+        return CivilVerification(True, reference=f"SYN-REG-{secrets.token_hex(4)}")
+
+
 class _NotConfigured:
     name = "not configured"
 
@@ -74,3 +93,7 @@ def civil_registry() -> CivilRegistry:
 
 def insurance_issuer() -> InsuranceIssuer:
     return _NotConfigured() if get_settings().is_production else SyntheticInsuranceIssuer()
+
+
+def credential_registry() -> CredentialRegistry:
+    return _NotConfigured() if get_settings().is_production else SyntheticCredentialRegistry()

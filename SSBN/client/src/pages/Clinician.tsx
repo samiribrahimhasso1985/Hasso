@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type Patient, type PatientRecord, type SafetyAlert } from "../api";
 import { ErrorBox, Modal, Shell, errorText, fmtDate, fmtTime, interpChip } from "../components/ui";
 import { getLang, t } from "../i18n";
+import { WEEKDAYS, fmtDay, fmtSlot } from "../labels";
 import { useSession } from "../session";
 
 interface Critical { observation_id: string; patient_id: string; patient_name: string; health_id: string;
@@ -22,12 +23,14 @@ export default function Clinician() {
   useEffect(() => { loadCritical(); const id = setInterval(loadCritical, 60000); return () => clearInterval(id); }, []);
 
   return (
-    <Shell title={t("patientFile")} subtitle={isDoctor ? "بوابة الطبيب" : "بوابة التمريض"} active={view}
+    <Shell title={view === "appointments" ? t("myAppointments") : t("patientFile")} subtitle={isDoctor ? "بوابة الطبيب" : "بوابة التمريض"} active={view}
            onNav={(k) => (k === "incident" ? setIncident(true) : setView(k))}
            footer="كل اطلاع وتعديل يُسجَّل في سجل التدقيق"
            nav={[{ key: "patient", label: t("patientFile") },
                  { key: "critical", label: t("criticalResults"), badge: critical.length },
+                 ...(isDoctor ? [{ key: "appointments", label: t("myAppointments") }] : []),
                  { key: "incident", label: t("reportIncident") }]}>
+      {view === "appointments" ? <Practice onOpen={(id) => { setPatientId(id); setView("patient"); }} /> :
       <div className="content" style={{ gridTemplateColumns: "1fr 360px" }}>
         <div className="stack">
           <PatientSearch onFound={setPatientId} />
@@ -42,7 +45,7 @@ export default function Clinician() {
               <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setIncident(true)}>{t("reportIncident")}</button></div>
           </div>
         </div>
-      </div>
+      </div>}
       {incident && <IncidentForm patientId={patientId} onClose={() => setIncident(false)} />}
     </Shell>
   );
@@ -333,5 +336,68 @@ export function IncidentForm({ patientId, onClose }: { patientId: string | null;
         </div>
       )}
     </Modal>
+  );
+}
+
+interface PracticeAppt { id: string; start_at: string; status: string; reason: string | null;
+  patient: { id: string; name_ar: string; health_id: string } }
+interface Block { weekdays: number[]; start: string; end: string; slot_minutes: number }
+
+function Practice({ onOpen }: { onOpen: (patientId: string) => void }) {
+  const [rows, setRows] = useState<PracticeAppt[]>([]);
+  const [blocks, setBlocks] = useState<Block[]>([]);
+  const [err, setErr] = useState<unknown>(null);
+  const [saved, setSaved] = useState(false);
+  const load = () => api<PracticeAppt[]>("/appointments/practice?days=7").then(setRows).catch(setErr);
+  useEffect(() => { load(); api<Block[]>("/practice/schedule").then(setBlocks).catch(setErr); }, []);
+  const act = (id: string, what: string) => api(`/appointments/${id}/${what}`, { body: {} }).then(load).catch(setErr);
+  const STATUS: Record<string, [string, string]> = { booked: ["محجوز", "blue"], completed: ["تمت الزيارة", "green"],
+    cancelled: ["ألغاه المريض", "gray"], no_show: ["لم يحضر", "amber"] };
+  async function save() {
+    try { await api("/practice/schedule", { method: "PUT", body: blocks }); setSaved(true); setTimeout(() => setSaved(false), 2500); }
+    catch (e) { setErr(e); }
+  }
+  return (
+    <div className="content" style={{ gridTemplateColumns: "1fr 420px" }}>
+      <div className="card">
+        <div className="sec-h"><h2>مواعيد هذا الأسبوع</h2><span className="small muted">إكمال الزيارة يفتح زيارة في الملف ويتيح للمريض تقييمها</span></div>
+        <table><tbody>
+          {rows.length === 0 && <tr><td className="empty">{t("none")}</td></tr>}
+          {rows.map((a) => (
+            <tr key={a.id}>
+              <td className="small">{fmtDay(a.start_at)} <b className="num">{fmtSlot(a.start_at)}</b></td>
+              <td><b style={{ cursor: "pointer" }} onClick={() => onOpen(a.patient.id)}>{a.patient.name_ar}</b>
+                <div className="small muted num">{a.patient.health_id}</div></td>
+              <td className="small">{a.reason}</td>
+              <td><span className={`chip ${STATUS[a.status]?.[1] ?? "gray"}`}>{STATUS[a.status]?.[0] ?? a.status}</span></td>
+              <td>{a.status === "booked" && <div className="row">
+                <button className="btn primary sm" onClick={() => act(a.id, "complete")}>تمت الزيارة</button>
+                <button className="btn sm" onClick={() => act(a.id, "no-show")}>لم يحضر</button></div>}</td>
+            </tr>))}
+        </tbody></table>
+        <ErrorBox error={err} />
+      </div>
+      <div className="card pad stack">
+        <b>ساعات الحجز في هذه المؤسسة</b>
+        <div className="small muted">تظهر للمواطنين في الدليل. لكل مكان عمل ساعاته الخاصة.</div>
+        {blocks.map((b, i) => (
+          <div key={i} className="stack" style={{ gap: 6, borderBottom: "1px solid var(--line)", paddingBottom: 8 }}>
+            <div className="row wrap" style={{ gap: 4 }}>{WEEKDAYS.map(([n, l]) => (
+              <button key={n} className={"chip " + (b.weekdays.includes(n) ? "teal" : "gray")} style={{ border: 0, cursor: "pointer" }}
+                      onClick={() => setBlocks(blocks.map((x, j) => j !== i ? x : { ...x, weekdays: x.weekdays.includes(n) ? x.weekdays.filter((d) => d !== n) : [...x.weekdays, n] }))}>{l}</button>))}</div>
+            <div className="row">
+              <input type="time" value={b.start} onChange={(e) => setBlocks(blocks.map((x, j) => j !== i ? x : { ...x, start: e.target.value }))} />
+              <input type="time" value={b.end} onChange={(e) => setBlocks(blocks.map((x, j) => j !== i ? x : { ...x, end: e.target.value }))} />
+              <select value={b.slot_minutes} onChange={(e) => setBlocks(blocks.map((x, j) => j !== i ? x : { ...x, slot_minutes: Number(e.target.value) }))}>
+                {[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} د</option>)}</select>
+              <button className="btn sm" onClick={() => setBlocks(blocks.filter((_, j) => j !== i))}>✕</button>
+            </div>
+          </div>))}
+        <div className="row">
+          <button className="btn sm" onClick={() => setBlocks([...blocks, { weekdays: [6, 0, 1, 2, 3], start: "09:00", end: "13:00", slot_minutes: 20 }])}>+ فترة</button>
+          <button className="btn primary sm" onClick={save}>{t("save")}</button>{saved && <span className="chip green">✓</span>}
+        </div>
+      </div>
+    </div>
   );
 }

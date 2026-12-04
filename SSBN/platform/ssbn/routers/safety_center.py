@@ -110,7 +110,8 @@ def national_picture(db: Session = Depends(get_db), user: CurrentUser = Depends(
                                               "incidents_7d": 0})
     for f in facilities:
         g[f.governorate]["facilities"] += 1
-        authority_of.setdefault(f.governorate, f.authority)
+        if f.authority != "private":
+            authority_of.setdefault(f.governorate, f.authority)
     for c in db.scalars(select(FacilityCapacity)):
         row = g[gov_of[c.facility_id]]
         row["beds_total"] += c.beds_total

@@ -5,7 +5,8 @@ import Login from "./pages/Login";
 import Citizen from "./pages/Citizen";
 import Clinician from "./pages/Clinician";
 import CommandCenter from "./pages/CommandCenter";
-import { Lab, MohRegistrar, OtherPortal, Registrar, SafetyOffice } from "./pages/Portals";
+import { Lab, OtherPortal, Registrar, SafetyOffice } from "./pages/Portals";
+import { MohRegistrar } from "./pages/Moh";
 
 export default function App() {
   const [me, setMe] = useState<Me | null>(null);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, type PatientRecord } from "../api";
-import { ErrorBox, LangSwitch, PortalSwitch, fmtDate, fmtTime, interpChip } from "../components/ui";
+import { ErrorBox, LangSwitch, Modal, PortalSwitch, fmtDate, fmtTime, interpChip } from "../components/ui";
+import { fmtDay, fmtSlot, openDirections } from "../labels";
+import Directory from "./Directory";
 import { roleName, t } from "../i18n";
 import { useSession } from "../session";
 
@@ -19,8 +21,8 @@ export default function Citizen() {
     api<Insurance | null>("/me/insurance").then(setIns).catch(() => setIns(null));
   }, []);
 
-  const tabs: [string, string][] = [["home", t("home")], ["file", t("myFile")], ["results", t("results")],
-    ["family", t("family")], ["access", t("whoAccessed")]];
+  const tabs: [string, string][] = [["home", t("home")], ["directory", t("directory")], ["file", t("myFile")],
+    ["results", t("results")], ["family", t("family")]];
 
   return (
     <div className="mobile">
@@ -37,11 +39,11 @@ export default function Citizen() {
       </div>
       <div className="m-body">
         <ErrorBox error={err} />
-        {tab === "home" && <Home rec={rec} ins={ins} onResults={() => setTab("results")} />}
-        {tab === "file" && rec && <FileView rec={rec} />}
+        {tab === "home" && <Home rec={rec} ins={ins} onResults={() => setTab("results")} onFind={() => setTab("directory")} />}
+        {tab === "directory" && <Directory homeGovernorate={rec?.patient.governorate ?? null} />}
+        {tab === "file" && rec && <><FileView rec={rec} /><AccessLog /></>}
         {tab === "results" && rec && <Results rec={rec} />}
         {tab === "family" && <Family />}
-        {tab === "access" && <AccessLog />}
       </div>
       <nav className="m-nav">
         {tabs.map(([k, l]) => (
@@ -51,7 +53,7 @@ export default function Citizen() {
   );
 }
 
-function Home({ rec, ins, onResults }: { rec: PatientRecord | null; ins: Insurance | null | undefined; onResults: () => void }) {
+function Home({ rec, ins, onResults, onFind }: { rec: PatientRecord | null; ins: Insurance | null | undefined; onResults: () => void; onFind: () => void }) {
   const { me } = useSession();
   const recent = rec?.observations.filter((o) => o.released_at && Date.now() - new Date(o.released_at).getTime() < 30 * 864e5) ?? [];
   return (
@@ -64,6 +66,8 @@ function Home({ rec, ins, onResults }: { rec: PatientRecord | null; ins: Insuran
           <span>{me.verification_level === "verified" ? "✓ موثّق" : "هوية مؤقتة"}</span>
         </div>
       </div>
+
+      <Appointments onFind={onFind} />
 
       <div className="c">
         <h4>{t("insuranceCard")}</h4>
@@ -172,5 +176,78 @@ function AccessLog() {
         </div>
       ))}
     </div>
+  );
+}
+
+interface Appt { id: string; start_at: string; status: string; doctor_name: string; facility_name: string;
+  directions: { web: string; geo: string } | null; can_rate: boolean; rated: boolean; patient_id: string }
+
+function Appointments({ onFind }: { onFind: () => void }) {
+  const { me } = useSession();
+  const [rows, setRows] = useState<Appt[]>([]);
+  const [rate, setRate] = useState<Appt | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const load = () => api<Appt[]>("/appointments/mine").then(setRows).catch(setErr);
+  useEffect(() => { load(); }, []);
+  const now = Date.now();
+  const upcoming = rows.filter((a) => a.status === "booked" && new Date(a.start_at).getTime() > now - 3600e3)
+    .sort((a, b) => a.start_at.localeCompare(b.start_at));
+  const toRate = rows.filter((a) => a.can_rate);
+  const whose = (a: Appt) => (a.patient_id === me.person_id ? "" : ` · ${me.wards.find((w) => w.person_id === a.patient_id)?.name_ar ?? ""}`);
+  return (
+    <div className="c">
+      <div className="row"><h4 className="grow">{t("appointments")}</h4><button className="btn sm primary" onClick={onFind}>{t("findDoctor")}</button></div>
+      <ErrorBox error={err} />
+      {upcoming.length === 0 && <div className="small muted">{t("none")}</div>}
+      {upcoming.map((a) => (
+        <div key={a.id} className="li">
+          <div className="avatar" style={{ background: "var(--blue2)", color: "var(--blue)" }}>{new Date(a.start_at).getDate()}</div>
+          <div className="grow"><b>د. {a.doctor_name}</b>{whose(a)}<div className="small muted">{fmtDay(a.start_at)} · <span className="num">{fmtSlot(a.start_at)}</span> · {a.facility_name}</div></div>
+          <button className="btn sm" onClick={() => openDirections(a.directions)}>↗</button>
+          <button className="btn sm" onClick={() => api(`/appointments/${a.id}/cancel`, { body: {} }).then(load).catch(setErr)}>{t("cancel")}</button>
+        </div>))}
+      {toRate.map((a) => (
+        <div key={a.id} className="li">
+          <span className="chip amber">★</span>
+          <div className="grow">قيّم زيارتك لـ د. {a.doctor_name}<div className="small muted">{fmtDay(a.start_at)} · {a.facility_name}</div></div>
+          <button className="btn sm primary" onClick={() => setRate(a)}>{t("rateVisit")}</button>
+        </div>))}
+      {rate && <RateModal appt={rate} onClose={() => { setRate(null); load(); }} />}
+    </div>
+  );
+}
+
+function StarRow({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="row"><span style={{ width: 110 }}>{label}</span>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} onClick={() => onChange(n)} aria-label={`${n}`}
+                style={{ border: 0, background: "none", fontSize: 26, cursor: "pointer", color: n <= value ? "var(--amber)" : "#d5dce2" }}>★</button>))}
+    </div>
+  );
+}
+
+function RateModal({ appt, onClose }: { appt: Appt; onClose: () => void }) {
+  const [v, setV] = useState({ courtesy: 0, explanation: 0, waiting: 0, service: 0, comment: "" });
+  const [err, setErr] = useState<unknown>(null);
+  const [sent, setSent] = useState(false);
+  const ready = v.courtesy && v.explanation && v.waiting && v.service;
+  async function send() {
+    try { await api(`/appointments/${appt.id}/rating`, { body: { ...v, comment: v.comment || null } }); setSent(true); }
+    catch (e) { setErr(e); }
+  }
+  return (
+    <Modal title={`تقييم زيارة د. ${appt.doctor_name}`} onClose={onClose}>
+      {sent ? <div className="stack"><div className="ok">شكراً. يُعرض التقييم ضمن المعدل دون اسمك.</div><button className="btn" onClick={onClose}>{t("done")}</button></div> : (
+        <div className="stack">
+          <StarRow label="التعامل" value={v.courtesy} onChange={(n) => setV({ ...v, courtesy: n })} />
+          <StarRow label="الشرح الطبي" value={v.explanation} onChange={(n) => setV({ ...v, explanation: n })} />
+          <StarRow label="الانتظار" value={v.waiting} onChange={(n) => setV({ ...v, waiting: n })} />
+          <StarRow label="جودة الخدمة" value={v.service} onChange={(n) => setV({ ...v, service: n })} />
+          <div><label>ملاحظة (اختياري، دون أسماء أو أرقام هواتف)</label><textarea rows={2} maxLength={500} value={v.comment} onChange={(e) => setV({ ...v, comment: e.target.value })} /></div>
+          <ErrorBox error={err} />
+          <div className="row"><button className="btn primary" disabled={!ready} onClick={send}>{t("send")}</button><button className="btn" onClick={onClose}>{t("cancel")}</button></div>
+        </div>)}
+    </Modal>
   );
 }

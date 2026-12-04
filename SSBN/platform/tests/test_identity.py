@@ -6,7 +6,7 @@ import uuid
 from datetime import date
 
 from conftest import (
-    BGD_DOCTOR, BGD_LAB, BGD_REGISTRAR, MOH_FEDERAL, MOH_KRG, bearer, civil_id, find_staff, sign_in,
+    BGD_DOCTOR, BGD_LAB, BGD_REGISTRAR, MOH_FEDERAL, MOH_KRG, activate_role, bearer, civil_id, find_staff, sign_in,
 )
 
 
@@ -145,6 +145,7 @@ def test_only_moh_registrar_grants_roles(client, token):
     assert client.post(f"/persons/{p['id']}/roles", json=body, headers=token(BGD_DOCTOR)).status_code == 403
     r = client.post(f"/persons/{p['id']}/roles", json=body, headers=token(MOH_FEDERAL))
     assert r.status_code == 201 and r.json()["authority"] == "federal_moh"
+    assert r.json()["state"] == "pending"  # opening a file does not open a portal
     dup = client.post(f"/persons/{p['id']}/roles", json=body, headers=token(MOH_FEDERAL))
     assert dup.status_code == 409
 
@@ -170,11 +171,11 @@ def test_role_grant_rules(client, token, directory):
     assert r.status_code == 403 and r.json()["error"]["code"] == "cannot_grant_self"
 
 
-def test_revoked_role_stops_working_immediately(client, token):
+def test_revoked_role_stops_working_immediately(client, token, moh_second):
     p = _register(client, token).json()
     fac = _facility_id(client, token, "SYN-BGD-H1")
-    a = client.post(f"/persons/{p['id']}/roles", headers=token(MOH_FEDERAL), json={
-        "role": "nurse", "facility_id": fac, "license_number": "SYN-N-9", "evidence_ref": "SYN-SYND-9"}).json()
+    a = activate_role(client, token(MOH_FEDERAL), moh_second, p["id"], {
+        "role": "nurse", "facility_id": fac, "license_number": "SYN-N-9", "evidence_ref": "SYN-SYND-9"})
     tok = sign_in(client, p["health_id"], a["id"])
     assert client.get("/me", headers=bearer(tok)).status_code == 200
     rv = client.post(f"/roles/{a['id']}/revoke", json={"reason": "License suspended by syndicate"},

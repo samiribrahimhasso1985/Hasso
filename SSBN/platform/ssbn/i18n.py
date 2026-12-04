@@ -148,6 +148,41 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ckb": "ناتوانیت ئەم جۆرە پشکنینە تۆمار بکەیت.",
         "en": "You cannot record this observation category.",
     },
+    "four_eyes_required": {
+        "ar": "الموافقة المهنية يجب أن يمنحها موظف غير الذي فتح الطلب.",
+        "ckb": "ڕەزامەندی پیشەیی دەبێت لەلایەن فەرمانبەرێکی ترەوە بێت.",
+        "en": "Professional approval must come from an officer other than the one who opened the application.",
+    },
+    "credentials_incomplete": {
+        "ar": "وثائق مطلوبة غير متحقق منها أو منتهية الصلاحية.",
+        "ckb": "بەڵگەنامەی پێویست پشتڕاست نەکراوەتەوە یان بەسەرچووە.",
+        "en": "Required documents are missing, unverified or expired.",
+    },
+    "document_not_verified": {
+        "ar": "تعذّر التحقق من الوثيقة لدى الجهة المصدرة.",
+        "ckb": "بەڵگەنامەکە لای دەرچوێنەر پشتڕاست نەکرایەوە.",
+        "en": "The issuer could not confirm this document.",
+    },
+    "invalid_transition": {
+        "ar": "لا يمكن تنفيذ هذه الخطوة في حالة الطلب الحالية.",
+        "ckb": "ئەم هەنگاوە لەم دۆخەدا ناکرێت.",
+        "en": "This step is not possible in the application's current state.",
+    },
+    "slot_unavailable": {
+        "ar": "هذا الموعد غير متاح.",
+        "ckb": "ئەم کاتە بەردەست نییە.",
+        "en": "This appointment time is not available.",
+    },
+    "rating_not_allowed": {
+        "ar": "يمكن تقييم زيارة مكتملة فقط، مرة واحدة، خلال 30 يوماً.",
+        "ckb": "تەنها سەردانێکی تەواوبوو یەک جار لە ماوەی ٣٠ ڕۆژدا هەڵدەسەنگێنرێت.",
+        "en": "Only a completed visit can be rated, once, within 30 days.",
+    },
+    "location_change_pending": {
+        "ar": "يوجد طلب تغيير عنوان قيد التحقق.",
+        "ckb": "داواکاری گۆڕینی ناونیشان لە پشکنیندایە.",
+        "en": "An address change is already awaiting verification.",
+    },
 }
 
 SUPPORTED = ("ar", "ckb", "en")

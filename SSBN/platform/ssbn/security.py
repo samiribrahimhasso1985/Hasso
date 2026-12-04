@@ -57,6 +57,10 @@ PERMISSIONS: dict[str, set[str]] = {
     # National Command Center: aggregated figures only, never patient identities.
     "analytics.national": {"planner"},
     "incident.review": {"safety_officer"},
+    # Healthcare directory: hiding a rating comment that breaks the rules,
+    # verifying an official workplace address.
+    "directory.moderate": {"admin"},
+    "location.verify": {"moh_registrar"},
 }
 
 # Who may write which kind of clinical entry.

@@ -12,7 +12,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..i18n import SSBNError
 from ..integrations import insurance_issuer
-from ..models import Facility, Guardianship, InsuranceEnrollment, Person, RoleAssignment, utcnow
+from ..models import CredentialDocument, Facility, Guardianship, InsuranceEnrollment, Person, RoleAssignment, utcnow
 from ..schemas import FacilityIn, FacilityOut, InsuranceOut, RevokeIn, RoleGrantIn, RoleOut, SwitchIn
 from ..security import (
     FACILITY_ROLES, CurrentUser, assignment_is_active, current_user, guardian_of, issue_token, require,
@@ -50,7 +50,7 @@ def _portals(db: Session, person: Person) -> list[dict]:
         f = facilities.get(a.facility_id)
         out.append({"assignment_id": a.id, "role": a.role, "specialty": a.specialty,
                     "facility_id": a.facility_id, "facility_name": f.name_ar if f else None,
-                    "department": a.department, "status": a.status, "usable": assignment_is_active(a)})
+                    "department": a.department, "status": a.state, "usable": assignment_is_active(a)})
     return out
 
 
@@ -81,11 +81,11 @@ def dev_directory(db: Session = Depends(get_db)):
     rows = db.execute(select(Person, RoleAssignment, Facility)
                       .join(RoleAssignment, RoleAssignment.person_id == Person.id)
                       .outerjoin(Facility, Facility.id == RoleAssignment.facility_id)
-                      .where(Person.is_synthetic.is_(True))
+                      .where(Person.is_synthetic.is_(True), RoleAssignment.status == "active")
                       .order_by(Facility.code, RoleAssignment.role))
     return [{"health_id": p.health_id, "name": p.name_ar, "role": a.role, "specialty": a.specialty,
              "facility_code": f.code if f else None, "authority": a.authority, "assignment_id": a.id}
-            for p, a, f in rows]
+            for p, a, f in rows if assignment_is_active(a)]
 
 
 @router.post("/auth/switch", tags=["auth"])
@@ -130,9 +130,11 @@ def list_roles(person_id: str, db: Session = Depends(get_db),
 @router.post("/persons/{person_id}/roles", response_model=RoleOut, status_code=201)
 def grant_role(person_id: str, body: RoleGrantIn, db: Session = Depends(get_db),
                user: CurrentUser = Depends(require("role.grant"))):
-    """Ministry of Health registrar grants a verified professional role.
-    Registrar, auditor and admin roles of the national level are not granted
-    here; they follow the national governance procedure."""
+    """A Ministry of Health officer opens a professional role application.
+    The role starts as "pending" and works only after its documents are
+    verified, a second officer approves it and it is activated (see
+    credentialing.py). Registrar, auditor and admin roles of the national
+    level are not granted here; they follow the national governance procedure."""
     if person_id == user.id:
         raise SSBNError(403, "cannot_grant_self")
     p = load_patient(db, person_id)
@@ -154,13 +156,16 @@ def grant_role(person_id: str, body: RoleGrantIn, db: Session = Depends(get_db),
             raise SSBNError(403, "authority_mismatch")
     dup = db.scalar(select(RoleAssignment.id).where(
         RoleAssignment.person_id == p.id, RoleAssignment.role == body.role,
-        RoleAssignment.facility_id == body.facility_id, RoleAssignment.status == "active"))
+        RoleAssignment.facility_id == body.facility_id, RoleAssignment.status != "revoked"))
     if dup:
         raise SSBNError(409, "role_exists")
-    a = RoleAssignment(**body.model_dump(), person_id=p.id, authority=user.authority, granted_by=user.id,
-                       is_synthetic=p.is_synthetic)
+    a = RoleAssignment(**body.model_dump(exclude={"documents"}), person_id=p.id, authority=user.authority,
+                       status="pending", requested_by=user.id, is_synthetic=p.is_synthetic)
     db.add(a)
     db.flush()
+    for d in body.documents:
+        db.add(CredentialDocument(**d.model_dump(), assignment_id=a.id, submitted_by=user.id,
+                                  is_synthetic=p.is_synthetic))
     audit.log(db, user, "create", "PractitionerRole", a.id, p.id,
               detail={"role": a.role, "specialty": a.specialty, "facility_id": a.facility_id,
                       "evidence_ref": a.evidence_ref})
@@ -176,6 +181,10 @@ def revoke_role(assignment_id: str, body: RevokeIn, db: Session = Depends(get_db
         raise SSBNError(404, "record_not_found")
     if a.authority != user.authority:
         raise SSBNError(403, "authority_mismatch")
+    if a.status == "revoked":
+        raise SSBNError(409, "invalid_transition")
+    if body.status == "suspended" and a.status != "active":
+        raise SSBNError(409, "invalid_transition")
     a.status, a.revoked_reason = body.status, body.reason
     audit.log(db, user, "update", "PractitionerRole", a.id, a.person_id,
               purpose=body.status, detail={"reason": body.reason})

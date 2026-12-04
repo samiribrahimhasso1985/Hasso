@@ -20,7 +20,7 @@ class FacilityIn(BaseModel):
     name_ar: str
     name_en: str | None = None
     name_ku: str | None = None
-    kind: Literal["hospital", "phc", "lab", "pharmacy"]
+    kind: Literal["hospital", "phc", "clinic", "lab", "imaging", "pharmacy", "emergency"]
     governorate: str
     authority: Literal["federal_moh", "krg_moh", "private"]
 
@@ -113,6 +113,40 @@ class PatientOut(ORM):
 
 # ------------------------------------------------------- roles & insurance --
 
+DocKind = Literal["moh_letter", "qualification", "specialty_certificate", "practice_license",
+                  "syndicate_membership", "employment_letter"]
+
+
+class DocumentIn(BaseModel):
+    kind: DocKind
+    title: str | None = None
+    reference: str = Field(min_length=3, max_length=128, description="Number printed on the document.")
+    issuer: str = Field(min_length=2)
+    issued_on: date | None = None
+    expires_on: date | None = None
+
+
+class DocumentOut(ORM, DocumentIn):
+    id: str
+    assignment_id: str
+    status: str
+    submitted_at: datetime
+    verified_at: datetime | None
+    verification_method: str | None
+    verification_ref: str | None
+    rejection_reason: str | None
+
+
+class VerifyDocumentIn(BaseModel):
+    method: Literal["registry_check", "issuer_confirmation"]
+    confirmation_ref: str | None = Field(None, description="Issuer's written confirmation number; "
+                                                           "required for issuer_confirmation.")
+
+
+class RejectDocumentIn(BaseModel):
+    reason: str = Field(min_length=5)
+
+
 class RoleGrantIn(BaseModel):
     role: Literal["registrar", "doctor", "nurse", "lab_tech", "pharmacist", "trainer"]
     specialty: str | None = None
@@ -120,7 +154,7 @@ class RoleGrantIn(BaseModel):
     department: str | None = None
     license_number: str | None = None
     evidence_ref: str = Field(min_length=3, description="Syndicate registration or ministry decision reference.")
-    valid_until: date | None = None
+    documents: list[DocumentIn] = []
 
 
 class RoleOut(ORM):
@@ -133,6 +167,10 @@ class RoleOut(ORM):
     authority: str
     license_number: str | None
     status: str
+    state: str
+    requested_by: str | None
+    approved_by: str | None
+    approved_at: datetime | None
     granted_by: str | None
     granted_at: datetime
     valid_until: date | None

@@ -13,7 +13,7 @@ from . import __version__
 from .config import get_settings
 from .db import init_db
 from .i18n import SSBNError, localize
-from .routers import admin, citizen, fhir, patients, records, safety_center
+from .routers import admin, citizen, credentialing, directory, fhir, patients, records, safety_center
 
 
 @asynccontextmanager
@@ -62,4 +62,6 @@ app.include_router(patients.router)
 app.include_router(records.router)
 app.include_router(citizen.router)
 app.include_router(safety_center.router)
+app.include_router(credentialing.router)
+app.include_router(directory.router)
 app.include_router(fhir.router)

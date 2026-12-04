@@ -102,3 +102,45 @@ AUDITOR = ("auditor", None)
 ADMIN = ("admin", None)
 MOH_FEDERAL = ("moh_registrar", None, "federal_moh")
 MOH_KRG = ("moh_registrar", None, "krg_moh")
+
+
+# ------------------------------------------------------- credentialing helpers --
+
+@pytest.fixture(scope="session")
+def moh_second(client, directory):
+    """The second federal MoH officer: gives professional approval to files
+    opened by the first (four eyes)."""
+    first = find_staff(directory, MOH_FEDERAL)
+    other = next(d for d in directory if d["role"] == "moh_registrar" and d["authority"] == "federal_moh"
+                 and d["assignment_id"] != first["assignment_id"])
+    return bearer(sign_in(client, other["health_id"], other["assignment_id"]))
+
+
+def documents_for(role: str, specialty: str | None = None) -> list[dict]:
+    from datetime import date, timedelta
+    docs = [{"kind": "moh_letter", "reference": f"SYN-MOH-{random.randrange(10**6)}", "issuer": "SYN MoH"},
+            {"kind": "qualification", "title": "MBChB", "reference": f"SYN-DEG-{random.randrange(10**6)}",
+             "issuer": "SYN University of Baghdad", "issued_on": "2010-07-01"}]
+    if role in ("doctor", "nurse", "pharmacist"):
+        docs.append({"kind": "practice_license", "reference": f"SYN-LIC-{random.randrange(10**6)}",
+                     "issuer": "SYN Iraqi Medical Syndicate",
+                     "expires_on": (date.today() + timedelta(days=365)).isoformat()})
+    if role == "doctor" and specialty not in (None, "general_practice"):
+        docs.append({"kind": "specialty_certificate", "title": f"Board — {specialty}",
+                     "reference": f"SYN-SPC-{random.randrange(10**6)}", "issuer": "SYN Iraqi Board"})
+    return docs
+
+
+def activate_role(client, opener: dict, approver: dict, person_id: str, body: dict) -> dict:
+    """Run the whole credentialing workflow and return the active role."""
+    body = {**body, "documents": body.get("documents") or documents_for(body["role"], body.get("specialty"))}
+    r = client.post(f"/persons/{person_id}/roles", json=body, headers=opener)
+    assert r.status_code == 201, r.text
+    a = r.json()
+    for d in client.get(f"/roles/{a['id']}/credentials", headers=opener).json()["documents"]:
+        v = client.post(f"/credential-documents/{d['id']}/verify", json={"method": "registry_check"}, headers=opener)
+        assert v.status_code == 200, v.text
+    assert client.post(f"/roles/{a['id']}/approve", headers=approver).status_code == 200
+    r = client.post(f"/roles/{a['id']}/activate", headers=opener)
+    assert r.status_code == 200, r.text
+    return r.json()

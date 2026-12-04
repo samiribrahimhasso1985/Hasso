@@ -71,7 +71,14 @@ curl -X POST localhost:8000/auth/switch -H "Authorization: Bearer $TOKEN" \
 | الطريقة | المسار | الغرض |
 |---|---|---|
 | POST | `/registration/persons` | تسجيل شخص مرة واحدة (يتحقق من التكرار؛ `?force=true` للتجاوز مع تسجيل ذلك) |
-| POST | `/persons/{id}/roles` ، `/roles/{id}/revoke` | منح الأدوار المهنية وإلغاؤها (مسجّل وزارة الصحة) |
+| POST | `/persons/{id}/roles` | فتح طلب اعتماد مهني بحالة Pending (مسجّل وزارة الصحة) |
+| POST | `/roles/{id}/documents` ، `/credential-documents/{id}/verify` ، `/reject` | الوثائق والتحقق منها لدى الجهة المصدرة |
+| POST | `/roles/{id}/approve` ، `/activate` ، `/revoke` | الموافقة المهنية (موظف ثانٍ)، التفعيل، الإيقاف أو الإلغاء |
+| GET | `/credentialing/queue` ، `/roles/{id}/credentials` | طلبات الاعتماد وتفاصيلها |
+| GET | `/directory/practitioners` ، `/directory/facilities` ، `/directory/map` | الدليل والمطابقة الذكية والخريطة الوطنية |
+| GET/POST | `/directory/assignments/{id}/slots` ، `/appointments` ، `/appointments/{id}/complete` ، `/rating` | الحجز وإكمال الزيارة والتقييم |
+| PUT | `/practice/schedule` | ساعات الحجز لمكان العمل (الطبيب) |
+| POST | `/facilities/{id}/location-change` ، `/location-change/decision` | طلب تغيير العنوان واعتماده |
 | POST | `/auth/switch` ، GET `/me` | الانتقال بين البوابات |
 | GET | `/me/record` ، `/me/wards/{id}/record` ، `/me/access-log` | بوابة المواطن |
 | POST | `/records/observations/{id}/release` | اعتماد نتيجة المختبر ونشرها للمريض |
@@ -110,14 +117,17 @@ ssbn/
   health_id.py   national health number
   text.py        Arabic name normalisation
   security.py    portals, roles, tokens, care relationships, guardianship
-  integrations.py civil registry and insurance issuer interfaces (synthetic until agreements)
+  integrations.py civil registry, insurance issuer and credential registries (synthetic until agreements)
+  credentialing.py professional credentialing rules (states, required documents, expiry)
+  directory.py   directory, ratings, distance, slots and matching rules
   audit.py       access log and record history
   clinical.py    registry of clinical entry kinds
   fhir.py        FHIR R4 mapping
   i18n.py        ar / ckb / en messages
   synthetic.py   synthetic data generator
-  routers/       registration (patients.py), accounts & roles (admin.py), records, citizen, fhir
-tests/           59 tests, run on SQLite and PostgreSQL
+  routers/       registration (patients.py), accounts & roles (admin.py), credentialing, directory,
+                 records, citizen, safety_center, fhir
+tests/           83 tests, run on SQLite and PostgreSQL
 ```
 
 <div dir="rtl">
