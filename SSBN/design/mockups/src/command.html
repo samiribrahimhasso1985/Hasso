@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.content{grid-template-columns:1fr 360px;grid-template-rows:auto 1fr auto}
+.kpis{grid-column:1/3;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.mapcard{display:flex;flex-direction:column;min-height:0}
+.map{direction:ltr;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,56px);gap:6px;padding:14px 18px 6px}
+.tile{border-radius:8px;padding:5px 9px;direction:rtl;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative}
+.tile .n{font-size:12.5px;font-weight:600}
+.tile .v{font-size:17px;font-weight:700;line-height:1}
+.tile .s{font-size:10.5px;opacity:.9}
+.tile .flag{position:absolute;top:6px;left:7px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.b1{background:#7cc7c1;color:#0b2233}.b2{background:#2c9a94}.b3{background:#0f6663}.b4{background:#c62f2f}
+.krg{outline:2px dashed rgba(11,34,51,.45);outline-offset:1px}
+.legend{display:flex;gap:16px;align-items:center;padding:6px 18px 12px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.panel{display:flex;flex-direction:column;min-height:0}
+.rec{padding:9px 16px;border-bottom:1px solid var(--line)}
+.rec .t{font-weight:600;font-size:13.5px}
+.rec .why{font-size:12px;color:var(--ink2);margin-top:3px}
+.rec .meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.alerts{grid-column:1/3}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px}
+.tabs{display:flex;gap:4px;padding:10px 16px 0}
+.tab{padding:6px 12px;border-radius:7px;font-size:13px;color:var(--ink2)} .tab.on{background:var(--teal2);color:var(--teal);font-weight:600}
+</style></head><body style="padding:30px">
+<div class="window">
+ <div class="titlebar"><div class="dots"><span></span><span></span><span></span></div>SSBN Desktop — National Command Center</div>
+ <div class="app">
+  <aside class="side">
+   <div class="brand"><div class="logo">S</div><div>SSBN<div class="small" style="color:#7fa0b5;font-weight:500">مركز القيادة الوطني</div></div></div>
+   <div class="navgroup">التوأم الرقمي الصحي</div>
+   <div class="nav on">الصورة الوطنية</div>
+   <div class="nav">القدرة الاستيعابية والأسرّة</div>
+   <div class="nav">الأدوية والمخزون <span class="badge">23</span></div>
+   <div class="nav">القوى العاملة الصحية</div>
+   <div class="nav">توزيع الخدمات</div>
+   <div class="navgroup">السلامة والجودة</div>
+   <div class="nav">النتائج الحرجة المتأخرة <span class="badge">7</span></div>
+   <div class="nav">الحوادث الطبية وأسبابها</div>
+   <div class="nav">الأمراض المعدية</div>
+   <div class="navgroup">التخطيط</div>
+   <div class="nav">سيناريوهات التخطيط</div>
+   <div class="nav">التقارير الوطنية</div>
+   <div class="grow"></div>
+   <div class="small" style="color:#6f8799">الصلاحية: مدير التخطيط — وزارة الصحة<br>بيانات مجمّعة فقط، دون أسماء مرضى</div>
+  </aside>
+  <main class="main">
+   <div class="topbar">
+    <h1>الصورة الوطنية للمنظومة الصحية</h1>
+    <span class="chip gray">العراق ‹ جميع المحافظات (19)</span>
+    <span class="synthetic">بيانات اصطناعية</span>
+    <div class="grow"></div>
+    <span class="small muted">آخر تحديث <span class="num">10:42</span> · المصادر: 57 مؤسسة متصلة</span>
+    <div class="lang"><span class="on">عربي</span><span>کوردی</span><span>EN</span></div>
+    <div class="avatar">م</div>
+   </div>
+   <div class="content">
+    <div class="kpis">
+     <div class="card kpi"><div class="label">إشغال الأسرّة الوطني</div><div class="value num">78%</div><div class="delta" style="color:var(--amber)">+4 نقاط عن الأسبوع الماضي</div></div>
+     <div class="card kpi"><div class="label">أسرّة عناية مركزة متاحة</div><div class="value num">412</div><div class="delta muted">من أصل <span class="num">1,960</span></div></div>
+     <div class="card kpi"><div class="label">أدوية أساسية تحت الحد الأدنى</div><div class="value num" style="color:var(--red)">23</div><div class="delta muted">صنفاً في <span class="num">6</span> محافظات</div></div>
+     <div class="card kpi"><div class="label">نتائج حرجة لم يُقرّ باستلامها</div><div class="value num" style="color:var(--red)">7</div><div class="delta muted">أقدمها منذ <span class="num">52</span> دقيقة</div></div>
+     <div class="card kpi"><div class="label">حوادث سلامة مبلّغ عنها (7 أيام)</div><div class="value num">41</div><div class="delta muted"><span class="num">9</span> قيد تحليل الأسباب</div></div>
+    </div>
+
+    <div class="card mapcard">
+     <div class="sec-h"><h2>التوأم الرقمي: إشغال الأسرّة حسب المحافظة <span class="small muted" style="font-weight:400">(خريطة تمثيلية)</span></h2>
+      <div class="tabs" style="padding:0"><span class="tab on">الأسرّة</span><span class="tab">الأدوية</span><span class="tab">الأطباء لكل 10 آلاف</span><span class="tab">الاحتياج الصحي</span></div></div>
+     <div class="map" id="map"></div>
+     <div class="legend">
+      <span><i class="b1"></i>أقل من 70%</span><span><i class="b2"></i>70–85%</span><span><i class="b3"></i>85–92%</span><span><i class="b4"></i>أكثر من 92% (ضغط حرج)</span>
+      <span><i style="background:#fff;outline:2px dashed #7a8b9b"></i>وزارة الصحة في إقليم كردستان</span>
+     </div>
+    </div>
+
+    <div class="card panel">
+     <div class="sec-h"><h2>توصيات التخطيط</h2><span class="chip blue">مساعد ذكاء اصطناعي</span></div>
+     <div class="rec"><div class="t">نينوى: نقص أطباء الأطفال</div>
+      <div class="why"><span class="num">0.6</span> طبيب أطفال لكل 10 آلاف طفل، مقابل <span class="num">1.4</span> وطنياً. زمن انتظار العيادة <span class="num">19</span> يوماً.</div>
+      <div class="meta"><span class="chip gray">المصدر: سجل القوى العاملة · 2026-11</span><span class="chip amber">يحتاج قرار الجهة المخولة</span></div></div>
+     <div class="rec"><div class="t">ميسان: مخزون الإنسولين يكفي <span class="num">9</span> أيام</div>
+      <div class="why">الاستهلاك الشهري ارتفع <span class="num">18%</span>. أقرب فائض متاح في البصرة.</div>
+      <div class="meta"><span class="chip gray">المصدر: نظام الصيدليات</span><span class="btn" style="padding:3px 10px;font-size:12px">عرض خطة النقل</span></div></div>
+     <div class="rec"><div class="t">البصرة: إشغال <span class="num">94%</span> لثلاثة أسابيع متتالية</div>
+      <div class="why">الطلب المتوقع يتجاوز السعة الحالية بـ <span class="num">160</span> سريراً بحلول <span class="num">2028</span>. مرشحة لتقييم مستشفى جديد.</div>
+      <div class="meta"><span class="chip gray">نموذج تنبؤ · ثقة متوسطة</span><span class="chip amber">للاستشارة فقط</span></div></div>
+     <div class="rec" style="border:0"><div class="small muted">التوصيات تحليلية ولا تُنفَّذ تلقائياً. القرار يبقى للجهة الصحية المخولة، ويُسجَّل من اعتمده.</div></div>
+    </div>
+
+    <div class="card alerts">
+     <div class="sec-h"><h2>تنبيهات السلامة الوطنية</h2><span class="small muted">مرتبة حسب الخطورة</span></div>
+     <table><tr><th>الخطورة</th><th>النوع</th><th>التفاصيل</th><th>المحافظة / المؤسسة</th><th>المدة</th><th>الإجراء</th></tr>
+      <tr><td><span class="chip red">حرجة</span></td><td>نتيجة حرجة متأخرة</td><td>بوتاسيوم <span class="num">6.4</span> لم يُقر الطبيب باستلامها، صُعّدت إلى رئيس القسم</td><td>بغداد · مستشفى تجريبي 1</td><td class="num">52 د</td><td><span class="btn" style="padding:3px 10px;font-size:12px">متابعة</span></td></tr>
+      <tr><td><span class="chip red">حرجة</span></td><td>نقص دواء</td><td>إنسولين سريع المفعول تحت الحد الأدنى في <span class="num">4</span> مؤسسات</td><td>ميسان</td><td class="num">3 أيام</td><td><span class="btn" style="padding:3px 10px;font-size:12px">متابعة</span></td></tr>
+      <tr><td><span class="chip amber">متوسطة</span></td><td>نمط حوادث</td><td><span class="num">5</span> حوادث خطأ في جرعة الأطفال خلال شهر، تحليل الأسباب جارٍ</td><td>كربلاء · مستشفى تجريبي 1</td><td class="num">12 يوماً</td><td><span class="btn" style="padding:3px 10px;font-size:12px">التحليل</span></td></tr>
+     </table>
+    </div>
+   </div>
+  </main>
+ </div>
+</div>
+<script>
+// [name, col, row, colspan, occupancy, free beds, alert, krg]
+const g=[["دهوك",3,1,1,71,140],["أربيل",4,1,1,76,210,0,1],["السليمانية",5,1,1,69,260,0,1],["حلبجة",6,1,1,58,35,0,1],
+["نينوى",2,2,1,88,190,1],["صلاح الدين",3,2,1,74,120],["كركوك",4,2,1,81,105],["ديالى",5,2,1,77,98],
+["الأنبار",1,3,2,66,230],["بغداد",3,3,1,86,610,1],["واسط",4,3,1,72,88],
+["كربلاء",2,4,1,90,95,1],["بابل",3,4,1,79,140],["القادسية",4,4,1,75,90],["ميسان",5,4,1,83,60,1],
+["النجف",2,5,1,84,130],["المثنى",3,5,1,63,70],["ذي قار",4,5,1,80,150],["البصرة",5,5,1,94,85,1]];
+const krg=new Set(["أربيل","السليمانية","دهوك","حلبجة"]);
+const m=document.getElementById("map");
+for(const [n,c,r,s,o,f,a] of g){const b=o>92?"b4":o>85?"b3":o>=70?"b2":"b1";
+ m.insertAdjacentHTML("beforeend",`<div class="tile ${b} ${krg.has(n)?"krg":""}" style="grid-column:${c}/span ${s};grid-row:${r}">${a?'<span class="flag"></span>':''}<div class="n">${n}</div><div><div class="v num">${o}%</div><div class="s">متاح <span class="num">${f}</span> سريراً</div></div></div>`);}
+</script>
+</body></html>

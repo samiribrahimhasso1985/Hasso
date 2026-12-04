@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body{background:linear-gradient(160deg,#e6edf2,#d3dee7);padding:34px 40px;width:1720px}
+.head{display:flex;align-items:baseline;gap:16px;margin-bottom:24px}
+.head h1{font-size:26px} .head p{color:var(--ink2)}
+.row{display:flex;gap:34px;justify-content:center}
+.phone{width:372px;height:790px;border-radius:44px;background:#0b1620;padding:11px;box-shadow:0 24px 50px rgba(11,34,51,.28);flex:none}
+.scr{width:100%;height:100%;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;direction:ltr}
+.cap{text-align:center;margin-top:12px;font-weight:600;color:var(--ink2)}
+.ab{padding:6px 18px 12px;display:flex;align-items:center;gap:10px}
+.ab h3{font-size:18px}
+.body{flex:1;padding:0 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.bn{height:64px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--ink3)}
+.bn div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bn i{width:22px;height:22px;border-radius:7px;background:#e7ecf0;display:block}
+.bn .on{color:var(--teal);font-weight:700} .bn .on i{background:var(--teal)}
+.idcard{background:linear-gradient(135deg,#0f7c78,#0b4f5c);color:#fff;border-radius:16px;padding:14px 16px}
+.idcard .n{font-size:20px;font-weight:700;letter-spacing:1px;margin-top:6px}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.c h4{font-size:14px;margin-bottom:4px}
+.li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:13px}
+.li:last-child{border:0}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.warn{background:#fff4e0;border:1px solid #f1d29a;color:#6b4400;border-radius:12px;padding:9px 12px;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:78px;padding-top:6px;direction:ltr}
+.bars div{flex:1;background:#9fd3cf;border-radius:5px 5px 0 0;position:relative}
+.bars div.h{background:var(--amber)}
+.target{border-top:1.5px dashed var(--green);position:relative}
+.task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f4;font-size:13px}
+.task .chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none}
+.task .chk.ok{background:var(--teal);border-color:var(--teal)}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--teal);position:relative;flex:none}
+.toggle:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px}
+.spec{border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}
+.spec.on{border-color:var(--teal)}
+.steps{display:flex;gap:4px;margin-top:6px}
+.steps span{flex:1;height:6px;border-radius:3px;background:#dfe6ec}
+.steps span.d{background:var(--teal)}
+</style></head><body>
+<div class="head"><h1>SSBN — تطبيق الهاتف (Android)</h1><p>المواطن · خطة الرعاية · النتائج · البوابات المهنية</p><span class="grow"></span><span class="synthetic">تصميم أولي · بيانات اصطناعية</span></div>
+<div class="row">
+
+ <!-- 1 home -->
+ <div><div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮▮ 4G</span></div>
+  <div class="ab"><div class="avatar">ن</div><div><div class="small muted">مرحباً</div><h3>نسرين محمد</h3></div><span class="grow"></span><div class="lang"><span class="on">ع</span><span>کو</span><span>EN</span></div></div>
+  <div class="body">
+   <div class="idcard"><div class="small" style="opacity:.85">ملفي الصحي الوطني</div><div class="n num">9710-9324-8088</div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;opacity:.9"><span>مركز صحي تجريبي · أربيل</span><span>رمز QR ▦</span></div></div>
+   <div class="c"><h4>الموعد القادم</h4><div class="li"><div class="ic" style="background:var(--blue2);color:var(--blue)">١٢</div><div><b>د. سامي حيدر</b> · باطنية<div class="small muted">الخميس <span class="num">12/12</span> · <span class="num">10:30</span> ص</div></div></div></div>
+   <div class="c"><h4>اليوم</h4>
+    <div class="task"><div class="chk ok"></div>Metformin صباحاً<span class="grow"></span><span class="small muted num">8:00</span></div>
+    <div class="task"><div class="chk"></div>قياس السكر صائماً<span class="grow"></span><span class="chip teal">سجّل القراءة</span></div>
+    <div class="task" style="border:0"><div class="chk"></div>Metformin مساءً<span class="grow"></span><span class="small muted num">20:00</span></div>
+   </div>
+   <div class="c"><h4>نتائج جديدة</h4><div class="li" style="border:0"><div class="ic" style="background:var(--green2);color:var(--green)">✓</div><div>نتيجتان اعتمدهما طبيبك<div class="small muted">HbA1c · السكر صائماً</div></div><span class="grow"></span><span class="muted">‹</span></div></div>
+   <div class="warn">هذا التطبيق لا يراقب حالتك الطبية على مدار الساعة ولا يغني عن الإسعاف. في الطوارئ اتصل بالإسعاف فوراً.</div>
+  </div>
+  <div class="bn"><div class="on"><i></i>الرئيسية</div><div><i></i>ملفي</div><div><i></i>النتائج</div><div><i></i>المواعيد</div><div><i></i>الإرشادات</div></div>
+ </div></div><div class="cap">١. الرئيسية — المواطن</div></div>
+
+ <!-- 2 care plan -->
+ <div><div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮▮ 4G</span></div>
+  <div class="ab"><span class="muted">›</span><h3>خطة متابعة السكري</h3></div>
+  <div class="body">
+   <div class="c" style="background:var(--green2);border-color:#bfe3cc"><div style="display:flex;justify-content:space-between"><b>معتمدة من طبيبك</b><span class="chip green">سارية</span></div>
+    <div class="small" style="color:#245c3a">د. سامي حيدر · باطنية · آخر تحديث <span class="num">2026-11-20</span></div></div>
+   <div class="c"><div style="display:flex;justify-content:space-between"><h4>قراءات السكر صائماً</h4><span class="small muted">mg/dL</span></div>
+    <div style="position:relative">
+     <div class="bars"><div style="height:62%"></div><div class="h" style="height:80%"></div><div style="height:66%"></div><div class="h" style="height:84%"></div><div class="h" style="height:74%"></div><div style="height:58%"></div><div style="height:60%"></div></div>
+     <div class="target" style="position:absolute;left:0;right:0;bottom:46px"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px" class="muted"><span>الهدف حسب طبيبك: أقل من <span class="num">130</span></span><span>آخر 7 قراءات</span></div>
+   </div>
+   <div class="c"><h4>تعليمات طبيبك</h4>
+    <div class="task"><div class="ic" style="background:var(--teal2);color:var(--teal);width:26px;height:26px">١</div>قِس السكر صائماً 3 مرات أسبوعياً</div>
+    <div class="task"><div class="ic" style="background:var(--teal2);color:var(--teal);width:26px;height:26px">٢</div>امشِ 30 دقيقة، 5 أيام أسبوعياً</div>
+    <div class="task" style="border:0"><div class="ic" style="background:var(--teal2);color:var(--teal);width:26px;height:26px">٣</div>راجع إذا تكرر سكر أقل من 70</div>
+   </div>
+   <div class="c" style="display:flex;align-items:center;gap:10px"><div><b style="font-size:13px">مشاركة قراءاتي مع طبيبي</b><div class="small muted">يراها د. سامي فقط، ويمكنك الإيقاف متى شئت</div></div><span class="grow"></span><div class="toggle"></div></div>
+   <div class="small muted" style="text-align:center">مصدر الإرشادات: مركز السكري والغدد الصماء · SSBN</div>
+  </div>
+  <div class="bn"><div><i></i>الرئيسية</div><div class="on"><i></i>ملفي</div><div><i></i>النتائج</div><div><i></i>المواعيد</div><div><i></i>الإرشادات</div></div>
+ </div></div><div class="cap">٢. خطة الرعاية الشخصية</div></div>
+
+ <!-- 3 results -->
+ <div><div class="phone"><div class="scr">
+  <div class="sb"><span>9:41</span><span>▮▮▮ 4G</span></div>
+  <div class="ab"><h3>نتائجي</h3><span class="grow"></span><span class="chip gray">كل الفحوصات ▾</span></div>
+  <div class="body">
+   <div class="small muted">تظهر النتيجة بعد أن يعتمدها المختص المسؤول.</div>
+   <div class="c"><div style="display:flex;justify-content:space-between"><b>HbA1c</b><span class="chip amber">أعلى من الطبيعي</span></div>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><span style="font-size:26px;font-weight:700" class="num">8.7</span><span class="muted">%</span><span class="grow"></span><span class="small muted">الطبيعي <span class="num">4.0–5.6</span></span></div>
+    <div class="small" style="color:var(--teal)">ملاحظة طبيبك: سنعدّل الخطة في موعدك القادم.</div>
+    <div class="small muted">اعتمدها د. سامي حيدر · <span class="num">2026-12-04</span></div></div>
+   <div class="c"><div style="display:flex;justify-content:space-between"><b>السكر صائماً</b><span class="chip amber">أعلى من الطبيعي</span></div>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><span style="font-size:26px;font-weight:700" class="num">154</span><span class="muted">mg/dL</span><span class="grow"></span><span class="small muted">الطبيعي <span class="num">70–99</span></span></div></div>
+   <div class="c" style="background:#f7f9fb;border-style:dashed"><div style="display:flex;justify-content:space-between"><b>الكرياتينين</b><span class="chip gray">بانتظار المراجعة</span></div>
+    <div class="small muted" style="margin-top:4px">النتيجة جاهزة في المختبر، وستظهر هنا بعد مراجعة طبيبك.</div></div>
+   <div class="c"><div style="display:flex;justify-content:space-between"><b>الهيموغلوبين</b><span class="chip green">طبيعي</span></div>
+    <div class="small muted">تشرين الثاني <span class="num">2026</span> · <span class="num">12.1</span> g/dL</div></div>
+   <div class="c" style="display:flex;align-items:center;gap:8px"><div class="ic" style="background:var(--blue2);color:var(--blue)">👁</div><div style="font-size:13px"><b>من اطّلع على ملفي</b><div class="small muted">3 اطلاعات هذا الأسبوع</div></div><span class="grow"></span><span class="muted">‹</span></div>
+  </div>
+  <div class="bn"><div><i></i>الرئيسية</div><div><i></i>ملفي</div><div class="on"><i></i>النتائج</div><div><i></i>المواعيد</div><div><i></i>الإرشادات</div></div>
+ </div></div><div class="cap">٣. النتائج المعتمدة وسجل الاطلاع</div></div>
+
+ <!-- 4 professional -->
+ <div><div class="phone"><div class="scr" style="background:#f2f5f8">
+  <div class="sb"><span>9:41</span><span>▮▮▮ 4G</span></div>
+  <div class="ab"><h3>بواباتي المهنية</h3></div>
+  <div class="body">
+   <div class="c"><div style="display:flex;justify-content:space-between"><b>مستوى التحقق</b><span class="chip teal">مهني موثق</span></div>
+    <div class="steps"><span class="d"></span><span class="d"></span><span class="d"></span><span></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:3px" class="muted"><span>حساب عادي</span><span>الهوية</span><span>المؤهلات</span><span>مشرف تخصص</span></div></div>
+   <div class="small muted">كل اختصاص له واجهة وصلاحيات منفصلة. اختيار اختصاص لا يمنح صلاحيات إضافية.</div>
+   <div class="spec on"><div style="display:flex;justify-content:space-between"><b>طبيب باطنية</b><span class="chip green">موثق</span></div>
+    <div class="small muted">نقابة الأطباء · ترخيص SYN-48213 · مستشفى تجريبي، أربيل</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><span class="chip gray">ملفات المرضى</span><span class="chip gray">الوصفات</span><span class="chip gray">اعتماد النتائج</span></div></div>
+   <div class="spec"><div style="display:flex;justify-content:space-between"><b>مدرب إسعافات أولية</b><span class="chip blue">مدرب معتمد</span></div>
+    <div class="small muted">الأكاديمية الوطنية للتدريب · صالح حتى <span class="num">2027-06</span></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><span class="chip gray">الدورات</span><span class="chip gray">تقييم المتدربين</span></div>
+    <div class="small" style="color:var(--amber);margin-top:6px">لا يتيح الاطلاع على ملفات المرضى</div></div>
+   <div class="c"><h4>مراكز الاختصاص</h4>
+    <div class="li"><div class="ic" style="background:var(--teal2);color:var(--teal)">س</div>مركز السكري والغدد الصماء<span class="grow"></span><span class="chip teal">عضو</span></div>
+    <div class="li"><div class="ic" style="background:var(--blue2);color:var(--blue)">ع</div>مركز الأمراض المعدية</div>
+    <div class="li"><div class="ic" style="background:#f3e8fb;color:#7a3db0">ط</div>مركز الأطفال</div>
+   </div>
+   <span class="btn" style="border-style:dashed">+ طلب اختصاص جديد (يتطلب إثبات المؤهل)</span>
+  </div>
+  <div class="bn"><div><i></i>عملي</div><div class="on"><i></i>بواباتي</div><div><i></i>الأكاديمية</div><div><i></i>الأبحاث</div><div><i></i>حسابي</div></div>
+ </div></div><div class="cap">٤. البوابات المهنية وتعدد الاختصاصات</div></div>
+
+</div>
+</body></html>
