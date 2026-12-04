@@ -1,0 +1,124 @@
+<div dir="rtl">
+
+# SSBN Core Platform — المرحلة الأولى
+
+قلب المنظومة الذي تُبنى عليه الأنظمة الطبية لاحقاً: **قاعدة البيانات، الهوية الصحية، الملف الطبي، الصلاحيات، وسجل التدقيق.**
+
+> ⚠️ **بيانات اصطناعية فقط.** في أي بيئة غير `production` تُعلَّم كل السجلات بأنها اصطناعية، وتبدأ كل الأرقام الصحية بالرقم 9 المحجوز للاختبار. لا تُدخَل بيانات مرضى حقيقية قبل استيفاء شروط القسم 17 من المخطط.
+
+## ما الذي يعمل الآن
+
+| الوحدة | ما تم بناؤه | مرجع المخطط |
+|---|---|---|
+| الهوية الصحية | رقم صحي وطني من 12 رقماً `XXXX-XXXX-XXXX` مع رقم تحقق (Luhn) يكشف أخطاء الإدخال؛ البادئة 9 محجوزة للاختبار | §5 |
+| منع التكرار | مطابقة الاسم بعد توحيد الإملاء العربي (أحمد/احمد، فاطمة/فاطمه، التشكيل)؛ تحذير عند تطابق الاسم وتاريخ الميلاد والجنس | §5، §12 |
+| الملف الطبي | الزيارات، التشخيصات (ICD-11)، الحساسية، الأدوية، التطعيمات، التحاليل والعلامات الحيوية (LOINC) | §5، §6 |
+| قابلية التدقيق | لا حذف نهائياً (`entered-in-error` بدلاً منه)؛ لكل سجل رقم إصدار، ونسخة كاملة بعد كل تعديل، وهوية من عدّل | §5 |
+| الصلاحيات | أدوار: موظف تسجيل، طبيب، ممرض، فني مختبر، صيدلي، مدقق، مدير نظام. **مدير النظام والمدقق لا يقرآن الملف الطبي** | §2، §11 |
+| علاقة الرعاية | لا يقرأ الطبيب الملف إلا إذا كان المريض تابعاً لمؤسسته، أو فُتحت له زيارة فيها، أو استخدم الوصول الطارئ | §11 |
+| الوصول الطارئ | Break-glass: وصول فوري لمدة 4 ساعات مع سبب إلزامي، يُسجَّل ويراجعه المدقق | §11 |
+| سجل الوصول | تسجيل كل قراءة وكتابة وبحث ورفض. في PostgreSQL يمنع محرك القاعدة نفسه تعديل السجل أو حذفه | §11 |
+| العمل دون اتصال | `client_ref` يمنع تكرار السجل عند إعادة المزامنة؛ رقم الإصدار يكشف تعارض التعديلات | §12 |
+| HL7 FHIR R4 | `Patient` و `Patient/$everything` (Bundle) للقراءة | §4، §6 |
+| اللغات | رسائل الأخطاء بالعربية (افتراضي) والكردية السورانية والإنجليزية؛ الاسم بالعربية واللاتينية والكردية | §10 |
+| البيانات الاصطناعية | 19 محافظة (منها 4 تابعة لوزارة صحة الإقليم)، 3 مؤسسات تجريبية لكل محافظة، موظفون، ومرضى بملفات طبية واقعية | — |
+
+## التشغيل
+
+</div>
+
+```bash
+cd SSBN/platform
+pip install -r requirements.txt
+
+# SQLite (fastest way to try it)
+python -m ssbn.synthetic --patients 200          # synthetic data
+uvicorn ssbn.main:app --reload                   # http://127.0.0.1:8000/docs
+
+# PostgreSQL
+docker compose up -d db
+export SSBN_DATABASE_URL=postgresql+psycopg://ssbn:ssbn_dev@localhost:5432/ssbn
+python -m ssbn.synthetic --patients 500
+uvicorn ssbn.main:app
+
+# Tests
+pytest -q                                                   # SQLite
+SSBN_TEST_DATABASE_URL=postgresql+psycopg://... pytest -q   # PostgreSQL
+```
+
+<div dir="rtl">
+
+تسجيل الدخول في التطوير (مستخدمون اصطناعيون، اسم المستخدم = `الدور.رمز-المؤسسة`):
+
+</div>
+
+```bash
+curl -X POST localhost:8000/auth/dev-token -H 'content-type: application/json' \
+     -d '{"username": "doctor.syn-bgd-p1"}'
+# other roles: nurse.syn-bgd-p1, registrar.syn-bgd-p1, lab_tech.syn-bgd-l1,
+#              pharmacist.syn-bgd-h1, auditor.national, admin.national
+```
+
+<div dir="rtl">
+
+## الواجهات الرئيسية
+
+| الطريقة | المسار | الغرض |
+|---|---|---|
+| POST | `/patients` | تسجيل مريض (يتحقق من التكرار؛ `?force=true` للتجاوز مع تسجيل ذلك) |
+| GET | `/patients?health_id=` أو `?name=&birth_date=` | البحث (لا بحث بالاسم وحده) |
+| PATCH | `/patients/{id}` | تعديل البيانات الأساسية مع `version` |
+| GET | `/patients/{id}/record` | الملف الطبي الكامل |
+| GET/POST | `/patients/{id}/{encounters\|conditions\|allergies\|medications\|immunizations\|observations}` | قراءة وإضافة |
+| PATCH | `/records/{kind}/{id}` | تعديل أو تعليم كخطأ، مع `version` |
+| GET | `/records/{kind}/{id}/history` | كل نسخ السجل |
+| POST | `/patients/{id}/break-glass` | وصول طارئ |
+| GET | `/patients/{id}/access-log` | من اطّلع على الملف (للمدقق) |
+| GET | `/fhir/Patient/{id}` ، `/fhir/Patient/{id}/$everything` | FHIR R4 |
+
+التوثيق التفاعلي الكامل على `/docs`.
+
+## صلاحيات الكتابة
+
+| السجل | من يكتب |
+|---|---|
+| الزيارات | طبيب، ممرض (فتح زيارة ينشئ علاقة رعاية للمؤسسة) |
+| التشخيصات، الأدوية | طبيب |
+| الحساسية | طبيب، ممرض، صيدلي |
+| التطعيمات | طبيب، ممرض |
+| التحاليل | فني مختبر (دون أن يقرأ الملف)، طبيب |
+| العلامات الحيوية | ممرض، طبيب |
+
+## البنية
+
+</div>
+
+```
+ssbn/
+  config.py      environment settings and production gates
+  db.py          engine, sessions, append-only triggers (PostgreSQL)
+  models.py      data model
+  health_id.py   national health number
+  text.py        Arabic name normalisation
+  security.py    roles, tokens, care relationships
+  audit.py       access log and record history
+  clinical.py    registry of clinical entry kinds
+  fhir.py        FHIR R4 mapping
+  i18n.py        ar / ckb / en messages
+  synthetic.py   synthetic data generator
+  routers/       patients, records, fhir, admin
+tests/           43 tests, run on SQLite and PostgreSQL
+```
+
+<div dir="rtl">
+
+## ما لم يُبنَ بعد (مقصود في هذه المرحلة)
+
+- **تسجيل الدخول الحقيقي:** في الإنتاج تأتي الرموز من مزود OpenID Connect وطني مع مصادقة متعددة العوامل. نقطة `/auth/dev-token` مغلقة في الإنتاج.
+- **ترحيل قاعدة البيانات (Alembic):** الجداول تُنشأ حالياً تلقائياً؛ يجب إضافة الترحيل قبل أول بيئة دائمة.
+- **دمج سجلات المريض المكررة:** الحقلان `status=merged` و `merged_into_id` موجودان، وعملية الدمج نفسها غير مبنية.
+- **التشفير على مستوى الحقول** ومفاتيح تُدار داخل العراق (§3.1).
+- **ربط المستشفيات والمختبرات** (المرحلة C): استقبال نتائج المختبر بصيغة FHIR/HL7، والطلبات والإحالات.
+- **المراجعات:** رموز ICD-11 و LOINC والقيم المرجعية في البيانات الاصطناعية تحتاج مراجعة اللجنة الطبية، والنصوص الكردية تحتاج مترجماً طبياً.
+
+</div>

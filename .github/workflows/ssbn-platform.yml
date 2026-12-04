@@ -1,0 +1,33 @@
+name: SSBN platform tests
+on:
+  push:
+    paths: ["SSBN/platform/**", ".github/workflows/ssbn-platform.yml"]
+  pull_request:
+    paths: ["SSBN/platform/**", ".github/workflows/ssbn-platform.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ssbn
+          POSTGRES_PASSWORD: ssbn_dev
+          POSTGRES_DB: ssbn_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ssbn" --health-interval 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: SSBN/platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Tests on SQLite
+        run: pytest -q
+      - name: Tests on PostgreSQL
+        run: pytest -q
+        env:
+          SSBN_TEST_DATABASE_URL: postgresql+psycopg://ssbn:ssbn_dev@localhost:5432/ssbn_test
