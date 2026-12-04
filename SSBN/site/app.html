@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSBN تطبيق تجريبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the SSBN app itself, running in one file for demonstration
+   IDEA the approved desktop app: navy side rail, white work area, teal actions
+   PICTURE the working screens themselves, opened mid-use with synthetic records
+   COLOUR navy rail, white cards on a cool grey ground, teal actions, red for critical, amber for warnings
+   TYPE IBM Plex Sans Arabic throughout, as in the app
+   LAYOUT laptop: rail right, content left; phone: top bar with scrolling tabs, one column */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0b141b);--card:light-dark(#fff,#111e28);--ink:light-dark(#0f1e2b,#e6edf2);--ink2:light-dark(#46596b,#a3b4c3);--ink3:light-dark(#7a8b9b,#7d90a0);--line:light-dark(#e1e7ed,#22343f);--teal:light-dark(#0f7c78,#3fbab4);--teal2:light-dark(#e3f3f2,#123b3a);--red:light-dark(#c62f2f,#ef6b6b);--red2:light-dark(#fdecec,#3a1717);--amber:light-dark(#b86e00,#f0a73a);--amber2:light-dark(#fff4e0,#3a2a10);--green:light-dark(#1f7a45,#5cc98a);--green2:light-dark(#e6f5ec,#123222);--blue:light-dark(#2459a8,#7aa7ee);--blue2:light-dark(#e8effa,#16253d);--navy:#0b2233;--navy2:#123449}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Sans Arabic',Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
+.btn{border:0;border-radius:8px;padding:9px 16px;min-height:44px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--navy);color:#c9d8e3;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:18px;padding:4px 8px 16px}
+.logo i{width:32px;height:32px;border-radius:8px;background:#0f7c78;display:grid;place-items:center;font-style:normal}
+.rail button{background:none;border:0;color:#c9d8e3;text-align:start;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px}
+.rail button.on{background:var(--navy2);color:#fff;font-weight:600;box-shadow:inset -3px 0 0 #3fbab4}
+.rail .who{margin-top:auto;border-top:1px solid #1d4058;padding:12px 8px 0;font-size:14px}
+.rail .who b{color:#fff;display:block}
+main{padding:20px clamp(16px,3vw,32px) 40px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.head h1{font-size:clamp(22px,2.6vw,28px);margin:0;line-height:1.2}
+.head .sp{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.syn{background:var(--amber2);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.f{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--ink2)}.small{font-size:13px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.c-teal{background:var(--teal2);color:var(--teal)}.c-red{background:var(--red2);color:var(--red)}.c-amber{background:var(--amber2);color:var(--amber)}.c-green{background:var(--green2);color:var(--green)}.c-blue{background:var(--blue2);color:var(--blue)}.c-grey{background:color-mix(in srgb,var(--ink3) 18%,transparent);color:var(--ink2)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer}
+.tabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.hid{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+.idcard{background:linear-gradient(135deg,#0b2233,#0f4f5c);color:#fff;border-radius:14px;padding:18px 20px;display:grid;gap:6px;max-width:420px;box-shadow:0 8px 20px rgba(11,34,51,.25)}
+.idcard .n{font-size:20px;font-weight:700}
+.idcard .h{font-size:24px;font-weight:700;color:#7fd6d1}
+.idcard small{color:#c9d8e3}
+.msg{border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.msg.err{background:var(--red2);color:var(--red)}.msg.ok{background:var(--green2);color:var(--green)}.msg.warn{background:var(--amber2);color:var(--amber)}
+.list{display:grid;gap:10px;align-content:start}
+.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.item .grow{flex:1 1 220px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--teal2);color:var(--teal);display:grid;place-items:center;font-weight:700;flex:none}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.steps div{border-top:5px solid var(--line);padding-top:6px;font-size:13px;color:var(--ink3)}
+.steps div.done{border-color:var(--teal);color:var(--ink)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slots button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;min-height:38px;cursor:pointer;font-variant-numeric:tabular-nums}
+.slots button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.stars button{background:none;border:0;font-size:26px;cursor:pointer;color:var(--line);padding:0 2px;min-height:40px}
+.stars button.on{color:#e0a100}
+.modal{position:fixed;inset:0;background:rgba(5,15,22,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{background:var(--card);border-radius:14px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.login{max-width:980px;margin:0 auto;padding:clamp(20px,5vw,56px) 16px}
+.login h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px;line-height:1.15}
+.acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:18px}
+.acc button{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;min-height:84px}
+.acc button:hover{border-color:var(--teal)}
+.acc b{display:block;font-size:16px}
+@media(max-width:860px){.grid,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;padding:8px;gap:4px;position:sticky;top:0;z-index:5}.logo{padding:4px 8px}.logo span{display:none}.rail button{flex:none;padding:8px 12px}.rail button.on{box-shadow:inset 0 -3px 0 #3fbab4}.rail .who{display:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:7px 5px;font-size:14px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><h1>SSBN</h1><p>جارٍ التحميل…</p></div></div>
+<div id="modal"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayName=ds=>{const [y,m,d]=ds.split('-').map(Number);return DAYS[new Date(y,m-1,d).getDay()]};
+const nowStamp=()=>{const d=new Date();return `${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtH=h=>h.replace(/(\d{4})(\d{4})(\d{4})/,'$1-$2-$3');
+
+/* ---------- reference ---------- */
+const GOVS=['بغداد','البصرة','نينوى','أربيل','السليمانية','دهوك','كركوك','الأنبار','بابل','كربلاء','النجف','واسط','ديالى','صلاح الدين','ذي قار','ميسان','المثنى','القادسية','حلبجة'];
+const M=['أحمد','علي','حسين','محمد','عمر','كريم','زيد','ياسر','مصطفى','هوشيار','ريبوار','سامر','حيدر','عباس'];
+const F=['مريم','فاطمة','زينب','سارة','نور','رقية','هدى','شيماء','آلاء','روناك','دلال','بان'];
+const SPEC=['الطب الباطني','طب الأطفال','النسائية والتوليد','طب الأسرة','جراحة العظام','طب القلب','طب الطوارئ','الجلدية'];
+const DRUGS=[['أموكسيسيلين','بنسلين'],['وارفارين',''],['أسبرين',''],['إيبوبروفين',''],['ميتفورمين',''],['أتورفاستاتين',''],['كلاريثرومايسين',''],['أوميبرازول',''],['باراسيتامول',''],['ليزينوبريل',''],['سبيرونولاكتون','']];
+const IX=[['وارفارين','أسبرين','شديد','خطر نزف'],['وارفارين','إيبوبروفين','شديد','خطر نزف'],['أتورفاستاتين','كلاريثرومايسين','شديد','اعتلال عضلي'],['ليزينوبريل','سبيرونولاكتون','متوسط','ارتفاع البوتاسيوم'],['أسبرين','إيبوبروفين','متوسط','نزف معدي']];
+const TESTS=[{c:'2823-3',n:'البوتاسيوم',u:'mmol/L',lo:2.8,hi:6.0,r:'3.5–5.1'},{c:'2345-7',n:'سكر الدم',u:'mg/dL',lo:50,hi:400,r:'70–140'},{c:'718-7',n:'الهيموغلوبين',u:'g/dL',lo:7,hi:20,r:'12–17'},{c:'2160-0',n:'الكرياتينين',u:'mg/dL',lo:0,hi:5,r:'0.6–1.3'}];
+const DOCREQ={doctor:['الشهادة الجامعية','ترخيص مزاولة المهنة','كتاب رسمي من الجهة'],specialist:['الشهادة الجامعية','ترخيص مزاولة المهنة','شهادة الاختصاص','كتاب رسمي من الجهة'],nurse:['شهادة التمريض','ترخيص مزاولة المهنة','كتاب رسمي من الجهة'],lab:['شهادة التحليلات','ترخيص مزاولة المهنة','كتاب رسمي من الجهة']};
+const ROLE={doctor:'طبيب',nurse:'ممرض',lab:'فني مختبر'};
+const STATE={pending:['قيد الانتظار','c-grey'],documents_verified:['الوثائق متحقَّق منها','c-blue'],professionally_approved:['معتمد مهنياً','c-teal'],active:['نشط','c-green'],suspended:['موقوف','c-amber'],expired:['منتهٍ','c-red'],revoked:['ملغى','c-red']};
+const ACCESS=['مدخل للكراسي المتحركة','لغة الإشارة','أولوية لكبار السن','زيارات منزلية'];
+
+/* ---------- synthetic data ---------- */
+const newHid=db=>{let h;do{h='93'+String(Math.floor(rnd()*1e10)).padStart(10,'0')}while(db.people.some(p=>p.hid===h));return h};
+function build(){
+  seed=7;const db={people:[],fac:[],docs:[],appts:[],results:[],rx:[],apps:[],log:[],seq:1};
+  const T=today();
+  ['بغداد','البصرة','نينوى','أربيل','النجف','كركوك'].forEach((g,i)=>{
+    db.fac.push({id:'H'+i,n:`مستشفى ${g} العام التجريبي`,k:'مستشفى',g,addr:`حي تجريبي ${i+1}، شارع ${10+i*7}، ${g}`,km:+(1.5+rnd()*8).toFixed(1),acc:[ACCESS[0],ACCESS[2]],ok:true});
+    db.fac.push({id:'C'+i,n:`عيادة ${g} التخصصية التجريبية`,k:'عيادة',g,addr:`مجمع عيادات تجريبي، ${g}`,km:+(0.8+rnd()*5).toFixed(1),acc:i%2?[ACCESS[1]]:[ACCESS[0],ACCESS[3]],ok:i!==1});
+  });
+  for(let i=0;i<24;i++){const fem=rnd()<.5;const p={hid:newHid(db),n:`${pick(fem?F:M)} ${pick(M)} ${pick(M)}`,sex:fem?'أنثى':'ذكر',born:`${1950+Math.floor(rnd()*55)}-${pad(1+Math.floor(rnd()*12))}-${pad(1+Math.floor(rnd()*27))}`,g:pick(GOVS.slice(0,8)),nid:String(Math.floor(1e11+rnd()*8.9e11)),path:'البطاقة الوطنية',ins:rnd()<.7,allergy:rnd()<.25?['بنسلين']:[],meds:rnd()<.3?['وارفارين']:[],wards:[],ch:'المؤسسة'};db.people.push(p)}
+  const g0=db.people[0];g0.n='فاطمة حيدر هوشيار';g0.sex='أنثى';g0.g='بغداد';g0.allergy=['بنسلين'];g0.meds=['وارفارين'];
+  const kid={hid:newHid(db),n:'زيد علي حيدر',sex:'ذكر',born:'2019-04-11',g:'بغداد',nid:'',path:'طفل عبر ولي الأمر',guardian:g0.hid,ins:true,allergy:[],meds:[],wards:[],ch:'المؤسسة'};db.people.push(kid);g0.wards.push(kid.hid);
+  for(let i=0;i<16;i++){const fem=i%3===0;const f=db.fac[i%db.fac.length];db.docs.push({id:'D'+i,n:`د. ${pick(fem?F:M)} ${pick(M)} ${pick(M)}`,sp:SPEC[i%SPEC.length],fac:f.id,state:i===15?'suspended':'active',r:[],valid:addDays(T,200+i*20)})}
+  db.docs[0].n='د. مريم أحمد ريبوار';db.docs[0].sp='النسائية والتوليد';db.docs[0].fac='H0';
+  db.docs.forEach((d,i)=>{const k=i<10?5+Math.floor(rnd()*6):Math.floor(rnd()*4);for(let j=0;j<k;j++)d.r.push({a:3+Math.round(rnd()*2),b:3+Math.round(rnd()*2),c:2+Math.round(rnd()*3),d:3+Math.round(rnd()*2),t:pick(['تعامل محترم وشرح واضح','الانتظار أطول من المتوقع','شرح كل خطوة بهدوء','',''])})});
+  db.appts.push({id:db.seq++,doc:'D0',p:g0.hid,day:addDays(T,2),t:'10:30',st:'booked'});
+  db.appts.push({id:db.seq++,doc:'D3',p:g0.hid,day:addDays(T,-4),t:'09:00',st:'completed',rated:false});
+  db.people.slice(1,6).forEach((p,i)=>db.appts.push({id:db.seq++,doc:'D0',p:p.hid,day:T,t:`${9+i}:00`.padStart(5,'0'),st:'booked'}));
+  db.results.push({id:db.seq++,p:g0.hid,test:'2345-7',v:118,day:addDays(T,-6),st:'approved',crit:false,by:'D0'});
+  db.results.push({id:db.seq++,p:g0.hid,test:'718-7',v:11.2,day:addDays(T,-1),st:'pending',crit:false});
+  db.results.push({id:db.seq++,p:db.people[2].hid,test:'2823-3',v:6.6,day:T,st:'pending',crit:true,ack:false});
+  db.people.forEach(p=>p.meds.forEach(m=>db.rx.push({id:db.seq++,p:p.hid,drug:m,dose:'5 ملغ يومياً',by:'D0',day:addDays(T,-30)})));
+  const app=(n,role,sp,st,ver)=>{const req=DOCREQ[role==='doctor'&&sp!=='طب الأسرة'?'specialist':role];db.apps.push({id:db.seq++,n,role,sp,fac:'H0',st,by:'moh1',ap:st==='professionally_approved'?'moh2':'',docs:req.map((k,i)=>({k,st:i<ver?'verified':'submitted',ref:i<ver?`SYN-${1000+i}`:''})),extra:[],day:addDays(T,-3)})};
+  app('د. عمر كريم سامر','doctor','طب القلب','pending',1);
+  app('د. نور حسين عباس','doctor','طب الأطفال','documents_verified',4);
+  app('د. ياسر علي محمد','doctor','طب الأسرة','professionally_approved',3);
+  app('شيماء ريبوار زيد','nurse','','pending',0);
+  db.apps[3].extra.push({k:'كتاب تعيين',st:'submitted',ref:''});
+  db.log.push({p:g0.hid,who:'د. مريم أحمد ريبوار',why:'رعاية مباشرة (موعد)',at:`${addDays(T,-6)} 10:12`});
+  return db;
+}
+const KEY='ssbn-demo-v1';
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
+if(!db||!db.people)db=build();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+/* ---------- session ---------- */
+const STAFF={reg:{n:'علي كريم حسين',r:'موظف التسجيل',f:'مستشفى بغداد العام التجريبي'},doc:{n:'د. مريم أحمد ريبوار',r:'طبيبة · النسائية والتوليد',id:'D0'},lab:{n:'سارة عباس كريم',r:'فنية مختبر'},moh1:{n:'هدى سامر علي',r:'مسجّلة وزارة الصحة'},moh2:{n:'كريم زيد عمر',r:'مسجّل وزارة الصحة (ثانٍ)'}};
+let S={who:null,view:null,msg:null,tab:{}};
+const person=h=>db.people.find(p=>p.hid===h);
+const docOf=id=>db.docs.find(d=>d.id===id);
+const facOf=id=>db.fac.find(f=>f.id===id);
+const test=c=>TESTS.find(t=>t.c===c);
+const avg=r=>r.length?(r.reduce((s,x)=>s+(x.a+x.b+x.c+x.d)/4,0)/r.length):0;
+const stars=d=>d.r.length>=5?`<span class="chip c-amber">★ ${avg(d.r).toFixed(1)} <span class="muted">(${d.r.length})</span></span>`:'<span class="muted small">تقييمات غير كافية</span>';
+const msgHtml=()=>S.msg?`<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>`:'';
+const flash=(k,t)=>{S.msg=[k,t]};
+
+const NAV={
+  citizen:[['home','الرئيسية'],['directory','الدليل والحجز'],['appts','مواعيدي'],['results','النتائج'],['family','العائلة'],['access','من اطلع على ملفي']],
+  reg:[['register','تسجيل جديد'],['recent','آخر التسجيلات']],
+  doc:[['today','مواعيد اليوم'],['patient','ملف مريض'],['critical','النتائج الحرجة']],
+  lab:[['enter','إدخال نتيجة'],['sent','النتائج المرسلة']],
+  moh1:[['queue','طلبات الاعتماد'],['newapp','طلب جديد']],moh2:[['queue','طلبات الاعتماد'],['newapp','طلب جديد']]
+};
+
+/* ---------- rendering ---------- */
+function render(){
+  if(!S.who){$('#app').innerHTML=loginView();return}
+  const role=S.who.role,nav=NAV[role];if(!S.view)S.view=nav[0][0];
+  const me=role==='citizen'?{n:person(S.who.hid).n,r:'مواطن'}:STAFF[role];
+  const title=nav.find(x=>x[0]===S.view)[1];
+  $('#app').innerHTML=`<div class="shell"><aside class="rail"><div class="logo"><i>S</i><span>SSBN</span></div>
+  ${nav.map(([k,l])=>`<button data-go="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}
+  <div class="who"><b>${esc(me.n)}</b>${esc(me.r)}</div></aside>
+  <main><div class="head"><h1>${title}</h1><div class="sp"><span class="syn">بيانات اصطناعية</span><button class="btn sec sm" data-act="logout">تبديل الحساب</button></div></div>
+  ${msgHtml()}${VIEWS[role][S.view]()}</main></div>`;
+  S.msg=null;
+}
+function loginView(){
+  const sample=db.people.filter(p=>!p.guardian).slice(0,8);
+  return `<div class="login"><h1>SSBN: المنظومة الصحية الوطنية</h1>
+  <p class="muted">نسخة تجريبية كاملة في ملف واحد. كل البيانات اصطناعية وتُحفظ في متصفحك فقط. اختر حساباً للدخول.</p>
+  ${msgHtml()}
+  <div class="card" style="margin-top:18px"><h2>الدخول كمواطن</h2>
+  <div class="row"><div style="flex:1 1 240px"><label for="lhid">الرقم الصحي</label><input id="lhid" inputmode="numeric" placeholder="9300-0000-0000" dir="ltr"></div>
+  <div style="flex:1 1 240px"><label for="lpick">أو اختر مواطناً تجريبياً</label><select id="lpick">${sample.map(p=>`<option value="${p.hid}">${esc(p.n)} · ${fmtH(p.hid)}</option>`).join('')}</select></div>
+  <button class="btn" data-act="loginCitizen" style="align-self:flex-end">دخول</button></div></div>
+  <h2 style="font-size:17px;margin:22px 0 0">حسابات الموظفين التجريبية</h2>
+  <div class="acc">${Object.entries(STAFF).map(([k,s])=>`<button data-login="${k}"><b>${esc(s.n)}</b><span class="muted small">${esc(s.r)}</span></button>`).join('')}</div>
+  <p class="muted small" style="margin-top:22px">في التشغيل الفعلي يكون الدخول عبر الهوية الرقمية الوطنية مع التحقق الثنائي. <button class="btn sec sm" data-act="reset">إعادة البيانات التجريبية</button></p></div>`;
+}
+
+/* ---------- citizen ---------- */
+const me=()=>person(S.who.hid);
+const apptRow=(a,actions)=>{const d=docOf(a.doc),f=facOf(d.fac);const st={booked:['محجوز','c-teal'],cancelled:['ملغى','c-grey'],completed:['مكتمل','c-green'],no_show:['لم يحضر','c-red']}[a.st];
+  return `<div class="item"><div class="av">${esc(d.n.replace('د. ','')[0])}</div><div class="grow"><b>${esc(d.n)}</b> <span class="muted small">${esc(d.sp)}</span><div class="small muted">${esc(f.n)} · ${dayName(a.day)} <span class="hid">${a.day}</span> · <span class="hid">${a.t}</span></div></div><span class="chip ${st[1]}">${st[0]}</span>${actions||''}</div>`};
+const VIEWS={citizen:{
+  home(){const p=me();const next=db.appts.filter(a=>a.p===p.hid&&a.st==='booked').sort((a,b)=>(a.day+a.t).localeCompare(b.day+b.t))[0];
+    const res=db.results.filter(r=>r.p===p.hid&&r.st==='approved');
+    return `<div class="grid"><div><div class="idcard"><small>الرقم الصحي الوطني</small><div class="h hid">${fmtH(p.hid)}</div><div class="n">${esc(p.n)}</div><small>${esc(p.g)} · ${esc(p.sex)} · مواليد <span class="hid">${esc(p.born)}</span></small></div>
+    <div class="card" style="margin-top:16px"><h2>بطاقة الضمان الصحي</h2>${p.ins?'<span class="chip c-green">فعّالة</span> <span class="muted small">منفصلة عن البطاقة الوطنية والرقم الصحي</span>':'<span class="chip c-grey">لم تصدر بعد</span>'}</div></div>
+    <div><div class="card"><h2>الموعد القادم</h2>${next?apptRow(next):'<p class="muted">لا مواعيد. ابحث عن طبيب من "الدليل والحجز".</p>'}</div>
+    <div class="card"><h2>الحساسية والأدوية</h2><p>الحساسية: ${p.allergy.length?p.allergy.map(a=>`<span class="chip c-red">${esc(a)}</span>`).join(' '):'لا شيء مسجّل'}</p>
+    <p style="margin:0">الأدوية الحالية: ${db.rx.filter(r=>r.p===p.hid).map(r=>`<span class="chip c-blue">${esc(r.drug)} ${esc(r.dose)}</span>`).join(' ')||'لا شيء'}</p></div>
+    <div class="card"><h2>آخر النتائج المعتمدة</h2>${res.length?res.map(r=>`<div class="row"><b>${test(r.test).n}</b><span class="hid">${r.v} ${test(r.test).u}</span><span class="muted small"><span class="hid">${r.day}</span></span></div>`).join(''):'<p class="muted">لا نتائج.</p>'}</div></div></div>`},
+  directory(){const t=S.tab;const sp=t.sp||'',g=t.g||'بغداد',acc=t.acc||'';
+    let list=db.docs.filter(d=>d.state==='active'&&(!sp||d.sp===sp)&&facOf(d.fac).g===g&&(!acc||facOf(d.fac).acc.includes(acc)));
+    list=list.map(d=>{const f=facOf(d.fac);const sc=0.5*(1-Math.min(f.km,10)/10)+0.3*0.8+0.2*(d.r.length>=5?avg(d.r)/5:0.5);return {d,f,sc}}).sort((a,b)=>b.sc-a.sc);
+    return `<div class="card"><div class="grid3"><div><label for="fsp">الاختصاص</label><select id="fsp" data-f="sp"><option value="">كل الاختصاصات</option>${SPEC.map(s=>`<option ${s===sp?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label for="fg">المحافظة</label><select id="fg" data-f="g">${['بغداد','البصرة','نينوى','أربيل','النجف','كركوك'].map(s=>`<option ${s===g?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label for="facc">التسهيلات</label><select id="facc" data-f="acc"><option value="">الكل</option>${ACCESS.map(s=>`<option ${s===acc?'selected':''}>${s}</option>`).join('')}</select></div></div></div>
+    <div class="list">${list.map(({d,f})=>`<div class="item"><div class="av">${esc(d.n.replace('د. ','')[0])}</div><div class="grow"><b>${esc(d.n)}</b> <span class="chip c-green small">معتمد</span><div class="small muted">${esc(d.sp)} · ${esc(f.n)}</div><div class="small"><span class="hid">${f.km} كم</span> · نحو ${Math.round(f.km*1.3/30*60)+3} دقيقة · ${f.ok?'<span class="muted">عنوان معتمد</span>':'<span class="chip c-amber">العنوان قيد التحقق</span>'}</div></div>${stars(d)}<button class="btn sm" data-book="${d.id}">احجز</button></div>`).join('')||'<p class="muted">لا نتائج بهذه الشروط.</p>'}</div>
+    <p class="muted small">الترتيب بقاعدة معلنة: المسافة 50%، أقرب موعد 30%، التقييم 20%. لا ترتيب مدفوع. المسافة تقديرية.</p>`},
+  appts(){const p=me();const mine=db.appts.filter(a=>a.p===p.hid||p.wards.includes(a.p)).sort((a,b)=>(b.day+b.t).localeCompare(a.day+a.t));
+    return `<div class="list">${mine.map(a=>apptRow(a,(a.st==='booked'?`<button class="btn sec sm" data-cancel="${a.id}">إلغاء</button>`:'')+(a.st==='completed'&&!a.rated&&a.day>=addDays(today(),-30)?`<button class="btn sm" data-rate="${a.id}">قيّم الزيارة</button>`:'')+(a.rated?'<span class="muted small">تم التقييم</span>':''))).join('')||'<p class="muted">لا مواعيد.</p>'}</div>
+    <p class="muted small">الحد الأقصى 3 حجوزات مفتوحة. التقييم متاح بعد زيارة مكتملة فقط، مرة واحدة خلال 30 يوماً.</p>`},
+  results(){const p=me();const rs=db.results.filter(r=>r.p===p.hid);
+    return `<div class="card scroll"><table><thead><tr><th>الفحص</th><th>النتيجة</th><th>المرجع</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>${rs.map(r=>{const t=test(r.test);return r.st==='approved'?`<tr><td>${t.n}</td><td class="hid">${r.v} ${t.u}</td><td class="hid">${t.r}</td><td><span class="hid">${r.day}</span></td><td><span class="chip c-green">معتمدة</span></td></tr>`:`<tr><td>${t.n}</td><td colspan="2" class="muted">تظهر بعد اعتماد الطبيب</td><td><span class="hid">${r.day}</span></td><td><span class="chip c-grey">بانتظار الطبيب</span></td></tr>`}).join('')}</tbody></table></div>`},
+  family(){const p=me();return `<div class="list">${p.wards.map(h=>{const k=person(h);return `<div class="item"><div class="av">${esc(k.n[0])}</div><div class="grow"><b>${esc(k.n)}</b><div class="small muted">مواليد <span class="hid">${k.born}</span> · <span class="hid">${fmtH(k.hid)}</span></div></div><span class="chip c-teal">تحت الولاية</span></div>`}).join('')||'<p class="muted">لا أفراد مسجّلين تحت ولايتك.</p>'}</div><p class="muted small">يُسجَّل الطفل مرة واحدة عبر موظف التسجيل، ويرتبط بولي أمره.</p>`},
+  access(){const p=me();const l=db.log.filter(x=>x.p===p.hid).slice().reverse();return `<div class="card scroll"><table><thead><tr><th>من</th><th>السبب</th><th>الوقت</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.who)}</td><td>${esc(x.why)}</td><td class="hid">${esc(x.at)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">لم يطّلع أحد على ملفك.</td></tr>'}</tbody></table></div>`}
+},
+/* ---------- registration ---------- */
+reg:{
+  register(){const path=S.tab.path||'national';const P={national:'البطاقة الوطنية',child:'طفل عبر ولي الأمر',none:'دون وثائق'};
+    const last=S.tab.created?person(S.tab.created):null;
+    return `<div class="grid"><div class="card"><div class="tabs">${Object.entries(P).map(([k,l])=>`<button data-path="${k}" class="${k===path?'on':''}">${l}</button>`).join('')}</div>
+    <form id="regf" autocomplete="off">
+    ${path==='national'?`<div class="f"><label for="nid">رقم البطاقة الوطنية (12 رقماً)</label><input id="nid" inputmode="numeric" dir="ltr" maxlength="12" required></div>`:''}
+    ${path==='child'?`<div class="f"><label for="ghid">الرقم الصحي لولي الأمر</label><input id="ghid" dir="ltr" required placeholder="9300-0000-0000"></div>`:''}
+    <div class="f"><label for="rn">الاسم الكامل</label><input id="rn" required></div>
+    <div class="grid3"><div class="f"><label for="rb">${path==='none'?'تاريخ الميلاد التقريبي':'تاريخ الميلاد'}</label><input id="rb" type="date" required></div>
+    <div class="f"><label for="rs">الجنس</label><select id="rs"><option>أنثى</option><option>ذكر</option></select></div>
+    <div class="f"><label for="rg">المحافظة</label><select id="rg">${GOVS.map(g=>`<option>${g}</option>`).join('')}</select></div></div>
+    ${path==='none'?`<div class="f"><label for="rw">الشاهد أو الجهة المعرِّفة</label><input id="rw" required placeholder="مثلاً: مختار المنطقة"></div>`:''}
+    <div class="f"><label for="rc">قناة التسجيل</label><select id="rc"><option>المؤسسة</option><option>فريق ميداني</option><option>قنصلية</option></select></div>
+    <button class="btn" type="submit">تسجيل وإصدار الرقم الصحي</button></form>
+    <p class="muted small">يُفحص التكرار قبل الإصدار: رقم البطاقة الوطنية، ثم الاسم وتاريخ الميلاد والمحافظة. الرقم الصحي لا يساوي رقم البطاقة الوطنية ولا بطاقة الضمان.</p></div>
+    <div>${last?`<div class="idcard"><small>تم الإصدار · ${esc(last.path)}</small><div class="h hid">${fmtH(last.hid)}</div><div class="n">${esc(last.n)}</div><small>${esc(last.g)} · مواليد <span class="hid">${esc(last.born)}</span>${last.temp?' · تسجيل مؤقت حتى استكمال الوثائق':''}</small></div>`:'<div class="card"><h2>بعد التسجيل</h2><p class="muted">تظهر هنا بطاقة الرقم الصحي للشخص الجديد. يمكنه بعدها الدخول كمواطن بهذا الرقم.</p></div>'}</div></div>`},
+  recent(){const l=db.people.slice().reverse().slice(0,15);return `<div class="card scroll"><table><thead><tr><th>الاسم</th><th>الرقم الصحي</th><th>المسار</th><th>القناة</th><th>المحافظة</th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc(p.n)}${p.temp?' <span class="chip c-amber">مؤقت</span>':''}</td><td class="hid">${fmtH(p.hid)}</td><td>${esc(p.path)}</td><td>${esc(p.ch)}</td><td>${esc(p.g)}</td></tr>`).join('')}</tbody></table></div>`}
+},
+/* ---------- doctor ---------- */
+doc:{
+  today(){const l=db.appts.filter(a=>a.doc==='D0'&&a.day===today()).sort((a,b)=>a.t.localeCompare(b.t));
+    return `<div class="list">${l.map(a=>{const p=person(a.p);return `<div class="item"><span class="hid" style="font-weight:700">${a.t}</span><div class="grow"><b>${esc(p.n)}</b><div class="small muted hid">${fmtH(p.hid)}</div></div><span class="chip ${a.st==='booked'?'c-teal':a.st==='completed'?'c-green':'c-red'}">${{booked:'محجوز',completed:'مكتمل',no_show:'لم يحضر',cancelled:'ملغى'}[a.st]}</span>${a.st==='booked'?`<button class="btn sec sm" data-open="${p.hid}">فتح الملف</button><button class="btn sm" data-done="${a.id}">اكتملت</button><button class="btn sec sm" data-noshow="${a.id}">لم يحضر</button>`:''}</div>`}).join('')||'<p class="muted">لا مواعيد اليوم.</p>'}</div>`},
+  patient(){const h=S.tab.open;const p=h&&person(h);
+    let o=`<div class="card"><form id="psf" class="row"><div style="flex:1 1 260px"><label for="ps">الرقم الصحي للمريض</label><input id="ps" dir="ltr" value="${p?fmtH(p.hid):''}" placeholder="9300-0000-0000"></div><button class="btn" type="submit" style="align-self:flex-end">فتح الملف</button></form><p class="muted small" style="margin:8px 0 0">كل فتح للملف يُسجَّل ويراه المريض في "من اطلع على ملفي".</p></div>`;
+    if(!p)return o;
+    const rs=db.results.filter(r=>r.p===p.hid),rx=db.rx.filter(r=>r.p===p.hid);
+    o+=`<div class="grid"><div><div class="card"><h2>${esc(p.n)} <span class="muted small hid">${fmtH(p.hid)}</span></h2><p class="muted" style="margin:0 0 6px">${esc(p.sex)} · مواليد <span class="hid">${esc(p.born)}</span> · ${esc(p.g)}</p>
+    <p style="margin:0">الحساسية: ${p.allergy.map(a=>`<span class="chip c-red">${esc(a)}</span>`).join(' ')||'لا شيء'}</p></div>
+    <div class="card"><h2>النتائج</h2>${rs.map(r=>{const t=test(r.test);return `<div class="row" style="margin-bottom:8px"><b>${t.n}</b><span class="hid">${r.v} ${t.u}</span>${r.crit?'<span class="chip c-red">حرجة</span>':''}<span class="muted small"><span class="hid">${r.day}</span></span>${r.st==='pending'?`<button class="btn sm" data-approve="${r.id}">اعتماد</button>`:'<span class="chip c-green">معتمدة</span>'}</div>`}).join('')||'<p class="muted">لا نتائج.</p>'}</div>
+    <div class="card"><h2>الأدوية الحالية</h2>${rx.map(r=>`<div>${esc(r.drug)} · ${esc(r.dose)} <span class="muted small"><span class="hid">${r.day}</span></span></div>`).join('')||'<p class="muted">لا أدوية.</p>'}</div></div>
+    <div class="card"><h2>وصفة جديدة</h2><form id="rxf"><div class="f"><label for="rxd">الدواء</label><select id="rxd">${DRUGS.map(d=>`<option>${d[0]}</option>`).join('')}</select></div>
+    <div class="f"><label for="rxo">الجرعة</label><input id="rxo" value="مرتين يومياً لمدة 5 أيام"></div>
+    <div id="rxw"></div><button class="btn" type="submit">فحص وحفظ</button></form>
+    <p class="muted small">يُفحص التداخل مع الأدوية الحالية والحساسية قبل الحفظ. التجاوز يحتاج سبباً ويُسجَّل.</p></div></div>`;
+    return o},
+  critical(){const l=db.results.filter(r=>r.crit);return `<div class="list">${l.map(r=>{const p=person(r.p),t=test(r.test);return `<div class="item" style="border-color:var(--red)"><span class="chip c-red">حرجة</span><div class="grow"><b>${t.n}: <span class="hid">${r.v} ${t.u}</span></b><div class="small muted">${esc(p.n)} · المرجع <span class="hid">${t.r}</span> · <span class="hid">${r.day}</span></div></div>${r.ack?'<span class="chip c-green">تم الاستلام</span>':`<button class="btn red sm" data-ack="${r.id}">استلام</button>`}<button class="btn sec sm" data-open="${p.hid}">فتح الملف</button></div>`}).join('')||'<p class="muted">لا نتائج حرجة.</p>'}</div><p class="muted small">النتيجة الحرجة غير المستلمة خلال 30 دقيقة تُصعَّد إلى رئيس القسم.</p>`}
+},
+/* ---------- lab ---------- */
+lab:{
+  enter(){return `<div class="card" style="max-width:620px"><form id="labf"><div class="f"><label for="lh">الرقم الصحي للمريض</label><input id="lh" dir="ltr" required placeholder="9300-0000-0000"></div>
+  <div class="grid"><div class="f"><label for="lt">الفحص (LOINC)</label><select id="lt">${TESTS.map(t=>`<option value="${t.c}">${t.n} · ${t.c}</option>`).join('')}</select></div><div class="f"><label for="lv">القيمة</label><input id="lv" type="number" step="0.1" required dir="ltr"></div></div>
+  <button class="btn" type="submit">إرسال النتيجة</button></form><p class="muted small">لا تظهر النتيجة للمريض قبل اعتماد الطبيب. النتيجة خارج الحدود الحرجة تنبّه الطبيب فوراً.</p></div>`},
+  sent(){const l=db.results.slice().reverse().slice(0,12);return `<div class="card scroll"><table><thead><tr><th>المريض</th><th>الفحص</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody>${l.map(r=>{const t=test(r.test);return `<tr><td>${esc(person(r.p).n)}</td><td>${t.n}</td><td class="hid">${r.v} ${t.u}</td><td>${r.crit?'<span class="chip c-red">حرجة</span> ':''}<span class="chip ${r.st==='approved'?'c-green':'c-grey'}">${r.st==='approved'?'معتمدة':'بانتظار الطبيب'}</span></td></tr>`}).join('')}</tbody></table></div>`}
+}};
+/* ---------- MoH ---------- */
+const appSteps=a=>{const order=['pending','documents_verified','professionally_approved','active'];const i=order.indexOf(a.st);return `<div class="steps">${['قيد الانتظار','الوثائق متحقَّق منها','معتمد مهنياً','نشط'].map((l,j)=>`<div class="${j<=i?'done':''}">${l}</div>`).join('')}</div>`};
+const MOH={
+  queue(){const f=S.tab.qf||'all';const sel=S.tab.app&&db.apps.find(a=>a.id===S.tab.app);
+    const l=db.apps.filter(a=>f==='all'||a.st===f);
+    let o=`<div class="tabs">${[['all','الكل'],['pending','قيد الانتظار'],['documents_verified','الوثائق متحقَّق منها'],['professionally_approved','معتمد مهنياً'],['active','نشط'],['suspended','موقوف']].map(([k,l])=>`<button data-qf="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>`;
+    o+=`<div class="grid"><div class="list">${l.map(a=>`<div class="item" style="${sel&&sel.id===a.id?'border-color:var(--teal)':''}"><div class="grow"><b>${esc(a.n)}</b><div class="small muted">${ROLE[a.role]}${a.sp?' · '+esc(a.sp):''} · فُتح <span class="hid">${a.day}</span></div></div><span class="chip ${STATE[a.st][1]}">${STATE[a.st][0]}</span><button class="btn sec sm" data-app="${a.id}">فتح</button></div>`).join('')||'<p class="muted">لا طلبات.</p>'}</div>`;
+    o+=`<div>${sel?appView(sel):'<div class="card"><p class="muted">اختر طلباً لعرضه.</p></div>'}</div></div>`;return o},
+  newapp(){return `<div class="card" style="max-width:640px"><form id="appf"><div class="f"><label for="an">الاسم الكامل</label><input id="an" required></div>
+  <div class="grid"><div class="f"><label for="ar">الدور</label><select id="ar"><option value="doctor">طبيب</option><option value="nurse">ممرض</option><option value="lab">فني مختبر</option></select></div>
+  <div class="f"><label for="as">الاختصاص (للطبيب)</label><select id="as">${SPEC.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+  <button class="btn" type="submit">فتح الطلب</button></form><p class="muted small">يُفتح الطلب بحالة "قيد الانتظار" مع قائمة الوثائق المطلوبة لهذا الدور. لا يُفعَّل الحساب إلا بعد التحقق من كل وثيقة واعتماد مسجّل ثانٍ.</p></div>`}
+};
+function appView(a){const meK=S.who.role;const allOk=a.docs.every(d=>d.st==='verified');
+  return `<div class="card"><h2>${esc(a.n)}</h2><p class="muted" style="margin:0 0 6px">${ROLE[a.role]}${a.sp?' · '+esc(a.sp):''} · فتحه ${esc(STAFF[a.by].n)}${a.ap?' · اعتمده '+esc(STAFF[a.ap].n):''}</p>${appSteps(a)}
+  <h2 style="font-size:15px">الوثائق المطلوبة</h2><div class="list">${a.docs.map((d,i)=>`<div class="item"><div class="grow"><b>${esc(d.k)}</b>${d.ref?`<div class="small muted">تأكيد الجهة المصدرة: <span class="hid">${esc(d.ref)}</span></div>`:''}</div>${d.st==='verified'?'<span class="chip c-green">متحقَّق منها</span>':d.st==='rejected'?'<span class="chip c-red">مرفوضة</span>':`<button class="btn sm" data-verify="${a.id}:${i}">تحقق</button><button class="btn sec sm" data-reject="${a.id}:${i}">رفض</button>`}</div>`).join('')}
+  ${a.extra.map(d=>`<div class="item"><div class="grow"><b>${esc(d.k)}</b><div class="small muted">لا يُعدّ ترخيصاً لمزاولة المهنة ولا يحقق أي متطلب</div></div><span class="chip c-grey">لا يُحتسب</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:14px">
+  ${a.st==='documents_verified'?`<button class="btn" data-approveapp="${a.id}">اعتماد مهني</button>`:''}
+  ${a.st==='professionally_approved'?`<button class="btn" data-activate="${a.id}">تفعيل الحساب</button>`:''}
+  ${a.st==='active'?`<button class="btn sec" data-suspend="${a.id}">إيقاف</button>`:''}
+  ${a.st==='suspended'?`<button class="btn" data-activate="${a.id}">إعادة التفعيل</button>`:''}
+  ${a.st==='pending'&&!allOk?'<span class="muted small">يتحقق من كل وثيقة قبل الانتقال.</span>':''}</div>
+  <p class="muted small" style="margin-bottom:0">أنت الآن: ${esc(STAFF[meK].n)}. الاعتماد المهني يجب أن يقوم به مسجّل غير الذي فتح الطلب.</p></div>`}
+VIEWS.moh1=MOH;VIEWS.moh2=MOH;
+
+/* ---------- modals ---------- */
+const closeModal=()=>{$('#modal').innerHTML=''};
+function bookModal(id){const d=docOf(id),f=facOf(d.fac),p=me();const T=today();
+  const taken=new Set(db.appts.filter(a=>a.doc===id&&a.st==='booked').map(a=>a.day+a.t));
+  const days=[1,2,3,4,5].map(n=>addDays(T,n)).filter(x=>dayName(x)!=='الجمعة');
+  const times=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30'];
+  $('#modal').innerHTML=`<div class="modal" data-act="bg"><div role="dialog" aria-modal="true" aria-label="حجز موعد"><h2 style="margin-top:0">${esc(d.n)}</h2><p class="muted">${esc(d.sp)} · ${esc(f.n)}<br>${esc(f.addr)}</p>
+  <p style="margin:0 0 6px">${stars(d)}</p>
+  <div class="f"><label for="bfor">الحجز لـ</label><select id="bfor"><option value="${p.hid}">نفسي</option>${p.wards.map(h=>`<option value="${h}">${esc(person(h).n)}</option>`).join('')}</select></div>
+  ${days.map(x=>`<div style="margin-bottom:8px"><div class="small muted">${dayName(x)} <span class="hid">${x}</span></div><div class="slots">${times.filter(t=>!taken.has(x+t)).map(t=>`<button data-slot="${x}|${t}">${t}</button>`).join('')}</div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-confirm="${id}" disabled id="bconf">تأكيد الحجز</button><button class="btn sec" data-act="close">إغلاق</button></div></div></div>`}
+function rateModal(id){S.rate={id,a:0,b:0,c:0,d:0};drawRate()}
+function drawRate(){const r=S.rate;const dims=[['a','حسن التعامل'],['b','شرح الحالة'],['c','وقت الانتظار'],['d','جودة الخدمة']];
+  $('#modal').innerHTML=`<div class="modal" data-act="bg"><div role="dialog" aria-modal="true" aria-label="تقييم الزيارة"><h2 style="margin-top:0">قيّم زيارتك</h2>
+  ${dims.map(([k,l])=>`<div class="row" style="justify-content:space-between"><span>${l}</span><span class="stars">${[1,2,3,4,5].map(n=>`<button aria-label="${n}" data-star="${k}:${n}" class="${r[k]>=n?'on':''}">★</button>`).join('')}</span></div>`).join('')}
+  <div class="f" style="margin-top:8px"><label for="rcm">تعليق (اختياري)</label><textarea id="rcm" rows="2" maxlength="300"></textarea></div>
+  <div class="row"><button class="btn" data-act="sendRate" ${dims.every(([k])=>r[k])?'':'disabled'}>إرسال التقييم</button><button class="btn sec" data-act="close">إغلاق</button></div></div></div>`}
+
+/* ---------- actions ---------- */
+const findHid=v=>{const h=String(v||'').replace(/\D/g,'');return person(h)};
+let slot=null;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-act="bg"]');if(!t)return;const ds=t.dataset;
+  if(ds.act==='bg'&&e.target!==t)return;
+  if(ds.act==='bg'||ds.act==='close'){closeModal();return}
+  if(ds.login){S={who:{role:ds.login},view:null,msg:null,tab:{}};render();return}
+  if(ds.act==='loginCitizen'){const typed=$('#lhid').value.trim();const p=typed?findHid(typed):person($('#lpick').value);if(!p){flash('err','الرقم الصحي غير موجود.');render();return}S={who:{role:'citizen',hid:p.hid},view:null,msg:null,tab:{}};render();return}
+  if(ds.act==='logout'){S={who:null,view:null,msg:null,tab:{}};closeModal();render();return}
+  if(ds.act==='reset'){db=build();save();flash('ok','أُعيدت البيانات التجريبية.');render();return}
+  if(ds.go){S.view=ds.go;S.tab={};render();return}
+  if(ds.path){S.tab={path:ds.path};render();return}
+  if(ds.qf){S.tab.qf=ds.qf;render();return}
+  if(ds.app){S.tab.app=+ds.app;render();return}
+  if(ds.book){slot=null;bookModal(ds.book);return}
+  if(ds.slot){slot=ds.slot;document.querySelectorAll('.slots button').forEach(b=>b.classList.toggle('on',b===t));$('#bconf').disabled=false;return}
+  if(ds.confirm){const p=me();const forH=$('#bfor').value;const open=db.appts.filter(a=>(a.p===p.hid||p.wards.includes(a.p))&&a.st==='booked'&&a.day>=today()).length;
+    if(open>=3){closeModal();flash('err','لديك 3 حجوزات مفتوحة. ألغِ أحدها أولاً.');render();return}
+    const [day,tm]=slot.split('|');db.appts.push({id:db.seq++,doc:ds.confirm,p:forH,day,t:tm,st:'booked'});save();closeModal();flash('ok',`تم الحجز: ${dayName(day)} ${day} الساعة ${tm}.`);S.view='appts';render();return}
+  if(ds.cancel){db.appts.find(a=>a.id===+ds.cancel).st='cancelled';save();flash('ok','أُلغي الموعد.');render();return}
+  if(ds.rate){rateModal(+ds.rate);return}
+  if(ds.star){const [k,n]=ds.star.split(':');S.rate[k]=+n;const c=$('#rcm').value;drawRate();$('#rcm').value=c;return}
+  if(ds.act==='sendRate'){const r=S.rate,a=db.appts.find(x=>x.id===r.id);docOf(a.doc).r.push({a:r.a,b:r.b,c:r.c,d:r.d,t:$('#rcm').value.trim()});a.rated=true;save();closeModal();flash('ok','شكراً. نُشر تقييمك مرتبطاً بزيارة مكتملة.');render();return}
+  if(ds.open){openFile(ds.open);return}
+  if(ds.done||ds.noshow){const a=db.appts.find(x=>x.id===+(ds.done||ds.noshow));a.st=ds.done?'completed':'no_show';if(ds.done)a.rated=false;save();render();return}
+  if(ds.approve){const r=db.results.find(x=>x.id===+ds.approve);r.st='approved';r.by='D0';save();flash('ok','اعتُمدت النتيجة وأصبحت مرئية للمريض.');render();return}
+  if(ds.ack){db.results.find(x=>x.id===+ds.ack).ack=true;save();render();return}
+  if(ds.verify){const [id,i]=ds.verify.split(':').map(Number);const a=db.apps.find(x=>x.id===id);const ref='SYN-'+(2000+Math.floor(rnd()*7999));a.docs[i].st='verified';a.docs[i].ref=ref;
+    if(a.st==='pending'&&a.docs.every(d=>d.st==='verified')){a.st='documents_verified';flash('ok','اكتملت الوثائق. الطلب الآن: الوثائق متحقَّق منها.')}else flash('ok',`تأكدت الجهة المصدرة من الوثيقة (مرجع ${ref}).`);save();render();return}
+  if(ds.reject){const [id,i]=ds.reject.split(':').map(Number);db.apps.find(x=>x.id===id).docs[i].st='rejected';save();flash('warn','رُفضت الوثيقة. يحتاج الطلب وثيقة بديلة.');render();return}
+  if(ds.approveapp){const a=db.apps.find(x=>x.id===+ds.approveapp);if(a.by===S.who.role){flash('err','مبدأ العيون الأربع: من فتح الطلب لا يعتمده. بدّل الحساب إلى المسجّل الثاني.');render();return}a.st='professionally_approved';a.ap=S.who.role;save();flash('ok','اعتُمد مهنياً.');render();return}
+  if(ds.activate){const a=db.apps.find(x=>x.id===+ds.activate);a.st='active';if(a.role==='doctor'&&!db.docs.some(d=>d.n===a.n))db.docs.push({id:'D'+db.seq++,n:a.n,sp:a.sp,fac:'H0',state:'active',r:[],valid:addDays(today(),365)});save();flash('ok','الحساب نشط، والطبيب يظهر الآن في الدليل.');render();return}
+  if(ds.suspend){db.apps.find(x=>x.id===+ds.suspend).st='suspended';save();flash('warn','أُوقف الحساب.');render();return}
+});
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(f){S.tab[f]=e.target.value;render()}});
+function openFile(h){const p=person(h);if(!p){flash('err','الرقم الصحي غير موجود.');render();return}
+  db.log.push({p:p.hid,who:STAFF.doc.n,why:'رعاية مباشرة',at:nowStamp()});save();S.view='patient';S.tab={open:p.hid};render()}
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+  if(id==='regf'){const path=S.tab.path||'national';const n=$('#rn').value.trim(),b=$('#rb').value,g=$('#rg').value;
+    if(!n||!b){flash('err','أكمل الاسم وتاريخ الميلاد.');render();return}
+    let nid='',guardian=null;
+    if(path==='national'){nid=$('#nid').value.replace(/\D/g,'');if(nid.length!==12){flash('err','رقم البطاقة الوطنية 12 رقماً.');render();return}
+      const ex=db.people.find(p=>p.nid===nid);if(ex){flash('err',`هذا الشخص مسجّل مسبقاً برقم صحي ${fmtH(ex.hid)}. التسجيل يتم مرة واحدة.`);render();return}}
+    if(path==='child'){guardian=findHid($('#ghid').value);if(!guardian){flash('err','الرقم الصحي لولي الأمر غير موجود.');render();return}}
+    const dup=db.people.find(p=>p.n===n&&p.born===b&&p.g===g);if(dup){flash('err',`احتمال تكرار: ${dup.n} مسجّل بالاسم وتاريخ الميلاد والمحافظة نفسها (${fmtH(dup.hid)}). يُحال إلى المراجعة.`);render();return}
+    const p={hid:newHid(db),n,sex:$('#rs').value,born:b,g,nid,path:{national:'البطاقة الوطنية',child:'طفل عبر ولي الأمر',none:'دون وثائق'}[path],ins:false,allergy:[],meds:[],wards:[],ch:$('#rc').value,temp:path==='none',guardian:guardian?guardian.hid:undefined};
+    db.people.push(p);if(guardian)guardian.wards.push(p.hid);save();flash('ok','تم التسجيل وأُصدر الرقم الصحي.');S.tab={path,created:p.hid};render();return}
+  if(id==='psf'){openFile(String($('#ps').value).replace(/\D/g,''));return}
+  if(id==='rxf'){const p=person(S.tab.open),drug=$('#rxd').value,dose=$('#rxo').value.trim();const cur=db.rx.filter(r=>r.p===p.hid).map(r=>r.drug);
+    const cls=DRUGS.find(d=>d[0]===drug)[1];const warns=[];if(cls&&p.allergy.includes(cls))warns.push(`حساسية مسجّلة: ${cls}`);
+    IX.forEach(([a,b,s,w])=>{if((a===drug&&cur.includes(b))||(b===drug&&cur.includes(a)))warns.push(`تداخل ${s} مع ${a===drug?b:a}: ${w}`)});
+    const why=$('#rxwhy');
+    if(warns.length&&!(why&&why.value.trim())){$('#rxw').innerHTML=`<div class="msg err">${warns.map(esc).join('<br>')}</div><div class="f"><label for="rxwhy">سبب التجاوز (يُسجَّل)</label><input id="rxwhy"></div>`;return}
+    db.rx.push({id:db.seq++,p:p.hid,drug,dose,by:'D0',day:today(),override:warns.length?why.value.trim():''});save();flash('ok',warns.length?'حُفظت الوصفة مع تسجيل سبب التجاوز.':'لا تداخلات. حُفظت الوصفة.');render();return}
+  if(id==='labf'){const p=findHid($('#lh').value);if(!p){flash('err','الرقم الصحي غير موجود.');render();return}const t=test($('#lt').value),v=parseFloat($('#lv').value);
+    if(isNaN(v)){flash('err','أدخل قيمة رقمية.');render();return}
+    const crit=v<t.lo||v>t.hi;db.results.push({id:db.seq++,p:p.hid,test:t.c,v,day:today(),st:'pending',crit,ack:false});save();
+    flash(crit?'warn':'ok',crit?'نتيجة حرجة: أُرسل تنبيه فوري للطبيب.':'أُرسلت النتيجة. تظهر للمريض بعد اعتماد الطبيب.');S.view='sent';render();return}
+  if(id==='appf'){const n=$('#an').value.trim(),role=$('#ar').value;if(!n)return;const sp=role==='doctor'?$('#as').value:'';
+    const req=DOCREQ[role==='doctor'&&sp!=='طب الأسرة'?'specialist':role];
+    const a={id:db.seq++,n,role,sp,fac:'H0',st:'pending',by:S.who.role,ap:'',docs:req.map(k=>({k,st:'submitted',ref:''})),extra:[],day:today()};db.apps.push(a);save();
+    flash('ok','فُتح الطلب بحالة "قيد الانتظار".');S.view='queue';S.tab={app:a.id};render();return}
+});
+render();
+}
+</script>
+</body>
+</html>
