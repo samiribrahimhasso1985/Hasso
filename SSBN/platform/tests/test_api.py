@@ -5,14 +5,14 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from conftest import ADMIN, AUDITOR, BGD_DOCTOR, BGD_LAB, BGD_NURSE, BGD_REGISTRAR, BSR_DOCTOR
+from conftest import ADMIN, AUDITOR, BGD_DOCTOR, BGD_LAB, BGD_NURSE, BGD_REGISTRAR, BSR_DOCTOR, civil_id
 from ssbn import health_id
 
 
 def _new_patient(client, token, **extra):
     body = {"name_ar": f"اختبار {uuid.uuid4().hex[:6]}", "sex": "female", "birth_date": "1990-05-01",
-            "governorate": "Baghdad", **extra}
-    r = client.post("/patients", json=body, headers=token(BGD_REGISTRAR))
+            "governorate": "Baghdad", "identity_basis": "civil_id", "civil_id": civil_id(), **extra}
+    r = client.post("/registration/persons", json=body, headers=token(BGD_REGISTRAR))
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -40,8 +40,8 @@ def test_errors_localised(client):
     assert r.json()["error"]["message"] == "Authentication required."
 
 
-def test_dev_token_rejects_unknown_user(client):
-    assert client.post("/auth/dev-token", json={"username": "nobody"}).status_code == 401
+def test_dev_token_rejects_unknown_person(client):
+    assert client.post("/auth/dev-token", json={"health_id": "9000-0000-0009"}).status_code in (401, 422)
 
 
 # ---------------------------------------------------------------- identity --
@@ -73,20 +73,22 @@ def test_name_search_needs_birth_date(client, token):
 
 def test_duplicate_detected_across_spelling_variants(client, token):
     _new_patient(client, token, name_ar="فاطمة أحمد كريم", birth_date="1985-02-02")
-    r = client.post("/patients", json={"name_ar": "فاطمه احمد كريم", "sex": "female", "birth_date": "1985-02-02"},
-                    headers=token(BGD_REGISTRAR))
+    r = client.post("/registration/persons", headers=token(BGD_REGISTRAR),
+                    json={"name_ar": "فاطمه احمد كريم", "sex": "female", "birth_date": "1985-02-02",
+                          "identity_basis": "civil_id", "civil_id": civil_id()})
     assert r.status_code == 409 and r.json()["error"]["code"] == "possible_duplicate"
-    forced = client.post("/patients?force=true",
-                         json={"name_ar": "فاطمه احمد كريم", "sex": "female", "birth_date": "1985-02-02"},
-                         headers=token(BGD_REGISTRAR))
+    forced = client.post("/registration/persons?force=true", headers=token(BGD_REGISTRAR),
+                         json={"name_ar": "فاطمه احمد كريم", "sex": "female", "birth_date": "1985-02-02",
+                               "identity_basis": "civil_id", "civil_id": civil_id()})
     assert forced.status_code == 201
 
 
 def test_client_ref_makes_registration_idempotent(client, token):
     ref = str(uuid.uuid4())
     a = _new_patient(client, token, client_ref=ref)
-    b = client.post("/patients", json={"name_ar": "أي اسم آخر", "sex": "male", "client_ref": ref},
-                    headers=token(BGD_REGISTRAR)).json()
+    b = client.post("/registration/persons", headers=token(BGD_REGISTRAR),
+                    json={"name_ar": "أي اسم آخر", "sex": "male", "client_ref": ref,
+                          "identity_basis": "civil_id", "civil_id": civil_id()}).json()
     assert a["id"] == b["id"]
 
 
@@ -100,7 +102,8 @@ def test_optimistic_locking_on_patient_update(client, token):
 
 
 def test_lab_tech_cannot_register_patients(client, token):
-    r = client.post("/patients", json={"name_ar": "س س", "sex": "male"}, headers=token(BGD_LAB))
+    r = client.post("/registration/persons", headers=token(BGD_LAB),
+                    json={"name_ar": "س س", "sex": "male", "identity_basis": "civil_id", "civil_id": civil_id()})
     assert r.status_code == 403
 
 
@@ -247,16 +250,14 @@ def test_patch_cannot_store_invalid_value(client, token):
 
 # -------------------------------------------------------------------- FHIR --
 
-def test_fhir_everything_bundle(client, token, app):
-    from ssbn.db import get_db
-    from ssbn.models import Facility, Observation, Patient
-
-    db = next(get_db())
-    phc = db.scalar(select(Facility).where(Facility.code == "SYN-BGD-P1"))
-    pid = db.scalar(select(Patient.id).join(Observation, Observation.patient_id == Patient.id)
-                    .where(Patient.primary_facility_id == phc.id, Observation.category == "laboratory"))
-    db.close()
-    assert pid, "synthetic data should contain a Baghdad patient with lab results"
+def test_fhir_everything_bundle(client, token):
+    pid = _patient_at_bgd(client, token)["id"]
+    h = token(BGD_DOCTOR)
+    client.post(f"/patients/{pid}/encounters", headers=h,
+                json={"encounter_class": "outpatient", "started_at": "2026-12-01T08:00:00Z"})
+    client.post(f"/patients/{pid}/observations", headers=h,
+                json={"category": "laboratory", "code": "718-7", "display": "Hemoglobin",
+                      "value_number": 12.9, "unit": "g/dL", "effective_at": "2026-12-01T09:00:00Z"})
 
     b = client.get(f"/fhir/Patient/{pid}/$everything", headers=token(BGD_DOCTOR)).json()
     assert b["resourceType"] == "Bundle"

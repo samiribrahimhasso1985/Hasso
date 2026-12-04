@@ -1,4 +1,4 @@
-"""SSBN core data model (Phase 1).
+"""SSBN core data model.
 
 Principles:
   * Clinical records are never hard-deleted. A wrong entry is marked
@@ -50,28 +50,23 @@ class Facility(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
-class Practitioner(Base):
-    """A staff account. Authentication itself is delegated to the national
-    OpenID Connect provider in production; this row holds role and facility."""
-    __tablename__ = "practitioners"
+# --------------------------------------------- national identity & registration --
+#
+# One person registers once and receives one lifelong National Health Number
+# (NHN). The same person can be a patient, a doctor, a trainer and a parent:
+# professional roles are RoleAssignment rows on that single Person, never
+# separate accounts. Three things are kept apart on purpose:
+#   civil_id        proof of identity (national civil status card, verified
+#                   against the civil registry)
+#   InsuranceEnrollment  proof of health-insurance enrolment and entitlement
+#   health_id (NHN) the key that links one health record across institutions
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    username: Mapped[str] = mapped_column(String(64), unique=True)
-    full_name: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(32))
-    facility_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"))
-    license_number: Mapped[str | None] = mapped_column(String(64))
-    active: Mapped[bool] = mapped_column(Boolean, default=True)
-    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
-
-
-# ------------------------------------------------------------------ patient --
-
-class Patient(Base):
-    __tablename__ = "patients"
+class Person(Base):
+    __tablename__ = "persons"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     health_id: Mapped[str] = mapped_column(String(14), unique=True, index=True)
+    civil_id: Mapped[str | None] = mapped_column(String(32), unique=True)
     name_ar: Mapped[str] = mapped_column(String(255))
     name_latin: Mapped[str | None] = mapped_column(String(255))
     name_ku: Mapped[str | None] = mapped_column(String(255))
@@ -82,11 +77,18 @@ class Patient(Base):
     phone: Mapped[str | None] = mapped_column(String(32))
     governorate: Mapped[str | None] = mapped_column(String(64))
     address: Mapped[str | None] = mapped_column(Text)
+    country_of_residence: Mapped[str] = mapped_column(String(2), default="IQ")
     preferred_language: Mapped[str] = mapped_column(String(8), default="ar")  # ar | ckb | kmr | en
     primary_facility_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"))
-    national_id_ref: Mapped[str | None] = mapped_column(String(64))  # link to unified ID card, when decided
-    status: Mapped[str] = mapped_column(String(16), default="active")  # active | merged | inactive
-    merged_into_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"))
+    # How identity was established, and through which channel.
+    identity_basis: Mapped[str] = mapped_column(String(16))  # civil_id | guardian | alternative
+    registration_channel: Mapped[str] = mapped_column(String(16))  # facility | field_team | consulate | online
+    verification_level: Mapped[str] = mapped_column(String(16))  # verified | provisional
+    verification_ref: Mapped[str | None] = mapped_column(String(128))  # registry ref or case number
+    verifying_authority: Mapped[str | None] = mapped_column(String(128))
+    assisted_reason: Mapped[str | None] = mapped_column(String(32))  # elderly | disability | none
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active | merged | deceased
+    merged_into_id: Mapped[str | None] = mapped_column(ForeignKey("persons.id"))
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     client_ref: Mapped[str | None] = mapped_column(String(64), unique=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
@@ -95,7 +97,65 @@ class Patient(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     updated_by: Mapped[str] = mapped_column(String(36))
 
-    __table_args__ = (Index("ix_patients_match", "name_key", "birth_date", "sex"),)
+    __table_args__ = (Index("ix_persons_match", "name_key", "birth_date", "sex"),)
+
+
+class RoleAssignment(Base):
+    """A verified professional role of one person. Granted only by a Ministry
+    of Health registrar, within that registrar's authority (federal MoH or
+    Kurdistan Region MoH). Each assignment is a separate portal with its own
+    permissions; holding several never merges their permissions."""
+    __tablename__ = "role_assignments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    person_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), index=True)
+    role: Mapped[str] = mapped_column(String(32))
+    specialty: Mapped[str | None] = mapped_column(String(64))
+    facility_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"))
+    department: Mapped[str | None] = mapped_column(String(64))
+    authority: Mapped[str] = mapped_column(String(16))  # federal_moh | krg_moh
+    license_number: Mapped[str | None] = mapped_column(String(64))
+    evidence_ref: Mapped[str | None] = mapped_column(String(128))  # syndicate / ministry decision ref
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active | suspended | revoked
+    granted_by: Mapped[str | None] = mapped_column(String(36))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    valid_until: Mapped[date | None] = mapped_column(Date)
+    revoked_reason: Mapped[str | None] = mapped_column(String(255))
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Guardianship(Base):
+    """A child (or a person under legal guardianship) linked to the adult who
+    may act for them. Gives proxy access in the citizen app."""
+    __tablename__ = "guardianships"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    ward_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), index=True)
+    guardian_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), index=True)
+    relationship: Mapped[str] = mapped_column(String(24))  # mother | father | legal_guardian
+    legal_basis: Mapped[str | None] = mapped_column(String(128))
+    valid_until: Mapped[date | None] = mapped_column(Date)  # 18th birthday for minors
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    created_by: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (UniqueConstraint("ward_id", "guardian_id"),)
+
+
+class InsuranceEnrollment(Base):
+    """SSBN national health-insurance card. Proves enrolment; it does NOT by
+    itself define which services are free. Coverage and entitlements follow a
+    national policy agreed with the competent authority (coverage_policy_ref)."""
+    __tablename__ = "insurance_enrollments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    person_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), unique=True)
+    card_number: Mapped[str] = mapped_column(String(32), unique=True)
+    issuer: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active | suspended | cancelled
+    coverage_policy_ref: Mapped[str | None] = mapped_column(String(64))
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    issued_by: Mapped[str] = mapped_column(String(36))
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 # ----------------------------------------------------------- clinical rows --
@@ -113,7 +173,7 @@ class ClinicalMixin:
 
 
 def _patient_fk() -> Mapped[str]:
-    return mapped_column(ForeignKey("patients.id"), index=True)
+    return mapped_column(ForeignKey("persons.id"), index=True)
 
 
 class Encounter(ClinicalMixin, Base):
@@ -184,6 +244,10 @@ class Observation(ClinicalMixin, Base):
     reference_range: Mapped[str | None] = mapped_column(String(64))
     interpretation: Mapped[str | None] = mapped_column(String(8))  # L | N | H
     effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # A result reaches the citizen app only after the responsible clinician
+    # releases it.
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    released_by: Mapped[str | None] = mapped_column(String(36))
 
 
 # --------------------------------------------------------- history & audit --
@@ -210,6 +274,7 @@ class AuditEvent(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     actor_id: Mapped[str] = mapped_column(String(36), index=True)
     actor_role: Mapped[str] = mapped_column(String(32))
+    actor_assignment_id: Mapped[str | None] = mapped_column(String(36))
     facility_id: Mapped[str | None] = mapped_column(String(36))
     action: Mapped[str] = mapped_column(String(24))  # create | read | update | search | break_glass | denied
     resource_type: Mapped[str] = mapped_column(String(32))
@@ -225,7 +290,7 @@ class CareRelationship(Base):
     logged break-glass access that expires."""
     __tablename__ = "care_relationships"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    patient_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("persons.id"), index=True)
     facility_id: Mapped[str | None] = mapped_column(String(36))
     practitioner_id: Mapped[str | None] = mapped_column(String(36))
     reason: Mapped[str] = mapped_column(String(32))  # encounter | primary_facility | break_glass

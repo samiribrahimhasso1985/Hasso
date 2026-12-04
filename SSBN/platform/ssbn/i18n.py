@@ -63,6 +63,71 @@ MESSAGES: dict[str, dict[str, str]] = {
         "ckb": "بە ژمارەی تەندروستی بگەڕێ، یان بە ناو لەگەڵ ڕێکەوتی لەدایکبوون.",
         "en": "Search by health number, or by name together with birth date.",
     },
+    "role_inactive": {
+        "ar": "هذا الدور موقوف أو منتهٍ. اختر بوابة أخرى أو راجع وزارة الصحة.",
+        "ckb": "ئەم ڕۆڵە ڕاگیراوە یان کۆتایی هاتووە.",
+        "en": "This role is suspended or expired. Choose another portal or contact the Ministry of Health.",
+    },
+    "integration_not_available": {
+        "ar": "الربط مع الجهة الرسمية غير مفعّل بعد. يتطلب اتفاقاً تقنياً وقانونياً.",
+        "ckb": "پەیوەندی لەگەڵ لایەنی فەرمی هێشتا چالاک نییە.",
+        "en": "The official integration is not active yet; it requires a technical and legal agreement.",
+    },
+    "civil_id_not_verified": {
+        "ar": "تعذّر التحقق من البطاقة الوطنية في سجل الأحوال المدنية.",
+        "ckb": "پشتڕاستکردنەوەی کارتی نیشتمانی سەرکەوتوو نەبوو.",
+        "en": "The national ID could not be verified with the civil registry.",
+    },
+    "already_registered": {
+        "ar": "هذا الشخص مسجل مسبقاً. كل شخص يُسجَّل مرة واحدة فقط.",
+        "ckb": "ئەم کەسە پێشتر تۆمار کراوە. هەر کەسێک تەنها یەک جار تۆمار دەکرێت.",
+        "en": "This person is already registered. Each person registers only once.",
+    },
+    "registration_incomplete": {
+        "ar": "بيانات مسار التسجيل المختار ناقصة.",
+        "ckb": "زانیاری ڕێگای تۆمارکردن ناتەواوە.",
+        "en": "Required information for the chosen registration pathway is missing.",
+    },
+    "guardian_invalid": {
+        "ar": "ولي الأمر غير موجود، أو غير موثق، أو ليس بالغاً.",
+        "ckb": "سەرپەرشتیار نەدۆزرایەوە یان پشتڕاست نەکراوەتەوە.",
+        "en": "Guardian not found, not verified, or not an adult.",
+    },
+    "verification_required": {
+        "ar": "يجب استكمال التحقق من الهوية أولاً.",
+        "ckb": "سەرەتا دەبێت ناسنامە پشتڕاست بکرێتەوە.",
+        "en": "Identity verification must be completed first.",
+    },
+    "cannot_grant_self": {
+        "ar": "لا يمكنك منح صلاحية مهنية لنفسك.",
+        "ckb": "ناتوانیت دەسەڵات بە خۆت بدەیت.",
+        "en": "You cannot grant a professional role to yourself.",
+    },
+    "authority_mismatch": {
+        "ar": "هذه المؤسسة خارج نطاق صلاحية جهتك (الوزارة الاتحادية أو وزارة صحة الإقليم).",
+        "ckb": "ئەم دامەزراوەیە لە دەرەوەی دەسەڵاتی لایەنەکەتە.",
+        "en": "This facility is outside your authority (federal or Kurdistan Region Ministry of Health).",
+    },
+    "role_not_grantable": {
+        "ar": "هذا الدور لا يُمنح من هنا؛ يُمنح عبر إجراء الحوكمة الوطنية.",
+        "ckb": "ئەم ڕۆڵە لێرەوە نادرێت.",
+        "en": "This role is not granted here; it follows the national governance procedure.",
+    },
+    "role_exists": {
+        "ar": "هذا الدور ممنوح مسبقاً لهذا الشخص في المؤسسة نفسها.",
+        "ckb": "ئەم ڕۆڵە پێشتر دراوە.",
+        "en": "This role is already active for this person at this facility.",
+    },
+    "invalid_portal": {
+        "ar": "هذه البوابة غير متاحة لحسابك.",
+        "ckb": "ئەم دەروازەیە بۆ هەژمارەکەت بەردەست نییە.",
+        "en": "This portal is not available to your account.",
+    },
+    "already_enrolled": {
+        "ar": "لهذا الشخص بطاقة ضمان صحي صادرة مسبقاً.",
+        "ckb": "ئەم کەسە پێشتر کارتی دڵنیایی تەندروستی هەیە.",
+        "en": "This person already has a health-insurance card.",
+    },
     "invalid_status": {
         "ar": "حالة السجل غير مسموحة.",
         "ckb": "دۆخی تۆمارەکە ڕێگەپێدراو نییە.",

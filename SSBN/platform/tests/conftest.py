@@ -3,6 +3,7 @@ PostgreSQL URL to run the same suite against PostgreSQL."""
 from __future__ import annotations
 
 import os
+import random
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,11 +21,19 @@ def app(tmp_path_factory):
     db.reset_engine()
     from ssbn import models  # noqa: F401
 
-    db.Base.metadata.drop_all(db.get_engine())
+    engine = db.get_engine()
+    if engine.dialect.name == "postgresql":
+        # Throwaway test database: start from an empty schema so tables left
+        # by an older schema version cannot interfere.
+        from sqlalchemy import text
+        with engine.begin() as conn:
+            conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
+    else:
+        db.Base.metadata.drop_all(engine)
     db.init_db()
     from ssbn import synthetic
 
-    synthetic.run(patients=12, seed=7, governorates=2, db=next(db.get_db()))
+    synthetic.run(patients=12, seed=7, db=next(db.get_db()))
     from ssbn.main import app as fastapi_app
 
     return fastapi_app
@@ -37,24 +46,59 @@ def client(app):
 
 
 @pytest.fixture(scope="session")
-def token(client):
-    cache: dict[str, str] = {}
+def directory(client):
+    return client.get("/auth/dev-directory").json()
 
-    def get(username: str) -> dict:
-        if username not in cache:
-            r = client.post("/auth/dev-token", json={"username": username})
-            assert r.status_code == 200, r.text
-            cache[username] = r.json()["access_token"]
-        return {"Authorization": f"Bearer {cache[username]}"}
+
+def find_staff(directory, who: tuple) -> dict:
+    role, facility, *authority = who
+    for d in directory:
+        if d["role"] == role and d["facility_code"] == facility and (not authority or d["authority"] == authority[0]):
+            return d
+    raise LookupError(who)
+
+
+@pytest.fixture(scope="session")
+def token(client, directory):
+    """token(("doctor", "SYN-BGD-P1")) -> auth header for that synthetic
+    person, switched into that professional portal."""
+    cache: dict[tuple, str] = {}
+
+    def get(who: tuple) -> dict:
+        if who not in cache:
+            d = find_staff(directory, who)
+            cache[who] = sign_in(client, d["health_id"], d["assignment_id"])
+        return {"Authorization": f"Bearer {cache[who]}"}
 
     return get
 
 
-# Synthetic staff created by the generator for the first two governorates.
-BGD_DOCTOR = "doctor.syn-bgd-p1"
-BGD_NURSE = "nurse.syn-bgd-p1"
-BGD_REGISTRAR = "registrar.syn-bgd-p1"
-BGD_LAB = "lab_tech.syn-bgd-l1"
-BSR_DOCTOR = "doctor.syn-bsr-p1"
-AUDITOR = "auditor.national"
-ADMIN = "admin.national"
+def sign_in(client, health_id: str, assignment_id: str | None = None) -> str:
+    r = client.post("/auth/dev-token", json={"health_id": health_id})
+    assert r.status_code == 200, r.text
+    tok = r.json()["access_token"]
+    if assignment_id is None:
+        return tok
+    r = client.post("/auth/switch", json={"assignment_id": assignment_id}, headers={"Authorization": f"Bearer {tok}"})
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+def bearer(tok: str) -> dict:
+    return {"Authorization": f"Bearer {tok}"}
+
+
+def civil_id() -> str:
+    return "SYN" + "".join(str(random.randrange(1, 10)) for _ in range(10))
+
+
+# Synthetic staff created by the generator.
+BGD_DOCTOR = ("doctor", "SYN-BGD-P1")
+BGD_NURSE = ("nurse", "SYN-BGD-P1")
+BGD_REGISTRAR = ("registrar", "SYN-BGD-P1")
+BGD_LAB = ("lab_tech", "SYN-BGD-L1")
+BSR_DOCTOR = ("doctor", "SYN-BSR-P1")
+AUDITOR = ("auditor", None)
+ADMIN = ("admin", None)
+MOH_FEDERAL = ("moh_registrar", None, "federal_moh")
+MOH_KRG = ("moh_registrar", None, "krg_moh")

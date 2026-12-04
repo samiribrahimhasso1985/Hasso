@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import random
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import select
@@ -27,8 +28,8 @@ from . import audit, health_id
 from .config import get_settings
 from .db import get_db, init_db
 from .models import (
-    Allergy, CareRelationship, Condition, Encounter, Facility, Immunization, Medication, Observation,
-    Patient, Practitioner,
+    Allergy, CareRelationship, Condition, Encounter, Facility, Guardianship, Immunization,
+    InsuranceEnrollment, Medication, Observation, Person, RoleAssignment,
 )
 from .security import CurrentUser
 from .text import normalize_name
@@ -89,23 +90,69 @@ def _dt(d: date, hour: int = 9) -> datetime:
     return datetime.combine(d, time(hour, 0), tzinfo=timezone.utc)
 
 
+@dataclass(frozen=True)
+class Staff:
+    id: str            # person id
+    role: str
+    facility_id: str | None
+    assignment_id: str
+    authority: str
+
+
 class Generator:
     def __init__(self, db: Session, seed: int):
         self.db = db
         self.r = random.Random(seed)
         self.today = date.today()
 
-    def _actor(self, p: Practitioner) -> CurrentUser:
-        return CurrentUser(id=p.id, role=p.role, facility_id=p.facility_id)
+    def _actor(self, st: "Staff") -> CurrentUser:
+        return CurrentUser(id=st.id, role=st.role, facility_id=st.facility_id, assignment_id=st.assignment_id)
 
-    def _add(self, row, rtype: str, actor: Practitioner):
+    def _add(self, row, rtype: str, actor: "Staff"):
         self.db.add(row)
         self.db.flush()
         audit.record_version(self.db, row, rtype, self._actor(actor))
         return row
 
+    def _new_health_id(self) -> str:
+        hid = health_id.generate(synthetic=True, rng=self.r)
+        while self.db.scalar(select(Person.id).where(Person.health_id == hid)):
+            hid = health_id.generate(synthetic=True, rng=self.r)
+        return hid
+
+    def _civil_id(self) -> str:
+        return "SYN" + "".join(str(self.r.randrange(1, 10)) for _ in range(10))
+
+    def _person(self, *, sex, age, governorate, facility_id, created_by, basis="civil_id", channel="facility",
+                language="ar", **extra) -> Person:
+        r = self.r
+        first = r.choice(MALE if sex == "male" else FEMALE)
+        father, grand = extra.pop("father", None) or r.choice(MALE), r.choice(MALE)
+        name_ar = f"{first[0]} {father[0]} {grand[0]}"
+        birth = self.today - timedelta(days=age * 365 + r.randint(0, 364))
+        civil = self._civil_id() if basis == "civil_id" else None
+        p = Person(health_id=self._new_health_id(), civil_id=civil, name_ar=name_ar,
+                   name_latin=f"{first[1]} {father[1]} {grand[1]}", name_key=normalize_name(name_ar),
+                   sex=sex, birth_date=birth, phone=f"0770000{r.randint(1000, 9999)}", governorate=governorate,
+                   preferred_language=language, primary_facility_id=facility_id, identity_basis=basis,
+                   registration_channel=channel,
+                   verification_level="provisional" if basis == "alternative" else "verified",
+                   verification_ref=f"SYN-CR-{r.randint(100000, 999999)}" if civil else extra.pop("ref", None),
+                   verifying_authority="civil_registry" if civil else extra.pop("authority", None),
+                   is_synthetic=True, created_by=created_by, updated_by=created_by, **extra)
+        self.db.add(p)
+        self.db.flush()
+        return p
+
     # ------------------------------------------------------------ facilities
-    def facilities(self, n_governorates: int) -> list[tuple[Facility, dict[str, Practitioner]]]:
+    def facilities(self, n_governorates: int) -> list[tuple[Facility, dict[str, "Staff"]]]:
+        # National-level accounts. The two Ministry of Health registrars (federal
+        # and Kurdistan Region) are created by the governance procedure, which
+        # this bootstrap stands in for; every other role is granted by them.
+        self.registrars = {auth: self._staff("moh_registrar", None, authority=auth, granted_by=None)
+                           for auth in ("federal_moh", "krg_moh")}
+        for role in ("auditor", "admin"):
+            self._staff(role, None, authority="federal_moh", granted_by=None)
         out = []
         for code, ar, en, authority in GOVERNORATES[:n_governorates]:
             for kind, label_ar, label_en, suffix in [("hospital", "مستشفى", "Hospital", "H1"),
@@ -121,29 +168,46 @@ class Generator:
                     self.db.flush()
                 roles = {"lab": ["lab_tech"], "phc": ["doctor", "nurse", "registrar"],
                          "hospital": ["doctor", "nurse", "registrar", "pharmacist"]}[kind]
-                staff = {role: self._practitioner(role, f) for role in roles}
+                staff = {role: self._staff(role, f, authority=authority,
+                                           granted_by=self.registrars[authority].id) for role in roles}
                 out.append((f, staff))
-        for role in ("auditor", "admin"):
-            self._practitioner(role, None)
+        # One person, several verified roles: the first primary-care doctor is
+        # also a certified first-aid trainer, through a separate portal.
+        if out:
+            doc = next(s for f, s in out if f.kind == "phc")["doctor"]
+            if not self.db.scalar(select(RoleAssignment.id).where(
+                    RoleAssignment.person_id == doc.id, RoleAssignment.role == "trainer")):
+                self.db.add(RoleAssignment(person_id=doc.id, role="trainer", specialty="first_aid",
+                                           authority=doc.authority, evidence_ref="SYN-ACADEMY-CERT-001",
+                                           granted_by=self.registrars[doc.authority].id, is_synthetic=True))
         return out
 
-    def _practitioner(self, role: str, f: Facility | None) -> Practitioner:
-        username = f"{role}.{f.code.lower()}" if f else f"{role}.national"
-        p = self.db.scalar(select(Practitioner).where(Practitioner.username == username))
-        if p is None:
-            p = Practitioner(username=username, full_name=f"Synthetic {role} ({f.code if f else 'national'})",
-                             role=role, facility_id=f.id if f else None,
-                             license_number=f"SYN-{self.r.randint(10000, 99999)}" if role in
-                             ("doctor", "nurse", "pharmacist") else None, is_synthetic=True)
-            self.db.add(p)
+    def _staff(self, role: str, f: Facility | None, authority: str, granted_by: str | None) -> "Staff":
+        a = self.db.scalar(select(RoleAssignment).where(
+            RoleAssignment.role == role,
+            RoleAssignment.facility_id == (f.id if f else None) if f else RoleAssignment.facility_id.is_(None),
+            RoleAssignment.authority == authority, RoleAssignment.is_synthetic.is_(True)))
+        if a is None:
+            p = self._person(sex=self.r.choice(["male", "female"]), age=self.r.randint(28, 60),
+                             governorate=f.governorate if f else "Baghdad", facility_id=None,
+                             created_by="synthetic-generator")
+            specialty = {"doctor": "internal_medicine" if f and f.kind == "hospital" else "family_medicine"}
+            a = RoleAssignment(person_id=p.id, role=role, specialty=specialty.get(role),
+                               facility_id=f.id if f else None, authority=authority,
+                               license_number=f"SYN-{self.r.randint(10000, 99999)}"
+                               if role in ("doctor", "nurse", "pharmacist") else None,
+                               evidence_ref="SYN-MOH-DECISION", granted_by=granted_by, is_synthetic=True)
+            self.db.add(a)
             self.db.flush()
-        return p
+        return Staff(id=a.person_id, role=a.role, facility_id=a.facility_id, assignment_id=a.id,
+                     authority=a.authority)
 
     # -------------------------------------------------------------- patients
     def patients(self, n: int, sites) -> int:
         hospitals = [(f, s) for f, s in sites if f.kind == "hospital"]
         phcs = {f.governorate: (f, s) for f, s in sites if f.kind == "phc"}
         labs = {f.governorate: (f, s) for f, s in sites if f.kind == "lab"}
+        self.adults: dict[str, list[Person]] = {}
         for _ in range(n):
             hosp, hstaff = self.r.choice(hospitals)
             phc, pstaff = phcs[hosp.governorate]
@@ -151,26 +215,54 @@ class Generator:
             self._patient(phc, pstaff, hosp, hstaff, lstaff)
         return n
 
+    def _register(self, phc, reg, age, sex) -> Person:
+        """Pick a registration pathway the way it would happen in practice."""
+        r, gov = self.r, phc.governorate
+        lang = "ckb" if phc.authority == "krg_moh" else "ar"
+        common = dict(sex=sex, age=age, governorate=gov, facility_id=phc.id, created_by=reg.id, language=lang)
+        adults = self.adults.setdefault(gov, [])
+        if age < 18:
+            # Children are registered by a verified parent and linked to them.
+            if not adults:
+                adults.append(self._person(sex="female", age=r.randint(25, 45), governorate=gov,
+                                           facility_id=phc.id, created_by=reg.id, language=lang))
+            parent = r.choice(adults)
+            child = self._person(**common, basis="guardian", father=None,
+                                 ref=f"guardian:{parent.health_id}", authority=f"guardian:{parent.health_id}")
+            self.db.add(Guardianship(ward_id=child.id, guardian_id=parent.id,
+                                     relationship="mother" if parent.sex == "female" else "father",
+                                     valid_until=child.birth_date.replace(year=child.birth_date.year + 18)
+                                     if not (child.birth_date.month == 2 and child.birth_date.day == 29)
+                                     else child.birth_date.replace(year=child.birth_date.year + 18, day=28),
+                                     created_by=reg.id))
+            return child
+        roll = r.random()
+        if roll < 0.03:
+            p = self._person(**common, basis="alternative", ref=f"SYN-CASE-{r.randint(1000, 9999)}",
+                             authority="Synthetic civil status directorate")
+        elif roll < 0.05:
+            p = self._person(**common, channel="consulate", country_of_residence=r.choice(["DE", "SE", "TR", "JO"]))
+        elif age >= 70 and roll < 0.5:
+            p = self._person(**common, channel="field_team", assisted_reason="elderly")
+        else:
+            p = self._person(**common)
+        if p.verification_level == "verified":
+            adults.append(p)
+            if r.random() < 0.6:
+                self.db.add(InsuranceEnrollment(
+                    person_id=p.id, card_number="SYN-HI-" + "".join(str(r.randrange(10)) for _ in range(10)),
+                    issuer="SSBN synthetic insurance issuer", issued_by=self.registrars[phc.authority].id,
+                    is_synthetic=True))
+        return p
+
     def _patient(self, phc, pstaff, hosp, hstaff, lstaff):
         r = self.r
         sex = r.choice(["male", "female"])
-        first = r.choice(MALE if sex == "male" else FEMALE)
-        father, grand = r.choice(MALE), r.choice(MALE)
         age = r.choice([r.randint(0, 5), r.randint(6, 17), r.randint(18, 44), r.randint(45, 85)])
-        birth = self.today - timedelta(days=age * 365 + r.randint(0, 364))
-        name_ar = f"{first[0]} {father[0]} {grand[0]}"
-
-        hid = health_id.generate(synthetic=True, rng=r)
-        while self.db.scalar(select(Patient.id).where(Patient.health_id == hid)):
-            hid = health_id.generate(synthetic=True, rng=r)
         reg = pstaff["registrar"]
-        p = self._add(Patient(
-            health_id=hid, name_ar=name_ar, name_latin=f"{first[1]} {father[1]} {grand[1]}",
-            name_key=normalize_name(name_ar), sex=sex, birth_date=birth,
-            phone=f"0770000{r.randint(1000, 9999)}", governorate=phc.governorate,
-            preferred_language="ckb" if phc.authority == "krg_moh" else "ar",
-            primary_facility_id=phc.id, is_synthetic=True, created_by=reg.id, updated_by=reg.id,
-        ), "Patient", reg)
+        p = self._register(phc, reg, age, sex)
+        birth = p.birth_date
+        audit.record_version(self.db, p, "Patient", self._actor(reg))
 
         doc, nurse = pstaff["doctor"], pstaff["nurse"]
         meta = lambda who, fac: dict(patient_id=p.id, facility_id=fac.id, created_by=who.id, updated_by=who.id)
@@ -233,10 +325,14 @@ class Generator:
             results.append(("tsh", round(r.uniform(4.5, 12.0), 2), *LABS["tsh"][3:]))
         for key, val, lo_, hi_ in results:
             code, disp, unit = LABS[key][:3]
+            released = r.random() < 0.8
             self._add(Observation(patient_id=p.id, facility_id=tech.facility_id, created_by=tech.id,
                                   updated_by=tech.id, category="laboratory", code=code, display=disp,
                                   value_number=val, unit=unit, reference_range=f"{lo_}-{hi_}",
-                                  interpretation=_interp(val, lo_, hi_), effective_at=_dt(lab_day, 11)),
+                                  interpretation=_interp(val, lo_, hi_), effective_at=_dt(lab_day, 11),
+                                  # most results already reviewed by the doctor; the rest still pending
+                                  released_at=_dt(lab_day, 15) if released else None,
+                                  released_by=doc.id if released else None),
                       "Observation", tech)
 
         # About one patient in six was also admitted to hospital.

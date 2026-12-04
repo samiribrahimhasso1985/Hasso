@@ -11,7 +11,7 @@ from . import __version__
 from .config import get_settings
 from .db import init_db
 from .i18n import SSBNError, localize
-from .routers import admin, fhir, patients, records
+from .routers import admin, citizen, fhir, patients, records
 
 
 @asynccontextmanager
@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="SSBN Core Platform",
     version=__version__,
-    description="Phase 1: national health identity, electronic health record, access control and audit.",
+    description="National identity & registration, electronic health record, professional portals, access control and audit.",
     lifespan=lifespan,
 )
 
@@ -51,4 +51,5 @@ def health():
 app.include_router(admin.router)
 app.include_router(patients.router)
 app.include_router(records.router)
+app.include_router(citizen.router)
 app.include_router(fhir.router)

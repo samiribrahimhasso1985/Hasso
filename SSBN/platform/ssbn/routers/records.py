@@ -12,7 +12,7 @@ from .. import audit
 from ..clinical import KINDS, PROTECTED_FIELDS, Kind
 from ..db import get_db
 from ..i18n import SSBNError
-from ..models import AuditEvent, CareRelationship, Encounter, Patient, utcnow
+from ..models import AuditEvent, CareRelationship, Encounter, Observation, Person, utcnow
 from ..schemas import BreakGlassIn, EntryPatch, PatientOut, PatientRecord
 from ..security import (
     BREAK_GLASS_HOURS, OBSERVATION_CATEGORIES, WRITE_ROLES, CurrentUser, current_user,
@@ -29,7 +29,7 @@ def _kind(kind: str) -> Kind:
     return KINDS[kind]
 
 
-def ensure_clinical_read(db: Session, user: CurrentUser, patient: Patient) -> None:
+def ensure_clinical_read(db: Session, user: CurrentUser, patient: Person) -> None:
     if not user.can("record.read"):
         audit.log(db, user, "denied", "Patient", patient.id, patient.id, purpose="clinical read")
         db.commit()
@@ -144,6 +144,10 @@ def create_entry(patient_id: str, kind: str, body: dict, db: Session = Depends(g
                   created_by=user.id, updated_by=user.id)
     if kind == "encounters" and data.ended_at is not None:
         row.status = "completed"
+    # Results entered by a clinician are released at once; results reported
+    # by the laboratory wait for the responsible clinician (see release_result).
+    if kind == "observations" and user.role != "lab_tech":
+        row.released_at, row.released_by = utcnow(), user.id
     db.add(row)
     db.flush()
     audit.record_version(db, row, k.resource_type, user)
@@ -192,6 +196,22 @@ def update_entry(kind: str, entry_id: str, body: EntryPatch, db: Session = Depen
     audit.log(db, user, "update", k.resource_type, row.id, row.patient_id, detail={"fields": sorted(changes)})
     db.commit()
     return k.schema_out.model_validate(row)
+
+
+@router.post("/records/observations/{entry_id}/release")
+def release_result(entry_id: str, db: Session = Depends(get_db),
+                   user: CurrentUser = Depends(require("result.release"))):
+    """The responsible clinician approves a laboratory result; only then does
+    it appear in the citizen app."""
+    row = db.get(Observation, entry_id)
+    if row is None:
+        raise SSBNError(404, "record_not_found")
+    ensure_clinical_read(db, user, load_patient(db, row.patient_id))
+    if row.released_at is None:
+        row.released_at, row.released_by = utcnow(), user.id
+        audit.log(db, user, "update", "Observation", row.id, row.patient_id, purpose="release to patient")
+        db.commit()
+    return KINDS["observations"].schema_out.model_validate(row)
 
 
 @router.get("/records/{kind}/{entry_id}/history")

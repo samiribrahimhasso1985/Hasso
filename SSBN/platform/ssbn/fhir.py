@@ -34,7 +34,7 @@ def _clean(d: dict) -> dict:
     return {k: v for k, v in d.items() if v not in (None, [], {})}
 
 
-def patient(p: models.Patient) -> dict:
+def patient(p: models.Person) -> dict:
     names = [{"use": "official", "text": p.name_ar, "extension": [
         {"url": "urn:ssbn:extension:script", "valueCode": "Arab"}]}]
     if p.name_latin:

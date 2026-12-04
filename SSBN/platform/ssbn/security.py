@@ -1,22 +1,27 @@
 """Authentication, roles and record-level access.
 
-Production: tokens come from the national OpenID Connect provider (blueprint
-§4) with multi-factor authentication. Development: /auth/dev-token issues a
-locally signed token for a synthetic practitioner. Both carry the same claims:
-sub (practitioner id), role, facility.
+One person, one account. A signed-in person acts through exactly one portal
+at a time:
+  * the citizen portal (no role assignment): their own record and the
+    records of children or wards in their care;
+  * one professional portal (a RoleAssignment): the permissions of that role,
+    specialty and facility only.
+Switching portals issues a new token. Permissions of different roles are
+never combined, so a doctor who is also a first-aid trainer does not gain
+anything by opening the trainer portal, and vice versa.
 
-Access to a patient's clinical record needs two things:
-  1. a role that may read clinical data (doctor, nurse), and
-  2. a care relationship: the patient's primary facility is the user's
-     facility, the user's facility has an encounter with the patient, or the
-     user has an unexpired, logged break-glass grant.
-System administrators and auditors have no clinical read access: the
-operating organisation does not get unrestricted access to records (§2).
+Production: identity comes from the national OpenID Connect provider with
+multi-factor authentication for staff. Development: /auth/dev-token signs a
+token for a synthetic person.
+
+Clinical read access also needs a care relationship (see has_care_relationship).
+System administrators, auditors and registrars have no clinical read access:
+the operating organisation does not get unrestricted access to records (§2).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import jwt
 from fastapi import Depends, Header
@@ -26,18 +31,26 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .i18n import SSBNError
-from .models import CareRelationship, Patient, Practitioner
+from .models import CareRelationship, Facility, Guardianship, Person, RoleAssignment
 
-ROLES = ("registrar", "doctor", "nurse", "lab_tech", "pharmacist", "auditor", "admin")
+CITIZEN = "citizen"
+
+# Professional roles. moh_registrar is the Ministry of Health officer who
+# verifies qualifications and grants every other professional role.
+ROLES = ("registrar", "doctor", "nurse", "lab_tech", "pharmacist", "trainer",
+         "auditor", "admin", "moh_registrar")
 
 PERMISSIONS: dict[str, set[str]] = {
-    "patient.create": {"registrar", "doctor", "nurse"},
+    "person.register": {"registrar", "doctor", "nurse", "moh_registrar"},
     "patient.update": {"registrar", "doctor", "nurse"},
-    "patient.demographics": {"registrar", "doctor", "nurse", "lab_tech", "pharmacist"},
+    "patient.demographics": {"registrar", "doctor", "nurse", "lab_tech", "pharmacist", "moh_registrar"},
     "record.read": {"doctor", "nurse"},
+    "result.release": {"doctor"},
     "break_glass": {"doctor"},
     "audit.read": {"auditor"},
     "facility.manage": {"admin"},
+    "role.grant": {"moh_registrar"},
+    "insurance.issue": {"moh_registrar"},
 }
 
 # Who may write which kind of clinical entry.
@@ -57,31 +70,43 @@ OBSERVATION_CATEGORIES: dict[str, set[str]] = {
     "lab_tech": {"laboratory"},
 }
 
+# Roles that are tied to a health facility.
+FACILITY_ROLES = {"registrar", "doctor", "nurse", "lab_tech", "pharmacist"}
+
 BREAK_GLASS_HOURS = 4
 
 
 @dataclass(frozen=True)
 class CurrentUser:
-    id: str
-    role: str
+    id: str                       # person id
+    role: str                     # "citizen" or the active assignment's role
     facility_id: str | None
+    assignment_id: str | None = None
+    authority: str | None = None  # federal_moh | krg_moh for professional roles
 
     def can(self, permission: str) -> bool:
         return self.role in PERMISSIONS.get(permission, set())
 
+    @property
+    def is_citizen(self) -> bool:
+        return self.role == CITIZEN
 
-def issue_token(p: Practitioner) -> str:
+
+def issue_token(person: Person, assignment: RoleAssignment | None = None) -> str:
     s = get_settings()
     now = datetime.now(timezone.utc)
     claims = {
-        "sub": p.id,
-        "role": p.role,
-        "facility": p.facility_id,
+        "sub": person.id,
+        "ra": assignment.id if assignment else None,
         "iss": s.jwt_issuer,
         "iat": now,
         "exp": now + timedelta(minutes=s.token_ttl_minutes),
     }
     return jwt.encode(claims, s.jwt_secret, algorithm="HS256")
+
+
+def assignment_is_active(a: RoleAssignment) -> bool:
+    return a.status == "active" and (a.valid_until is None or a.valid_until >= date.today())
 
 
 def current_user(
@@ -95,10 +120,19 @@ def current_user(
         claims = jwt.decode(authorization[7:], s.jwt_secret, algorithms=["HS256"], issuer=s.jwt_issuer)
     except jwt.PyJWTError:
         raise SSBNError(401, "not_authenticated")
-    p = db.get(Practitioner, claims.get("sub"))
-    if p is None or not p.active or p.role != claims.get("role"):
+    person = db.get(Person, claims.get("sub"))
+    if person is None or person.status != "active":
         raise SSBNError(401, "not_authenticated")
-    return CurrentUser(id=p.id, role=p.role, facility_id=p.facility_id)
+    ra_id = claims.get("ra")
+    if ra_id is None:
+        return CurrentUser(id=person.id, role=CITIZEN, facility_id=None)
+    a = db.get(RoleAssignment, ra_id)
+    # A suspended or revoked role stops working at once, even with a token
+    # issued before the change.
+    if a is None or a.person_id != person.id or not assignment_is_active(a):
+        raise SSBNError(401, "role_inactive")
+    return CurrentUser(id=person.id, role=a.role, facility_id=a.facility_id,
+                       assignment_id=a.id, authority=a.authority)
 
 
 def require(permission: str):
@@ -109,7 +143,14 @@ def require(permission: str):
     return dep
 
 
-def has_care_relationship(db: Session, user: CurrentUser, patient: Patient) -> bool:
+def facility_authority(db: Session, facility_id: str | None) -> str | None:
+    if facility_id is None:
+        return None
+    f = db.get(Facility, facility_id)
+    return f.authority if f else None
+
+
+def has_care_relationship(db: Session, user: CurrentUser, patient: Person) -> bool:
     if user.facility_id and patient.primary_facility_id == user.facility_id:
         return True
     now = datetime.now(timezone.utc)
@@ -122,6 +163,16 @@ def has_care_relationship(db: Session, user: CurrentUser, patient: Patient) -> b
         or_(CareRelationship.expires_at.is_(None), CareRelationship.expires_at > now),
     ).limit(1)
     return db.execute(stmt).first() is not None
+
+
+def guardian_of(db: Session, guardian_id: str, ward_id: str) -> bool:
+    today = date.today()
+    g = db.scalar(select(Guardianship).where(
+        Guardianship.guardian_id == guardian_id, Guardianship.ward_id == ward_id,
+        Guardianship.status == "active",
+        or_(Guardianship.valid_until.is_(None), Guardianship.valid_until >= today),
+    ))
+    return g is not None
 
 
 def grant_facility_care(db: Session, patient_id: str, facility_id: str | None) -> None:

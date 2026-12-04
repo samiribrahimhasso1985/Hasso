@@ -10,6 +10,10 @@
 
 | الوحدة | ما تم بناؤه | مرجع المخطط |
 |---|---|---|
+| الهوية والتسجيل الوطني | شخص واحد، حساب واحد، عدة أدوار موثقة؛ مسارات: البطاقة الوطنية، ولي الأمر، فاقدو الوثائق؛ قنوات: المؤسسة، الفرق الميدانية، القنصلية. التفاصيل في [SSBN-IDR-001](../SSBN-IDR-001_National_Identity_and_Registration.md) | IDR-001 |
+| البوابات المهنية | أدوار يمنحها مسجّل وزارة الصحة (الاتحادية أو الإقليم) حسب المهنة والاختصاص والمؤسسة والقسم؛ الانتقال بين البوابات دون جمع الصلاحيات؛ الإيقاف يسري فوراً | IDR-001 §4 |
+| بطاقة الضمان الصحي | مستقلة عن الهوية وعن الرقم الصحي؛ التغطية بانتظار السياسة الوطنية | IDR-001 §2 |
+| بوابة المواطن | ملفه وملفات أطفاله، النتائج بعد اعتماد الطبيب فقط، من اطّلع على ملفه | IDR-001 §5 |
 | الهوية الصحية | رقم صحي وطني من 12 رقماً `XXXX-XXXX-XXXX` مع رقم تحقق (Luhn) يكشف أخطاء الإدخال؛ البادئة 9 محجوزة للاختبار | §5 |
 | منع التكرار | مطابقة الاسم بعد توحيد الإملاء العربي (أحمد/احمد، فاطمة/فاطمه، التشكيل)؛ تحذير عند تطابق الاسم وتاريخ الميلاد والجنس | §5، §12 |
 | الملف الطبي | الزيارات، التشخيصات (ICD-11)، الحساسية، الأدوية، التطعيمات، التحاليل والعلامات الحيوية (LOINC) | §5، §6 |
@@ -48,15 +52,16 @@ SSBN_TEST_DATABASE_URL=postgresql+psycopg://... pytest -q   # PostgreSQL
 
 <div dir="rtl">
 
-تسجيل الدخول في التطوير (مستخدمون اصطناعيون، اسم المستخدم = `الدور.رمز-المؤسسة`):
+تسجيل الدخول في التطوير: الدخول برقم صحي اصطناعي يفتح بوابة المواطن، ثم يُختار الدور المهني:
 
 </div>
 
 ```bash
+curl localhost:8000/auth/dev-directory                     # synthetic staff and their roles
 curl -X POST localhost:8000/auth/dev-token -H 'content-type: application/json' \
-     -d '{"username": "doctor.syn-bgd-p1"}'
-# other roles: nurse.syn-bgd-p1, registrar.syn-bgd-p1, lab_tech.syn-bgd-l1,
-#              pharmacist.syn-bgd-h1, auditor.national, admin.national
+     -d '{"health_id": "9xxx-xxxx-xxxx"}'                    # citizen portal
+curl -X POST localhost:8000/auth/switch -H "Authorization: Bearer $TOKEN" \
+     -H 'content-type: application/json' -d '{"assignment_id": "..."}'   # professional portal
 ```
 
 <div dir="rtl">
@@ -65,7 +70,11 @@ curl -X POST localhost:8000/auth/dev-token -H 'content-type: application/json' \
 
 | الطريقة | المسار | الغرض |
 |---|---|---|
-| POST | `/patients` | تسجيل مريض (يتحقق من التكرار؛ `?force=true` للتجاوز مع تسجيل ذلك) |
+| POST | `/registration/persons` | تسجيل شخص مرة واحدة (يتحقق من التكرار؛ `?force=true` للتجاوز مع تسجيل ذلك) |
+| POST | `/persons/{id}/roles` ، `/roles/{id}/revoke` | منح الأدوار المهنية وإلغاؤها (مسجّل وزارة الصحة) |
+| POST | `/auth/switch` ، GET `/me` | الانتقال بين البوابات |
+| GET | `/me/record` ، `/me/wards/{id}/record` ، `/me/access-log` | بوابة المواطن |
+| POST | `/records/observations/{id}/release` | اعتماد نتيجة المختبر ونشرها للمريض |
 | GET | `/patients?health_id=` أو `?name=&birth_date=` | البحث (لا بحث بالاسم وحده) |
 | PATCH | `/patients/{id}` | تعديل البيانات الأساسية مع `version` |
 | GET | `/patients/{id}/record` | الملف الطبي الكامل |
@@ -100,14 +109,15 @@ ssbn/
   models.py      data model
   health_id.py   national health number
   text.py        Arabic name normalisation
-  security.py    roles, tokens, care relationships
+  security.py    portals, roles, tokens, care relationships, guardianship
+  integrations.py civil registry and insurance issuer interfaces (synthetic until agreements)
   audit.py       access log and record history
   clinical.py    registry of clinical entry kinds
   fhir.py        FHIR R4 mapping
   i18n.py        ar / ckb / en messages
   synthetic.py   synthetic data generator
-  routers/       patients, records, fhir, admin
-tests/           43 tests, run on SQLite and PostgreSQL
+  routers/       registration (patients.py), accounts & roles (admin.py), records, citizen, fhir
+tests/           59 tests, run on SQLite and PostgreSQL
 ```
 
 <div dir="rtl">
@@ -115,6 +125,7 @@ tests/           43 tests, run on SQLite and PostgreSQL
 ## ما لم يُبنَ بعد (مقصود في هذه المرحلة)
 
 - **تسجيل الدخول الحقيقي:** في الإنتاج تأتي الرموز من مزود OpenID Connect وطني مع مصادقة متعددة العوامل. نقطة `/auth/dev-token` مغلقة في الإنتاج.
+- **الربط الفعلي مع سجل الأحوال المدنية والجهة المسؤولة عن الضمان:** الواجهات جاهزة، والتنفيذ اصطناعي حتى الاتفاقات الرسمية.
 - **ترحيل قاعدة البيانات (Alembic):** الجداول تُنشأ حالياً تلقائياً؛ يجب إضافة الترحيل قبل أول بيئة دائمة.
 - **دمج سجلات المريض المكررة:** الحقلان `status=merged` و `merged_into_id` موجودان، وعملية الدمج نفسها غير مبنية.
 - **التشفير على مستوى الحقول** ومفاتيح تُدار داخل العراق (§3.1).

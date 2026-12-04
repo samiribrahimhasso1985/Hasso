@@ -32,7 +32,7 @@ class FacilityOut(ORM, FacilityIn):
 
 # --------------------------------------------------------------- patients --
 
-class PatientIn(BaseModel):
+class Demographics(BaseModel):
     name_ar: str = Field(min_length=2, max_length=255)
     name_latin: str | None = None
     name_ku: str | None = None
@@ -42,10 +42,34 @@ class PatientIn(BaseModel):
     phone: str | None = None
     governorate: str | None = None
     address: str | None = None
+    country_of_residence: str = Field("IQ", min_length=2, max_length=2)
     preferred_language: Lang = "ar"
     primary_facility_id: str | None = None
+
+
+class RegistrationIn(Demographics):
+    """One registration per person, through one of three identity pathways:
+      civil_id     national civil status card, verified with the civil registry
+      guardian     a child (or ward) registered by a verified parent/guardian
+      alternative  no documents: provisional, backed by a case reference from
+                   the competent authority, upgraded later with verify
+    and one of three channels: at a facility, by a field team (elderly,
+    disabled, remote areas), or through a consulate (citizens abroad)."""
+    identity_basis: Literal["civil_id", "guardian", "alternative"]
+    channel: Literal["facility", "field_team", "consulate"] = "facility"
+    civil_id: str | None = None
+    guardian_health_id: str | None = None
+    relationship: Literal["mother", "father", "legal_guardian"] | None = None
+    legal_basis: str | None = None
+    case_reference: str | None = None
+    verifying_authority: str | None = None
+    assisted_reason: Literal["elderly", "disability", "remote_area"] | None = None
     client_ref: str | None = Field(default=None, max_length=64,
                                    description="Device-generated UUID; resending it never creates a duplicate.")
+
+
+class VerifyIn(BaseModel):
+    civil_id: str
 
 
 class PatientPatch(BaseModel):
@@ -74,13 +98,64 @@ class PatientOut(ORM):
     birth_date_estimated: bool
     phone: str | None
     governorate: str | None
+    country_of_residence: str
     preferred_language: str
     primary_facility_id: str | None
+    identity_basis: str
+    registration_channel: str
+    verification_level: str
     status: str
     is_synthetic: bool
     version: int
     created_at: datetime
     updated_at: datetime
+
+
+# ------------------------------------------------------- roles & insurance --
+
+class RoleGrantIn(BaseModel):
+    role: Literal["registrar", "doctor", "nurse", "lab_tech", "pharmacist", "trainer"]
+    specialty: str | None = None
+    facility_id: str | None = None
+    department: str | None = None
+    license_number: str | None = None
+    evidence_ref: str = Field(min_length=3, description="Syndicate registration or ministry decision reference.")
+    valid_until: date | None = None
+
+
+class RoleOut(ORM):
+    id: str
+    person_id: str
+    role: str
+    specialty: str | None
+    facility_id: str | None
+    department: str | None
+    authority: str
+    license_number: str | None
+    status: str
+    granted_by: str | None
+    granted_at: datetime
+    valid_until: date | None
+
+
+class RevokeIn(BaseModel):
+    reason: str = Field(min_length=5)
+    status: Literal["suspended", "revoked"] = "revoked"
+
+
+class SwitchIn(BaseModel):
+    assignment_id: str | None = Field(None, description="Role to act as; null for the citizen portal.")
+
+
+class InsuranceOut(ORM):
+    card_number: str
+    issuer: str
+    status: str
+    issued_at: datetime
+    coverage_policy_ref: str | None
+    is_synthetic: bool
+    coverage_note: str = ("The card proves enrolment only. Covered services and entitlements follow the "
+                          "national policy agreed with the competent authority.")
 
 
 # -------------------------------------------------------- clinical entries --
@@ -180,7 +255,7 @@ class ObservationIn(BaseModel):
 
 
 class ObservationOut(EntryMeta, ObservationIn):
-    pass
+    released_at: datetime | None = None
 
 
 class EntryPatch(BaseModel):

@@ -22,6 +22,7 @@ def log(
     db.add(AuditEvent(
         actor_id=user.id,
         actor_role=user.role,
+        actor_assignment_id=user.assignment_id,
         facility_id=user.facility_id,
         action=action,
         resource_type=resource_type,
