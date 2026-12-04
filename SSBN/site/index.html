@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSBN المنظومة الصحية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a national engineering proposal shown to ministries and partners, calm and exact
+   IDEA the system's own wiring plan: one core with every portal plugged into it
+   PICTURE a hub diagram, SSBN Core in the middle, eight portals around it, lines carrying data in
+   COLOUR the approved app colours: deep navy ground band, teal as the leading colour, amber accent for rules
+   TYPE IBM Plex Sans Arabic, the app's own face, for both display and text
+   LAYOUT laptop: title and figures across the top of a navy band, the diagram full width beneath; phone: title, diagram, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1821);--ink:light-dark(#0f1e2b,#e6edf2);--ink2:light-dark(#46596b,#9fb1c1);--line:light-dark(#e1e7ed,#22343f);--soft:light-dark(#f3f6f9,#13222d);--teal:light-dark(#0f7c78,#3fbab4);--teal2:light-dark(#e3f3f2,#123b3a);--amber:light-dark(#b86e00,#f0a73a);--amber2:light-dark(#fff4e0,#3a2a10);--navy:#0b2233;--navy2:#123449;--red:light-dark(#c62f2f,#ef6b6b);--green:light-dark(#1f7a45,#5cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'IBM Plex Sans Arabic',Tahoma,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+nav{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid #1d4058}
+nav .in{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:#fff;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:8px;background:#0f7c78;display:grid;place-items:center;font-style:normal}
+.links{display:flex;gap:4px;overflow-x:auto;margin-inline-start:auto}
+.links a{flex:none;color:#c9d8e3;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px}
+.links a:hover,.links a:focus-visible{background:var(--navy2);color:#fff;outline:none}
+.hero{background:var(--navy);color:#fff;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.15;margin:0 0 12px;text-wrap:balance;font-weight:700}
+.lede{color:#c9d8e3;font-size:17px;max-width:62ch;margin:0}
+.tag{display:inline-block;background:#3a2a10;color:#f0c27a;border:1px solid #6b4a14;border-radius:8px;padding:4px 10px;font-size:14px;margin-bottom:16px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#1d4058;border:1px solid #1d4058;border-radius:12px;overflow:hidden}
+.figs div{background:var(--navy2);padding:14px 16px}
+.figs b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;color:#7fd6d1}
+.figs span{font-size:14px;color:#c9d8e3}
+.fig{position:relative;min-height:420px;margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:inherit}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--ink2);margin:0 0 24px;max-width:70ch}
+.alt{background:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:14px}
+td:first-child{font-weight:600;white-space:nowrap}
+.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin:8px 0 20px}
+.line::before{content:"";position:absolute;top:21px;inset-inline:12.5%;height:6px;background:var(--teal);border-radius:3px}
+.st{text-align:center;position:relative;padding:0 6px}
+.st i{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:50%;background:var(--bg);border:6px solid var(--teal);font-style:normal;font-weight:700}
+.st b{display:block;font-size:16px}
+.st small{display:block;color:var(--ink2);font-size:14px;line-height:1.5}
+.st em{display:block;font-style:normal;font-size:13px;color:var(--ink2);direction:ltr}
+.side{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;background:var(--bg)}
+.pill.r{border-color:var(--red);color:var(--red)}.pill.a{border-color:var(--amber);color:var(--amber)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0;padding:0;list-style:none}
+.rules li{padding:12px 16px;border-inline-start:4px solid var(--amber);background:var(--amber2);border-radius:6px;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.score{display:grid;gap:10px;margin-top:8px}
+.score div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.score u{display:block;height:14px;border-radius:7px;background:var(--teal);text-decoration:none}
+.score s{text-decoration:none;text-align:end;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ok{color:var(--green);font-weight:600}.no{color:var(--ink2)}
+ol.steps{margin:0;padding-inline-start:1.4em}
+ol.steps li{margin-bottom:10px}
+code{direction:ltr;unicode-bidi:isolate;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+footer{background:var(--navy);color:#c9d8e3;font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:#7fd6d1}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.hero .top,.two{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid3,.rules{grid-template-columns:minmax(0,1fr)}.links{display:none}.fig{min-height:360px}
+.line{grid-template-columns:minmax(0,1fr);gap:14px}.line::before{top:0;bottom:0;inset-inline:auto;inset-inline-start:21px;width:6px;height:auto}
+.st{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;text-align:start}.st i{margin:0;grid-row:span 3}
+table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l)"： ";color:var(--ink2);font-weight:400}}
+@media(prefers-reduced-motion:reduce){.pulse{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="#top"><i>S</i>SSBN</a>
+  <div class="links">
+    <a href="#principles">المبادئ</a><a href="#portals">البوابات</a><a href="#credentialing">الاعتماد المهني</a><a href="#directory">الدليل والخريطة</a><a href="#status">ما بُني</a><a href="#run">التشغيل</a>
+  </div>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+  <div class="top">
+    <div>
+      <span class="tag">مقترح هندسي ونموذج أولي يعمل ببيانات اصطناعية فقط</span>
+      <h1>SSBN: منظومة صحية وطنية واحدة لكل مواطن في العراق</h1>
+      <p class="lede">رقم صحي واحد يرافق المواطن من الولادة، وملف طبي يتبعه إلى أي مستشفى أو مختبر في المحافظات الـ19، وبوابات لكل مهنة بصلاحياتها، ومركز قيادة يرى الأرقام المجمّعة فقط.</p>
+    </div>
+    <div class="figs">
+      <div><b>19</b><span>محافظة في البيانات التجريبية</span></div>
+      <div><b>8</b><span>بوابات مهنية ومواطن</span></div>
+      <div><b>133</b><span>مؤسسة صحية اصطناعية</span></div>
+      <div><b>83</b><span>اختباراً آلياً ناجحاً</span></div>
+    </div>
+  </div>
+  <div class="fig" aria-label="مخطط: نواة SSBN في الوسط والبوابات الثماني متصلة بها"><svg id="hub" role="img"></svg></div>
+</div></header>
+
+<section class="band" id="principles"><div class="in">
+  <h2>ستة مبادئ لا تتغير بين المراحل</h2>
+  <p class="sub">هذه القواعد مطبّقة في الخادم نفسه، لا في الواجهة فقط، وتغطيها الاختبارات الآلية.</p>
+  <div class="grid3">
+    <div class="card"><h3>تسجيل مرة واحدة</h3><p>الشخص يُسجَّل مرة واحدة ويحمل أكثر من دور. الطفل يُسجَّل عبر ولي أمره، ولمن لا يملك وثائق مسار خاص، وللمقيم في الخارج قناة قنصلية.</p></div>
+    <div class="card"><h3>ثلاثة أرقام منفصلة</h3><p>البطاقة الوطنية ليست بطاقة الضمان، وكلاهما ليس الرقم الصحي. لكل منها جهة إصدار وغرض.</p></div>
+    <div class="card"><h3>بيانات اصطناعية فقط</h3><p>لا بيانات مرضى حقيقية أثناء التطوير. الربط بأي سجل رسمي ينتظر الاتفاقات والموافقات المطلوبة.</p></div>
+    <div class="card"><h3>صلاحيات لا تُدمج</h3><p>من يحمل دورين يبدّل البوابة. كل اطلاع على ملف مريض يُسجَّل ويراه المريض.</p></div>
+    <div class="card"><h3>النتيجة بعد الاعتماد</h3><p>نتيجة المختبر لا تظهر للمريض قبل اعتماد الطبيب. النتيجة الحرجة تُنبّه فوراً وتُصعَّد إن لم تُستلم.</p></div>
+    <div class="card"><h3>لا ترتيب مدفوع</h3><p>نتائج البحث تُرتَّب بقاعدة معلنة: المسافة وأقرب موعد والتقييم، ولا يُباع أي موقع في القائمة.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="portals"><div class="in">
+  <h2>كل مهنة ترى ما تحتاجه فقط</h2>
+  <p class="sub">تطبيق واحد لـ Windows وAndroid، بالعربية والكوردية والإنجليزية.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>البوابة</th><th>ما يراه صاحبها</th></tr></thead>
+    <tbody id="portalRows"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="credentialing"><div class="in">
+  <h2>لا يفعّل أحد حسابه المهني بنفسه</h2>
+  <p class="sub">كل طبيب وموظف صحي له ملف مهني موثَّق: كتاب رسمي، وشهادة، وترخيص مزاولة حيث يشترطه القانون. صورة الشهادة وحدها لا تكفي، وكتاب التعيين لا يُعدّ ترخيصاً.</p>
+  <div class="line">
+    <div class="st"><i>1</i><b>قيد الانتظار</b><em>Pending</em><small>يفتح مسجّل الوزارة الطلب ويرفق الوثائق</small></div>
+    <div class="st"><i>2</i><b>الوثائق متحقَّق منها</b><em>Documents Verified</em><small>كل وثيقة مؤكَّدة من الجهة المصدرة أو السجل الرسمي</small></div>
+    <div class="st"><i>3</i><b>معتمد مهنياً</b><em>Professionally Approved</em><small>يعتمده مسجّل ثانٍ غير الذي فتح الطلب</small></div>
+    <div class="st"><i>4</i><b>نشط</b><em>Active</em><small>صالح حتى أقرب تاريخ انتهاء بين وثائقه</small></div>
+  </div>
+  <div class="side"><span class="pill a">موقوف (Suspended): يُعاد تفعيله بعد المراجعة</span><span class="pill r">منتهٍ (Expired): يتجدد بوثيقة جديدة</span><span class="pill">ملغى: نهائي</span></div>
+  <ul class="rules">
+    <li>مبدأ العيون الأربع: من فتح الطلب لا يعتمده.</li>
+    <li>لا يستطيع أحد منح دور لنفسه أو تفعيله.</li>
+    <li>التحقق من الوثيقة يسجّل رقم التأكيد من الجهة المصدرة.</li>
+    <li>الموافقة على التوظيف وحدها لا تمنح ترخيصاً لمزاولة المهنة.</li>
+  </ul>
+</div></section>
+
+<section class="band alt" id="directory"><div class="in">
+  <h2>ابحث، قارن، احجز، وقيّم في مكان واحد</h2>
+  <p class="sub">SSBN Healthcare Directory &amp; Smart Matching والخريطة الصحية الوطنية: المستشفيات والمراكز والعيادات والمختبرات والأشعة والطوارئ والصيدليات في كل محافظة.</p>
+  <div class="two">
+    <div>
+      <h3>كيف تُرتَّب النتائج</h3>
+      <p class="sub" style="margin-bottom:8px">قاعدة واحدة معلنة لكل الأطباء والمؤسسات:</p>
+      <div class="score" id="score"></div>
+      <p class="sub" style="margin-top:16px">المسافة تقديرية، والوقت محسوب على سرعة 30 كم/ساعة في المدينة. زر "الاتجاهات" يفتح تطبيق الخرائط في الهاتف.</p>
+      <h3>تقييم تجربة المريض</h3>
+      <p class="sub" style="margin:0">أربعة محاور: حسن التعامل، شرح الحالة، وقت الانتظار، جودة الخدمة. يقيّم فقط من أكمل زيارة فعلية، مرة واحدة خلال 30 يوماً، ولا يظهر المعدل قبل 5 تقييمات.</p>
+    </div>
+    <div>
+      <h3>العنوان المعتمد فقط</h3>
+      <ul class="rules" style="grid-template-columns:minmax(0,1fr)">
+        <li>لا يضع الطبيب عنواناً رسمياً دون إثبات، والجهة المختصة تعتمد الموقع.</li>
+        <li>لكل عيادة عنوانها الخاص إن عمل الطبيب في أكثر من مكان.</li>
+        <li>أي تغيير في العنوان يبقى معلّقاً حتى يُتحقَّق منه من جديد.</li>
+        <li>لا يُعرض عنوان سكن الطبيب أبداً، بل مكان العمل المعتمد.</li>
+      </ul>
+      <h3 style="margin-top:20px">ذوو الإعاقة وكبار السن</h3>
+      <p class="sub" style="margin:0">تصفية حسب مدخل الكراسي المتحركة، ولغة الإشارة، وأولوية كبار السن، والزيارات المنزلية، ودورة المياه المهيّأة. الحجز ممكن للنفس أو لفرد من العائلة تحت الولاية.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="status"><div class="in">
+  <h2>ما يعمل اليوم وما ينتظر</h2>
+  <p class="sub">الحالة في 4 كانون الأول 2026. كل ما بُني يعمل ببيانات 500 شخص اصطناعي.</p>
+  <div class="two">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>المكوّن</th><th>الحالة</th></tr></thead>
+      <tbody id="built"></tbody>
+    </table></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>الوثيقة</th><th>الحالة</th></tr></thead>
+      <tbody id="docs"></tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="run"><div class="in">
+  <h2>التشغيل في ثلاث خطوات</h2>
+  <div class="two">
+    <ol class="steps">
+      <li><b>الخادم:</b> ثبّت Python 3.11 أو أحدث على حاسوب Windows، ثم شغّل <code>platform\start-server.bat</code>. في أول تشغيل يُنشئ بيانات اصطناعية لـ500 شخص.</li>
+      <li><b>Windows:</b> فكّ ضغط النسخة المحمولة وشغّل <code>SSBN.exe</code>، أو ثبّت <code>SSBN-Setup.exe</code>. العنوان الافتراضي <code>http://127.0.0.1:8000</code>.</li>
+      <li><b>Android:</b> ثبّت ملف APK، واجعل الهاتف على شبكة Wi-Fi نفسها، واكتب عنوان الخادم مثل <code>http://192.168.1.10:8000</code>.</li>
+    </ol>
+    <div class="card">
+      <h3>قبل أي استخدام فعلي</h3>
+      <p>توقيع رسمي لتطبيق Android وشهادة توقيع لمثبّت Windows، واتصال HTTPS، ودخول عبر الهوية الرقمية الوطنية مع التحقق الثنائي، وإلغاء قائمة الحسابات التجريبية، واتفاقات رسمية قبل الربط بأي سجل حكومي أو مهني.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <span>SSBN: مقترح هندسي مستقل ونموذج أولي. ليس نظاماً رسمياً لوزارة الصحة العراقية، ولا يحتوي أي بيانات مرضى حقيقية.</span>
+  <a href="https://github.com/samiribrahimhasso1985/Hasso">المستودع على GitHub</a>
+</div></footer>
+
+<script>
+{
+const portals=[
+ ['المواطن','الرقم الصحي، بطاقة الضمان، النتائج المعتمدة، الأدوية، العائلة، من اطلع على ملفه، الدليل والخريطة والحجز والتقييم'],
+ ['الطبيب','مواعيد العيادة وساعات الحجز، ملف المريض، وصفة مع فحص التداخلات والحساسية، النتائج الحرجة، الوصول الطارئ'],
+ ['الممرض','ملف المريض، العلامات الحيوية، الإبلاغ عن حادثة'],
+ ['المختبر','إدخال النتيجة بترميز LOINC، تنبيه فوري للنتيجة الحرجة'],
+ ['التسجيل','تسجيل عبر البطاقة الوطنية، أو طفل عبر ولي أمره، أو دون وثائق؛ في المؤسسة أو ميدانياً أو في القنصلية'],
+ ['وزارة الصحة','طلبات الاعتماد المهني، التحقق من الوثائق، اعتماد العناوين، توثيق الهوية، بطاقة الضمان'],
+ ['سلامة المرضى','مراجعة البلاغات وتحليل الأسباب الجذرية'],
+ ['مركز القيادة','خريطة المحافظات، المؤشرات، المخزون، إشارات التخطيط؛ أرقام مجمّعة فقط']
+];
+const built=[
+ ['الهوية والتسجيل الوطني',1],['الملف الطبي والوصفات',1],['النتائج الحرجة والسلامة',1],['مركز القيادة الوطني',1],
+ ['الاعتماد المهني',1],['الدليل والخريطة والحجز والتقييم',1],['تطبيق Windows وAndroid',1],
+ ['خطط الرعاية',0],['الأكاديمية ومركز الأبحاث',0],['المراكز التخصصية',0],['واجهة تغيير العنوان للطبيب',0],['واجهة مراجعة التقييمات',0]
+];
+const docs=[['NTB-001 المخطط التقني الوطني','مسودة هندسية'],['IDR-001 الهوية والتسجيل','مسودة، منفَّذة'],['HDS-001 الدليل والاعتماد المهني','مقترح لـ Master Blueprint 2.0، منفَّذ'],['Master Blueprint 2.0','لم تُكتب بعد'],['ARCH، DB، API، SEC، EHR، AI، OPS، DR، UX، TEST','لم تُكتب بعد']];
+const score=[['المسافة',50],['أقرب موعد',30],['التقييم',20]];
+const td=(l,v,c)=>`<td data-l="${l}"${c?` class="${c}"`:''}>${v}</td>`;
+document.getElementById('portalRows').innerHTML=portals.map(p=>`<tr>${td('البوابة',p[0])}${td('ما يراه',p[1])}</tr>`).join('');
+document.getElementById('built').innerHTML=built.map(b=>`<tr>${td('المكوّن',b[0])}${td('الحالة',b[1]?'يعمل':'لم يُبنَ بعد',b[1]?'ok':'no')}</tr>`).join('');
+document.getElementById('docs').innerHTML=docs.map(d=>`<tr>${td('الوثيقة',d[0])}${td('الحالة',d[1])}</tr>`).join('');
+document.getElementById('score').innerHTML=score.map(s=>`<div><span>${s[0]}</span><u style="width:${s[1]*2}%"></u><s>${s[1]}%</s></div>`).join('');
+
+const s=document.getElementById('hub');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,narrow=W<560;
+  const rx=Math.min(W/2-(narrow?62:110),narrow?W*0.36:420),ry=H/2-48;
+  const nodes=portals.map((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/portals.length;return {n:p[0],x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
+  const bw=narrow?92:132,bh=narrow?34:42,fs=narrow?13:15;
+  let o=`<defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#17a39d"/><stop offset="1" stop-color="#0f7c78"/></radialGradient></defs>`;
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#1d4058" stroke-dasharray="4 8"/>`;
+  nodes.forEach((d,i)=>{o+=`<line x1="${cx}" y1="${cy}" x2="${d.x}" y2="${d.y}" stroke="#2a5874" stroke-width="2"/>`;
+    o+=`<circle class="pulse" r="4" fill="#7fd6d1"><animateMotion dur="${3+i%3}s" repeatCount="indefinite" path="M${d.x},${d.y} L${cx},${cy}"/></circle>`});
+  const cr=narrow?54:74;
+  o+=`<circle cx="${cx}" cy="${cy+6}" r="${cr}" fill="#061520" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="${cr}" fill="url(#g)" stroke="#7fd6d1" stroke-width="2"/>`;
+  o+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="${narrow?20:26}" font-weight="700">SSBN Core</text>`;
+  o+=`<text x="${cx}" y="${cy+(narrow?18:24)}" text-anchor="middle" fill="#dff5f3" font-size="${narrow?12:14}">الهوية · الملف · الصلاحيات · التدقيق</text>`;
+  nodes.forEach(d=>{o+=`<rect x="${d.x-bw/2}" y="${d.y-bh/2}" width="${bw}" height="${bh}" rx="10" fill="#123449" stroke="#3fbab4"/>`;
+    o+=`<text x="${d.x}" y="${d.y+fs/3}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="600">${d.n}</text>`});
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
