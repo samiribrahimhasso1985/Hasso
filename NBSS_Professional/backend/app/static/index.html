@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>NBSS</title>
+<style>
+:root{--bg:#000;--card:#0C0C0C;--muted:#181818;--border:#3F3F46;--fg:#FAFAFA;--mfg:#94A3B8;--pgm:#EF4444;--pvw:#22C55E;--warn:#F59E0B;--accent:#F8FAFC;--on-accent:#0F172A;--r:10px}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI","Noto Sans Arabic",Roboto,sans-serif;font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:var(--r);border:1px solid var(--border);background:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;border-bottom:1px solid var(--border);flex:none}
+.logo{font-size:20px;font-weight:800;letter-spacing:1px;margin-inline-end:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid currentColor;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.ok{color:var(--pvw);background:#22c55e1f}.pill.bad{color:var(--pgm);background:#ef44441f}.pill.warn{color:var(--warn);background:#f59e0b1f}
+.pill.live{background:var(--pgm);color:#fff;border-color:var(--pgm)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.spacer{flex:1}
+.icon-btn{width:48px;padding:0;border:none;font-size:22px}
+.banner{padding:8px 16px;font-size:15px;flex:none}
+.banner.err{background:#ef444426}.banner.warn{background:#f59e0b26}
+.main{flex:1;display:flex;gap:12px;padding:12px;min-height:0}
+.left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.tile{position:relative;border-radius:var(--r);background:var(--card);border:1px solid var(--border);overflow:hidden;padding:0;min-height:0;text-align:start}
+.tile.pgm{border:4px solid var(--pgm)}.tile.pvw{border:4px solid var(--pvw)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mfg);gap:4px}
+.lbl{position:absolute;padding:2px 8px;border-radius:6px;font-weight:700;font-size:14px;color:#fff}
+.lbl.name{top:8px;right:8px;background:#000000a6}.lbl.tally{top:8px;left:8px}.lbl.ptz{bottom:8px;left:8px;background:var(--muted)}
+.take{display:flex;gap:12px;height:76px;flex:none}
+.take button{flex:1;font-size:22px;font-weight:800;border:none}
+.cut{background:var(--pgm);color:#fff}.fade{background:var(--accent);color:var(--on-accent)}
+.side{width:340px;flex:none;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;overflow-y:auto}
+h2{font-size:17px;font-weight:600;margin:0 0 6px}
+.hint{font-size:13px;color:var(--mfg);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:0 10px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pad{direction:ltr;display:flex;justify-content:space-between;align-items:center}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
+.dpad button,.zoom button{width:58px;height:58px;background:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
+.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dpad button:active,.zoom button:active,.dpad button.held,.zoom button.held{background:var(--border)}
+.zoom{display:flex;flex-direction:column;gap:8px}
+.speed{display:flex;align-items:center;gap:8px;margin:8px 0}
+.speed input{flex:1;accent-color:var(--accent);height:32px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{font-size:18px;font-weight:700;min-height:44px}
+hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.out{width:100%;margin-bottom:8px;font-weight:700}
+.out.on{background:var(--pgm);border-color:var(--pgm);color:#fff}
+.seg{display:flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.seg button{flex:1;border:none;border-radius:0;border-inline-start:1px solid var(--border)}
+.seg button:first-child{border-inline-start:none}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#27272a;border:1px solid var(--border);padding:12px 20px;border-radius:var(--r);opacity:0;transition:opacity .15s;pointer-events:none;max-width:80vw;z-index:9}
+.toast.show{opacity:1}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:440px;width:90vw}
+dialog::backdrop{background:#000000b3}
+dialog h3{margin:0 0 8px;font-size:20px}
+.dlg-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px}
+.dlg-actions button{padding:0 20px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.danger{background:var(--pgm);color:#fff;border-color:var(--pgm);font-weight:700}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password]{width:100%;height:48px;border-radius:var(--r);border:1px solid var(--border);background:var(--muted);color:var(--fg);padding:0 12px;font:inherit;direction:ltr}
+.err-text{color:var(--pgm);font-size:14px;margin-top:6px;min-height:20px}
+@media (max-width:900px){.main{flex-direction:column}.side{width:auto}.grid{min-height:420px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="logo">NBSS</span>
+    <span id="pc" class="pill bad"><span class="dot"></span><span>غير متصل</span></span>
+    <span id="obs" class="pill warn"><span class="dot"></span><span>OBS غير متصل</span></span>
+    <span class="spacer"></span>
+    <span id="live" class="pill live" hidden><span class="dot"></span>على الهواء</span>
+    <span id="rec" class="pill live" hidden><span class="dot"></span>تسجيل</span>
+    <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main class="main">
+    <section class="left">
+      <div class="grid" id="grid" aria-label="الكاميرات"></div>
+      <div class="take">
+        <button class="cut" id="cutBtn">قطع&nbsp; CUT</button>
+        <button class="fade" id="fadeBtn">تلاشٍ&nbsp; FADE</button>
+      </div>
+    </section>
+    <aside class="side">
+      <h2>تحريك الكاميرا</h2>
+      <div class="chips" id="ptzCams"></div>
+      <div class="pad">
+        <div class="dpad">
+          <span></span><button data-ptz="up" aria-label="تحريك للأعلى"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><span></span>
+          <button data-ptz="left" aria-label="تحريك لليسار"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button id="homeBtn" aria-label="إعادة الكاميرا للوسط" style="background:transparent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+          <button data-ptz="right" aria-label="تحريك لليمين"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <span></span><button data-ptz="down" aria-label="تحريك للأسفل"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span></span>
+        </div>
+        <div class="zoom">
+          <button data-ptz="zoom_in" aria-label="تقريب"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20M7 10h6M10 7v6"/></svg></button>
+          <button data-ptz="zoom_out" aria-label="تبعيد"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20M7 10h6"/></svg></button>
+        </div>
+      </div>
+      <div class="speed">
+        <span>السرعة</span>
+        <input type="range" id="speed" min="1" max="100" step="1" value="30" aria-label="سرعة التحريك">
+        <span id="speedOut" style="width:32px;text-align:center">30</span>
+      </div>
+      <h2>المواضع المحفوظة</h2>
+      <p class="hint">اضغط للانتقال، واضغط مطولاً للحفظ</p>
+      <div class="presets" id="presets"></div>
+      <hr>
+      <h2>البث والتسجيل</h2>
+      <button class="out" id="streamBtn">بدء البث المباشر</button>
+      <button class="out" id="recBtn">بدء التسجيل</button>
+      <hr>
+      <h2>المخرج الذكي</h2>
+      <div class="seg" id="director">
+        <button data-mode="manual">يدوي</button><button data-mode="assist">مساعد</button><button data-mode="automatic">تلقائي</button>
+      </div>
+      <p class="hint" style="margin-top:6px">التبديل التلقائي لم يُبنَ بعد؛ الوضع يُحفظ فقط.</p>
+    </aside>
+  </main>
+</div>
+
+<dialog id="confirmDlg">
+  <h3 id="cTitle"></h3><p id="cBody" style="margin:0"></p>
+  <div class="dlg-actions"><button id="cNo">إلغاء</button><button id="cYes"></button></div>
+</dialog>
+
+<dialog id="tokenDlg">
+  <h3>الرمز السري</h3>
+  <p class="hint" style="font-size:15px">يظهر في نافذة NBSS على حاسوب الاستوديو، ومحفوظ في <span dir="ltr">data\config.json</span> في الحقل <span dir="ltr">api_token</span>.</p>
+  <label for="tokenIn">الرمز السري (API token)</label>
+  <input type="password" id="tokenIn" autocomplete="off" spellcheck="false">
+  <div class="err-text" id="tokenErr" role="alert"></div>
+  <div class="dlg-actions"><button id="tokenCancel">إلغاء</button><button class="primary" id="tokenSave">حفظ والاتصال</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { token: localStorage.getItem("nbss_token") || "", connected: false, obsEnabled: true, obsConnected: false,
+  program: "cam1", preview: "cam2", streaming: false, recording: false, director: "manual",
+  cameras: [], thumbs: {}, ptzCam: "cam1", speed: 30, busy: false, error: null };
+
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+
+async function api(method, path, body, timeoutMs = 4000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(path, { method, signal: ctl.signal,
+      headers: { "Authorization": "Bearer " + S.token, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    throw new ApiError("لا يوجد اتصال بحاسوب الاستوديو");
+  } finally { clearTimeout(t); }
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (res.status === 401) throw new ApiError("الرمز السري غير صحيح", 401);
+  if (!res.ok) throw new ApiError((data && data.detail) ? String(typeof data.detail === "string" ? data.detail : "طلب غير صالح") : "خطأ " + res.status, res.status);
+  return data;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function confirmBox(title, body, action, danger) {
+  return new Promise((resolve) => {
+    $("cTitle").textContent = title; $("cBody").textContent = body;
+    const yes = $("cYes"); yes.textContent = action; yes.className = danger ? "danger" : "primary";
+    const dlg = $("confirmDlg");
+    const done = (v) => { dlg.close(); yes.onclick = null; $("cNo").onclick = null; resolve(v); };
+    yes.onclick = () => done(true); $("cNo").onclick = () => done(false);
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+  });
+}
+
+function askToken() {
+  $("tokenIn").value = S.token; $("tokenErr").textContent = "";
+  $("tokenCancel").hidden = !S.token;
+  $("tokenDlg").showModal(); $("tokenIn").focus();
+}
+$("tokenIn").addEventListener("input", () => { $("tokenErr").textContent = ""; });
+$("tokenCancel").onclick = () => $("tokenDlg").close();
+$("tokenSave").onclick = async () => {
+  const v = $("tokenIn").value.trim();
+  if (!v) { $("tokenErr").textContent = "أدخل الرمز السري أولاً"; return; }
+  const old = S.token; S.token = v;
+  try { await api("GET", "/api/studio"); }
+  catch (e) { S.token = old; $("tokenErr").textContent = e.message; return; }
+  localStorage.setItem("nbss_token", v); $("tokenDlg").close(); toast("تم الاتصال"); refresh();
+};
+$("tokenDlg").addEventListener("cancel", (e) => { if (!S.token) e.preventDefault(); });
+$("settingsBtn").onclick = askToken;
+
+function setPill(id, cls, text) { const el = $(id); el.className = "pill " + cls; el.lastElementChild.textContent = text; }
+
+function render() {
+  setPill("pc", S.connected ? "ok" : "bad", S.connected ? "الحاسوب متصل" : "غير متصل");
+  setPill("obs", S.obsConnected ? "ok" : "warn", !S.obsEnabled ? "OBS: تدريب" : (S.obsConnected ? "OBS متصل" : "OBS غير متصل"));
+  $("live").hidden = !S.streaming; $("rec").hidden = !S.recording;
+  const b = $("banner");
+  if (S.error) { b.hidden = false; b.className = "banner err"; b.textContent = S.error; }
+  else if (S.connected && !S.obsEnabled) { b.hidden = false; b.className = "banner warn"; b.textContent = "وضع التدريب: التحكم في OBS متوقف، الأزرار لا تؤثر على الصورة."; }
+  else if (S.connected && !S.obsConnected) { b.hidden = false; b.className = "banner warn"; b.textContent = "OBS غير متصل. شغّل OBS وفعّل WebSocket Server من Tools، ثم ضع كلمة سره في إعدادات NBSS."; }
+  else b.hidden = true;
+
+  const grid = $("grid");
+  if (grid.children.length !== S.cameras.length) {
+    grid.innerHTML = "";
+    for (const cam of S.cameras) {
+      const t = document.createElement("button");
+      t.className = "tile"; t.dataset.cam = cam.id;
+      t.innerHTML = '<div class="empty"><svg class="i" style="width:36px;height:36px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M15 10l5-3v10l-2-1.2"/><path d="M12 6h1a2 2 0 0 1 2 2v1M15 15v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1"/></svg><span>لا توجد صورة</span></div><img alt="" hidden><span class="lbl name"></span><span class="lbl tally" hidden></span><span class="lbl ptz" hidden>PTZ</span>';
+      t.onclick = () => setPreview(cam.id);
+      grid.appendChild(t);
+    }
+  }
+  for (const t of grid.children) {
+    const cam = S.cameras.find((c) => c.id === t.dataset.cam); if (!cam) continue;
+    const onAir = S.program === cam.id, next = S.preview === cam.id;
+    t.classList.toggle("pgm", onAir); t.classList.toggle("pvw", next && !onAir);
+    t.querySelector(".name").textContent = cam.id.replace("cam", "") + "  " + cam.name;
+    const tally = t.querySelector(".tally");
+    tally.hidden = !(onAir || next);
+    tally.textContent = onAir ? "على الهواء  PGM" : "معاينة  PVW";
+    tally.style.background = onAir ? "var(--pgm)" : "var(--pvw)";
+    t.querySelector(".ptz").hidden = cam.ptz.driver === "none";
+    const img = t.querySelector("img"), src = S.thumbs[cam.id];
+    if (src) { if (img.src !== src) img.src = src; img.hidden = false; t.querySelector(".empty").hidden = true; }
+    t.setAttribute("aria-label", cam.name + (onAir ? "، على الهواء" : "") + (next ? "، في المعاينة" : "") + ". اضغط لوضعها في المعاينة");
+    t.disabled = S.busy;
+  }
+  $("cutBtn").disabled = $("fadeBtn").disabled = S.busy || !S.connected;
+
+  const chips = $("ptzCams");
+  if (chips.children.length !== S.cameras.length) {
+    chips.innerHTML = "";
+    for (const cam of S.cameras) {
+      const c = document.createElement("button"); c.className = "chip"; c.dataset.cam = cam.id;
+      c.textContent = "كاميرا " + cam.id.replace("cam", "");
+      c.onclick = () => { S.ptzCam = cam.id; render(); };
+      chips.appendChild(c);
+    }
+  }
+  for (const c of chips.children) c.setAttribute("aria-pressed", String(c.dataset.cam === S.ptzCam));
+
+  const sb = $("streamBtn"); sb.textContent = S.streaming ? "إيقاف البث" : "بدء البث المباشر"; sb.classList.toggle("on", S.streaming);
+  const rb = $("recBtn"); rb.textContent = S.recording ? "إيقاف التسجيل" : "بدء التسجيل"; rb.classList.toggle("on", S.recording);
+  for (const d of $("director").children) d.setAttribute("aria-pressed", String(d.dataset.mode === S.director));
+}
+
+async function refresh() {
+  if (!S.token) return;
+  try {
+    const s = await api("GET", "/api/studio");
+    Object.assign(S, { program: s.program, preview: s.preview, streaming: s.streaming, recording: s.recording,
+      obsConnected: s.obs_connected, obsEnabled: s.obs_enabled, director: s.director_mode, cameras: s.cameras,
+      connected: true, error: null });
+  } catch (e) {
+    S.connected = false; S.error = e.message;
+    if (e.status === 401) { S.token = ""; localStorage.removeItem("nbss_token"); askToken(); }
+  }
+  render();
+}
+
+let thumbsRunning = false;
+async function refreshThumbs() {
+  if (thumbsRunning || !S.connected || !S.obsConnected || document.hidden) return;
+  thumbsRunning = true;
+  try {
+    for (const cam of S.cameras) {
+      try { const r = await api("GET", "/api/cameras/" + cam.id + "/snapshot?width=480", null, 3000);
+        if (r && r.image) S.thumbs[cam.id] = r.image; } catch (_) {}
+    }
+    render();
+  } finally { thumbsRunning = false; }
+}
+
+async function run(fn, okMsg) {
+  S.busy = true; render();
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { toast(e.message); }
+  finally { S.busy = false; await refresh(); }
+}
+
+function setPreview(id) { S.ptzCam = id; run(() => api("POST", "/api/mixer/preview/" + id)); }
+$("cutBtn").onclick = () => run(() => api("POST", "/api/mixer/take?transition=cut"));
+$("fadeBtn").onclick = () => run(() => api("POST", "/api/mixer/take?transition=fade"));
+
+// PTZ: one ordered queue so "stop" never overtakes "move".
+let ptzChain = Promise.resolve(), ptzRepeat = null;
+function ptz(action) {
+  const cam = S.ptzCam, speed = S.speed;
+  ptzChain = ptzChain.then(async () => {
+    try { const r = await api("POST", "/api/cameras/" + cam + "/ptz", { action, speed });
+      if (!r.accepted && action !== "stop") toast("لا يوجد تحكم بالحركة لهذه الكاميرا. اضبطه من حاسوب الاستوديو."); }
+    catch (e) { toast(e.message); }
+  });
+}
+function driverOf(id) { const c = S.cameras.find((x) => x.id === id); return c ? c.ptz.driver : "none"; }
+function ptzStart(btn, action) {
+  btn.classList.add("held"); clearInterval(ptzRepeat); ptz(action);
+  if (driverOf(S.ptzCam) === "uvc") ptzRepeat = setInterval(() => ptz(action), 300);
+}
+function ptzStop(btn) {
+  if (!btn.classList.contains("held")) return;
+  btn.classList.remove("held"); clearInterval(ptzRepeat); ptzRepeat = null; ptz("stop");
+}
+for (const b of document.querySelectorAll("[data-ptz]")) {
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); ptzStart(b, b.dataset.ptz); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => ptzStop(b));
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+$("homeBtn").onclick = () => ptz("home");
+$("speed").oninput = (e) => { S.speed = Number(e.target.value); $("speedOut").textContent = S.speed; };
+
+for (let n = 1; n <= 6; n++) {
+  const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-label", "الموضع " + n);
+  let timer = null, long = false;
+  b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(async () => { long = true;
+    if (await confirmBox("حفظ الموضع " + n + "؟", "سيُحفظ الموضع الحالي للكاميرا " + S.ptzCam.replace("cam", "") + " مكان الموضع " + n + ".", "حفظ"))
+      run(() => api("POST", "/api/cameras/" + S.ptzCam + "/presets/" + n + "/save"), "حُفظ الموضع " + n); }, 600); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => clearTimeout(timer));
+  b.addEventListener("click", () => { if (!long) run(() => api("POST", "/api/cameras/" + S.ptzCam + "/presets/" + n + "/recall")); });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  $("presets").appendChild(b);
+}
+
+$("streamBtn").onclick = async () => {
+  const on = S.streaming;
+  if (await confirmBox(on ? "إيقاف البث؟" : "بدء البث المباشر؟",
+      on ? "سينقطع البث عن المشاهدين فوراً." : "سيبدأ البث إلى الوجهة المضبوطة في OBS (يوتيوب أو غيره).",
+      on ? "إيقاف" : "ابدأ البث", on))
+    run(() => api("POST", "/api/stream/" + (on ? "stop" : "start"), null, 8000), on ? "توقف البث" : "بدأ البث");
+};
+$("recBtn").onclick = async () => {
+  if (!S.recording) return run(() => api("POST", "/api/recording/start", null, 8000), "بدأ التسجيل");
+  if (await confirmBox("إيقاف التسجيل؟", "سيُغلق الملف ويُحفظ في مجلد التسجيلات في OBS.", "إيقاف", true))
+    run(() => api("POST", "/api/recording/stop", null, 8000), "توقف التسجيل وحُفظ الملف في OBS");
+};
+for (const d of $("director").children) d.onclick = () => run(() => api("POST", "/api/director/mode/" + d.dataset.mode));
+
+render();
+if (!S.token) askToken(); else refresh();
+setInterval(refresh, 1000);
+setInterval(refreshThumbs, 1500);
+</script>
+</body>
+</html>
