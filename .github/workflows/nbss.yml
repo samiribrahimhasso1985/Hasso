@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   backend-tests:
@@ -58,9 +58,24 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/NBSS-tablet.apk
       - uses: actions/upload-artifact@v4
         with:
           name: NBSS-tablet-apk
           path: NBSS_Professional/tablet_app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+      - name: Publish APK as a release (download directly on the tablet)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nbss-tablet-latest
+          name: NBSS tablet app (latest build)
+          prerelease: true
+          make_latest: false
+          body: |
+            تطبيق NBSS للتابلت — آخر نسخة بُنيت تلقائياً من فرع ${{ github.ref_name }}.
+            نزّل ملف NBSS-tablet.apk على التابلت وثبّته (اسمح بالتثبيت من مصادر غير معروفة).
+            Commit: ${{ github.sha }}
+          files: NBSS_Professional/tablet_app/build/app/outputs/flutter-apk/NBSS-tablet.apk
+          fail_on_unmatched_files: true
