@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
@@ -19,7 +21,7 @@ class CameraInfo {
 /// second and refreshes camera thumbnails in sequence (never in parallel, so a
 /// slow Wi-Fi link is not flooded).
 class StudioController extends ChangeNotifier {
-  String host = '192.168.1.100';
+  String host = '';
   int port = 8765;
   String token = '';
   NbssApi? _api;
@@ -44,7 +46,7 @@ class StudioController extends ChangeNotifier {
   Timer? _thumbTimer;
   bool _thumbRunning = false;
 
-  bool get configured => token.isNotEmpty;
+  bool get configured => token.isNotEmpty && host.isNotEmpty;
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -72,6 +74,74 @@ class StudioController extends ChangeNotifier {
   void _rebuildApi() {
     _api?.close();
     _api = NbssApi(host: host, port: port, token: token);
+  }
+
+  /// Finds the studio PC on the local network by itself: asks every address
+  /// in the tablet's own network (x.x.x.1–254) for NBSS's public health check.
+  /// The last known address is tried first, so a normal start is instant.
+  static Future<String?> discover({int port = 8765, String? lastKnown}) async {
+    Future<bool> isNbss(String ip, Duration timeout) async {
+      final client = http.Client();
+      try {
+        final res = await client.get(Uri(scheme: 'http', host: ip, port: port, path: '/api/health')).timeout(timeout);
+        if (res.statusCode != 200) return false;
+        final data = jsonDecode(utf8.decode(res.bodyBytes));
+        return data is Map && data['product'] == 'NBSS';
+      } catch (_) {
+        return false;
+      } finally {
+        client.close();
+      }
+    }
+
+    if (lastKnown != null && lastKnown.isNotEmpty && await isNbss(lastKnown, const Duration(seconds: 2))) {
+      return lastKnown;
+    }
+    final prefixes = <String>{};
+    try {
+      for (final ni in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+        for (final a in ni.addresses) {
+          final p = a.address.split('.');
+          final private = p[0] == '10' ||
+              (p[0] == '192' && p[1] == '168') ||
+              (p[0] == '172' && (int.tryParse(p[1]) ?? 0) >= 16 && (int.tryParse(p[1]) ?? 0) <= 31);
+          if (!a.isLoopback && private) prefixes.add('${p[0]}.${p[1]}.${p[2]}');
+        }
+      }
+    } catch (_) {}
+    for (final prefix in prefixes) {
+      const batch = 32;
+      for (var start = 1; start <= 254; start += batch) {
+        final ips = [for (var i = start; i < start + batch && i <= 254; i++) '$prefix.$i'];
+        final hits = await Future.wait(ips.map((ip) async => await isNbss(ip, const Duration(milliseconds: 700)) ? ip : null));
+        final found = hits.whereType<String>();
+        if (found.isNotEmpty) return found.first;
+      }
+    }
+    return null;
+  }
+
+  int _failures = 0;
+  bool _rediscovering = false;
+
+  /// After several failed refreshes (e.g. the PC got a new address from the
+  /// router), search the network again and switch over silently.
+  Future<void> _maybeRediscover() async {
+    if (_rediscovering || _failures < 5) return;
+    _rediscovering = true;
+    try {
+      final found = await discover(port: port, lastKnown: host);
+      if (found != null && found != host) {
+        final p = await SharedPreferences.getInstance();
+        host = found;
+        await p.setString('host', host);
+        _rebuildApi();
+        toast = 'تم العثور على حاسوب الاستوديو من جديد';
+      }
+    } finally {
+      _failures = 0;
+      _rediscovering = false;
+    }
   }
 
   /// Checks reachability and token without changing saved settings.
@@ -118,9 +188,14 @@ class StudioController extends ChangeNotifier {
       ];
       connected = true;
       error = null;
+      _failures = 0;
     } on ApiException catch (e) {
       connected = false;
       error = e.message;
+      if (e.status == null) {
+        _failures++;
+        unawaited(_maybeRediscover());
+      }
     }
     notifyListeners();
   }

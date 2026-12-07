@@ -5,15 +5,18 @@ import 'package:nbss_tablet/controller.dart';
 import 'package:nbss_tablet/theme.dart';
 
 void main() {
-  testWidgets('first-run settings screen renders in RTL', (tester) async {
+  testWidgets('connection screen: manual address appears only on request', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: buildTheme(),
       home: Directionality(
         textDirection: TextDirection.rtl,
-        child: SettingsScreen(controller: StudioController(), firstRun: true),
+        child: SettingsScreen(controller: StudioController(), firstRun: true, autoSearch: false),
       ),
     ));
-    expect(find.text('إعدادات الاتصال'), findsOneWidget);
-    expect(find.text('اختبار الاتصال'), findsOneWidget);
+    expect(find.text('الاتصال بحاسوب الاستوديو'), findsOneWidget);
+    expect(find.text('ابحث مرة أخرى'), findsOneWidget);
+    await tester.tap(find.text('إدخال العنوان يدوياً'));
+    await tester.pump();
+    expect(find.text('عنوان الحاسوب (IPv4)'), findsOneWidget);
   });
 }
