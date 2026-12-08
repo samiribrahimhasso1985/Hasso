@@ -24,9 +24,9 @@ _Location basis: Edge of a Sinjar village: lived-in houses beside half-rebuilt o
 | Shot | Start | End | Dur | Camera / Framing | Audio & Dialogue |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | 02_01 | 00:18 | 00:22 | 4s | Medium Wide Shot | Distant light construction (block cutting, hammering) + footsteps on dirt |
-| 02_02 | 00:22 | 00:26 | 4s | Two-Shot | مُطو: "Seîd, ma em ê zû bigihîjin?" (سعيد، هل سنصل قريباً؟) |
-| 02_03 | 00:26 | 00:30 | 4s | Close-Up (Saeed) | سعيد: "Ez nizanim Matû... çiya îro ne wekî her roj e." (لا أعلم يا مُطو... الجبل اليوم ليس ككل يوم.) |
-| 02_04 | 00:30 | 00:33 | 3s | Medium Close-Up (Matou) | مُطو: "Wê demê em ê bi hev re bibînin." (إذن سنرى معاً.) |
+| 02_02 | 00:22 | 00:26 | 4s | Two-Shot | مُطو: "Seîd, ma em ê zû bigihîjin?" (Saeed, will we get there soon?) |
+| 02_03 | 00:26 | 00:30 | 4s | Close-Up (Saeed) | سعيد: "Ez nizanim Matû... çiya îro ne wekî her roj e." (I don't know, Matou... the mountain isn't like other days today.) |
+| 02_04 | 00:30 | 00:33 | 3s | Medium Close-Up (Matou) | مُطو: "Wê demê em ê bi hev re bibînin." (Then we'll see together.) |
 
 **Scene Subtotal:** 15s (00:18 → 00:33)
 
@@ -37,7 +37,7 @@ _Location basis: Switchback path on the south face of the ridge; gullies and lim
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | 03_01 | 00:33 | 00:37 | 4s | High Side Wide Shot | Moderate wind through rocks + sandals on pebbles |
 | 03_02 | 00:37 | 00:41 | 4s | Medium Shot | Footsteps stop suddenly + slight ambient dip |
-| 03_03 | 00:41 | 00:45 | 4s | Close-Up (Stone to Saeed) | سعيد: "Ev nîşan ji kû hat?" (من أين جاءت هذه العلامة؟) |
+| 03_03 | 00:41 | 00:45 | 4s | Close-Up (Stone to Saeed) | سعيد: "Ev nîşan ji kû hat?" (Where did this mark come from?) |
 | 03_04 | 00:45 | 00:48 | 3s | Medium Shot (Matou) | Gentle breeze through mountain grass |
 
 **Scene Subtotal:** 15s (00:33 → 00:48)
@@ -48,8 +48,8 @@ _Location basis: Shaded gully cutting into the steeper north limb of the ridge_
 | Shot | Start | End | Dur | Camera / Framing | Audio & Dialogue |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | 04_01 | 00:48 | 00:52 | 4s | Medium Wide Shot | Subtle echo of footsteps + wind above the gorge |
-| 04_02 | 00:52 | 00:56 | 4s | Medium Close-Up (Saeed) | سعيد: "Em vegerin? Tarî ketiye vir." (هل نعود؟ لقد حلّ الظلام هنا.) |
-| 04_03 | 00:56 | 01:00 | 4s | Medium Shot (Matou) | مُطو: "Hîn tiştek heye ku me nedîtiye, Seîd." (ما زال هناك ما لم نره يا سعيد.) |
+| 04_02 | 00:52 | 00:56 | 4s | Medium Close-Up (Saeed) | سعيد: "Em vegerin? Tarî ketiye vir." (Should we go back? It's gotten dark in here.) |
+| 04_03 | 00:56 | 01:00 | 4s | Medium Shot (Matou) | مُطو: "Hîn tiştek heye ku me nedîtiye, Seîd." (There's still something we haven't seen, Saeed.) |
 | 04_04 | 01:00 | 01:03 | 3s | Close-Up (Mystery Detail) | Low tense mystery cue (daf pulse) |
 
 **Scene Subtotal:** 15s (00:48 → 01:03)
@@ -60,8 +60,8 @@ _Location basis: Exposed crest of the ridge; plain visible on both sides_
 | Shot | Start | End | Dur | Camera / Framing | Audio & Dialogue |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | 05_01 | 01:03 | 01:07 | 4s | Low-Angle Shot | Strong summit wind + rising score |
-| 05_02 | 01:07 | 01:11 | 4s | Close-Up (Matou) | مُطو: "Li vir raweste, li kêleka min." (قف هنا، إلى جانبي.) |
-| 05_03 | 01:11 | 01:15 | 4s | Close-Up (Saeed) | سعيد: "Ez li vir im." (أنا هنا.) |
+| 05_02 | 01:07 | 01:11 | 4s | Close-Up (Matou) | مُطو: "Li vir raweste, li kêleka min." (Stand here, beside me.) |
+| 05_03 | 01:11 | 01:15 | 4s | Close-Up (Saeed) | سعيد: "Ez li vir im." (I'm here.) |
 | 05_04 | 01:15 | 01:18 | 3s | Medium Two-Shot | Peak wind and music, then sudden relative quiet |
 
 **Scene Subtotal:** 15s (01:03 → 01:18)
@@ -72,8 +72,8 @@ _Location basis: High overlook above the valley and village; shrine dome visible
 | Shot | Start | End | Dur | Camera / Framing | Audio & Dialogue |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | 06_01 | 01:18 | 01:22 | 4s | Wide Shot from Behind | Calm breeze + faint sounds from below (dogs, generator) |
-| 06_02 | 01:22 | 01:26 | 4s | Medium Shot | سعيد: "Niha me fêm kir..." (الآن فهمنا...) |
-| 06_03 | 01:26 | 01:30 | 4s | Close-Up (Matou then Saeed) | مُطو: "Û ev tenê destpêk e." (وهذه مجرد البداية.) |
+| 06_02 | 01:22 | 01:26 | 4s | Medium Shot | سعيد: "Niha me fêm kir..." (Now we understand...) |
+| 06_03 | 01:26 | 01:30 | 4s | Close-Up (Matou then Saeed) | مُطو: "Û ev tenê destpêk e." (And this is only the beginning.) |
 | 06_04 | 01:30 | 01:35 | 5s | Extreme Wide Shot | Music fades out, mountain breeze remains |
 
 **Scene Subtotal:** 17s (01:18 → 01:35)

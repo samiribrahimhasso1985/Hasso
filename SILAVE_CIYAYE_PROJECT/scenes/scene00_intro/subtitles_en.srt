@@ -1,0 +1,15 @@
+1
+00:00:00,600 --> 00:00:02,700
+Hello, friends! I'm Saeed,
+
+2
+00:00:02,700 --> 00:00:05,600
+and today my friend Matou and I will take you on an adventure
+
+3
+00:00:05,600 --> 00:00:07,800
+to discover the secrets of the Sinjar Mountains.
+
+4
+00:00:07,800 --> 00:00:09,300
+Are you ready? Let's go!

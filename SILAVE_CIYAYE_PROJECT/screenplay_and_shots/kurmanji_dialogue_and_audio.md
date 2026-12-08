@@ -1,5 +1,5 @@
 # Kurmanji Dialogue & Audio — SILAVÊ ÇIYAYÊ
-Full line list with timecodes: `dist/voice_recording_sheet.md` (generated). Subtitles: `dist/subtitles_ar.srt`, `dist/subtitles_kmr.srt`.
+Full line list with timecodes: `dist/voice_recording_sheet.md` (generated). Subtitles: `dist/subtitles_en.srt`, `dist/subtitles_kmr.srt`.
 
 ## ⚠️ Corrections made to the draft lines
 | Shot | Draft | Corrected | Why |

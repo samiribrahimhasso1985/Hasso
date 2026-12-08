@@ -82,7 +82,8 @@
         "speaker": "MATOU",
         "kmr": "Seîd, ma em ê zû bigihîjin?",
         "ar": "سعيد، هل سنصل قريباً؟",
-        "delivery": "Calm, steady, lightly questioning while walking"
+        "delivery": "Calm, steady, lightly questioning while walking",
+        "en": "Saeed, will we get there soon?"
       }
     },
     {
@@ -98,7 +99,8 @@
         "speaker": "SAEED",
         "kmr": "Ez nizanim Matû... çiya îro ne wekî her roj e.",
         "ar": "لا أعلم يا مُطو... الجبل اليوم ليس ككل يوم.",
-        "delivery": "Cautious, low tension, eyes lifted to the mountain"
+        "delivery": "Cautious, low tension, eyes lifted to the mountain",
+        "en": "I don't know, Matou... the mountain isn't like other days today."
       }
     },
     {
@@ -114,7 +116,8 @@
         "speaker": "MATOU",
         "kmr": "Wê demê em ê bi hev re bibînin.",
         "ar": "إذن سنرى معاً.",
-        "delivery": "Reassuring, gentle nod toward the path"
+        "delivery": "Reassuring, gentle nod toward the path",
+        "en": "Then we'll see together."
       }
     },
     {
@@ -152,7 +155,8 @@
         "speaker": "SAEED",
         "kmr": "Ev nîşan ji kû hat?",
         "ar": "من أين جاءت هذه العلامة؟",
-        "delivery": "Curious mixed with wariness"
+        "delivery": "Curious mixed with wariness",
+        "en": "Where did this mark come from?"
       }
     },
     {
@@ -190,7 +194,8 @@
         "speaker": "SAEED",
         "kmr": "Em vegerin? Tarî ketiye vir.",
         "ar": "هل نعود؟ لقد حلّ الظلام هنا.",
-        "delivery": "Hesitant, looking around the shadowed walls"
+        "delivery": "Hesitant, looking around the shadowed walls",
+        "en": "Should we go back? It's gotten dark in here."
       }
     },
     {
@@ -206,7 +211,8 @@
         "speaker": "MATOU",
         "kmr": "Hîn tiştek heye ku me nedîtiye, Seîd.",
         "ar": "ما زال هناك ما لم نره يا سعيد.",
-        "delivery": "Grounded, calm resolve, stepping forward"
+        "delivery": "Grounded, calm resolve, stepping forward",
+        "en": "There's still something we haven't seen, Saeed."
       }
     },
     {
@@ -244,7 +250,8 @@
         "speaker": "MATOU",
         "kmr": "Li vir raweste, li kêleka min.",
         "ar": "قف هنا، إلى جانبي.",
-        "delivery": "Firm, clear over the wind"
+        "delivery": "Firm, clear over the wind",
+        "en": "Stand here, beside me."
       }
     },
     {
@@ -260,7 +267,8 @@
         "speaker": "SAEED",
         "kmr": "Ez li vir im.",
         "ar": "أنا هنا.",
-        "delivery": "Determined, steady"
+        "delivery": "Determined, steady",
+        "en": "I'm here."
       }
     },
     {
@@ -298,7 +306,8 @@
         "speaker": "SAEED",
         "kmr": "Niha me fêm kir...",
         "ar": "الآن فهمنا...",
-        "delivery": "Quiet realization"
+        "delivery": "Quiet realization",
+        "en": "Now we understand..."
       }
     },
     {
@@ -314,7 +323,8 @@
         "speaker": "MATOU",
         "kmr": "Û ev tenê destpêk e.",
         "ar": "وهذه مجرد البداية.",
-        "delivery": "Calm, shared readiness"
+        "delivery": "Calm, shared readiness",
+        "en": "And this is only the beginning."
       }
     },
     {

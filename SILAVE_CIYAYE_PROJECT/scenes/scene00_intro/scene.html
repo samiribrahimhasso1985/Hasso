@@ -8,7 +8,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family
 .tag:after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:12px solid transparent;border-top-color:#c79a55}
 .wave{display:inline-block;width:8px;margin-right:3px;background:#c0563b;border-radius:4px;vertical-align:middle}
 #sub{position:absolute;left:0;right:0;bottom:70px;text-align:center}
-#sub span{display:inline-block;background:rgba(20,14,8,.72);color:#fff;font-size:54px;font-weight:700;padding:14px 34px;border-radius:14px;text-shadow:0 2px 4px #000}
+#sub span{display:inline-block;background:rgba(20,14,8,.72);color:#fff;font-size:50px;font-weight:700;padding:14px 34px;border-radius:14px;text-shadow:0 2px 4px #000}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.8)}
 #title h1{font-size:110px}#title p{font-size:44px;margin-top:6px}
 #fade{position:absolute;inset:0;background:#000}
@@ -16,13 +16,13 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family
 #bars:before{top:0}#bars:after{bottom:0}
 </style></head><body>
 <div id="cam"><img src="bg.jpg"></div><div id="light"></div>
-<div id="saeed" class="tag" dir="rtl">سعيد <span id="w"></span></div>
-<div id="matu" class="tag" style="font-size:28px;opacity:.85">مطو</div>
-<div id="sub" dir="rtl"><span id="st"></span></div>
-<div id="title"><h1>سرّ الجبل</h1><p>Silavê Çiyayê</p></div>
+<div id="saeed" class="tag">Saeed <span id="w"></span></div>
+<div id="matu" class="tag" style="font-size:28px;opacity:.85">Matou</div>
+<div id="sub" dir="ltr"><span id="st"></span></div>
+<div id="title"><h1>Silavê Çiyayê</h1><p>The Secret of the Mountain</p></div>
 <div id="bars"></div><div id="fade"></div>
 <script>
-const SUBS=[[0.6,2.7,"مرحباً يا أصدقاء! أنا سعيد،"],[2.7,5.6,"واليوم أنا وصديقي مطو سنأخذكم في مغامرة"],[5.6,7.8,"لاكتشاف أسرار جبال سنجار."],[7.8,9.3,"هل أنتم مستعدون؟ هيا بنا!"]];
+const SUBS=[[0.6,2.7,"Hello, friends! I'm Saeed,"],[2.7,5.6,"and today my friend Matou and I will take you on an adventure"],[5.6,7.8,"to discover the secrets of the Sinjar Mountains."],[7.8,9.3,"Are you ready? Let's go!"]];
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 function setT(t){
   const z=1+0.16*ease(t/9.3);

@@ -1,0 +1,23 @@
+{
+  "_note": "Canva media ids for generated keyframes and uploaded references",
+  "refs": {
+    "MATOU_sheet": "MAHdJ0_THas",
+    "SAEED_sheet": "MAHdJ97tNj8"
+  },
+  "keyframes_v1_text_only": {
+    "01_01": "MAHdJ02s9pc",
+    "01_02": "MAHdJz6BY6E",
+    "01_03": "MAHdJ60j-Ic",
+    "01_04": "MAHdJyd1ASk"
+  },
+  "exported_full_res": {
+    "01_01": "keyframes/shot_01_01.png (Canva design DAHdJ_KeSDo)",
+    "01_02": "keyframes/shot_01_02.png (Canva design DAHdJ6uCX9g)"
+  },
+  "stand_ins": {
+    "01_03": "crop of USER_REF_02 (Matou) \u2014 replace with Canva MAHdJ60j-Ic close-up",
+    "01_04": "crop of USER_REF_02 (Saeed) \u2014 replace with Canva MAHdJyd1ASk close-up",
+    "01_05": "USER_REF_02 full frame"
+  },
+  "blocked": "Canva credit quota exceeded on 2026-12-08: no new generations or design exports until credits renew"
+}

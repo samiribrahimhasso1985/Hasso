@@ -7,7 +7,13 @@
     "fps": 24,
     "style_lock": "2D Japanese anime film style, crisp ink linework, warm low-saturation earthy palette, painterly atmospheric shading, consistent character design, 24fps cinematic motion",
     "environment_lock": "Sinjar Mountain, Nineveh, northern Iraq: ONE long east-west limestone ridge rising abruptly from a flat golden plain, semi-arid, pale layered limestone ledges and gullies, dry grass, sparse shrubs, fig trees on stone terraces, modern-day details (concrete-block houses, rooftop water tanks, satellite dishes, power poles and cables)",
-    "negative_prompt": "no pine forests, no lush green valleys, no endless layered mountain ranges to the horizon, no snow peaks, no text, no watermark, no weapons, no flags, no religious shrine interiors"
+    "negative_prompt": "no pine forests, no lush green valleys, no endless layered mountain ranges to the horizon, no snow peaks, no text, no watermark, no weapons, no flags, no religious shrine interiors",
+    "subtitle_language": "en",
+    "prologue": {
+      "speaker": "SAEED",
+      "language": "ar",
+      "en": "Hello, friends! I'm Saeed, and today my friend Matou and I will take you on an adventure to discover the secrets of the Sinjar Mountains. Are you ready? Let's go!"
+    }
   },
   "characters": [
     {
@@ -132,7 +138,8 @@
             "speaker": "MATOU",
             "kmr": "Seîd, ma em ê zû bigihîjin?",
             "ar": "سعيد، هل سنصل قريباً؟",
-            "delivery": "Calm, steady, lightly questioning while walking"
+            "delivery": "Calm, steady, lightly questioning while walking",
+            "en": "Saeed, will we get there soon?"
           },
           "motion": "Saeed pauses beside a cracked wall; Matou takes one step forward and turns back calmly."
         },
@@ -145,7 +152,8 @@
             "speaker": "SAEED",
             "kmr": "Ez nizanim Matû... çiya îro ne wekî her roj e.",
             "ar": "لا أعلم يا مُطو... الجبل اليوم ليس ككل يوم.",
-            "delivery": "Cautious, low tension, eyes lifted to the mountain"
+            "delivery": "Cautious, low tension, eyes lifted to the mountain",
+            "en": "I don't know, Matou... the mountain isn't like other days today."
           },
           "motion": "Slow close-up hold on Saeed lifting his eyes to the ridge, slight brow movement."
         },
@@ -158,7 +166,8 @@
             "speaker": "MATOU",
             "kmr": "Wê demê em ê bi hev re bibînin.",
             "ar": "إذن سنرى معاً.",
-            "delivery": "Reassuring, gentle nod toward the path"
+            "delivery": "Reassuring, gentle nod toward the path",
+            "en": "Then we'll see together."
           },
           "motion": "Matou gives a gentle reassuring nod toward the ascending path and steps forward."
         }
@@ -195,7 +204,8 @@
             "speaker": "SAEED",
             "kmr": "Ev nîşan ji kû hat?",
             "ar": "من أين جاءت هذه العلامة؟",
-            "delivery": "Curious mixed with wariness"
+            "delivery": "Curious mixed with wariness",
+            "en": "Where did this mark come from?"
           },
           "motion": "Focus shift from the carved stone to Saeed leaning in, curious but wary."
         },
@@ -232,7 +242,8 @@
             "speaker": "SAEED",
             "kmr": "Em vegerin? Tarî ketiye vir.",
             "ar": "هل نعود؟ لقد حلّ الظلام هنا.",
-            "delivery": "Hesitant, looking around the shadowed walls"
+            "delivery": "Hesitant, looking around the shadowed walls",
+            "en": "Should we go back? It's gotten dark in here."
           },
           "motion": "Saeed glances left and right, hand near his sash, tense posture."
         },
@@ -245,7 +256,8 @@
             "speaker": "MATOU",
             "kmr": "Hîn tiştek heye ku me nedîtiye, Seîd.",
             "ar": "ما زال هناك ما لم نره يا سعيد.",
-            "delivery": "Grounded, calm resolve, stepping forward"
+            "delivery": "Grounded, calm resolve, stepping forward",
+            "en": "There's still something we haven't seen, Saeed."
           },
           "motion": "Matou stands composed, listens a beat, then steps forward deeper into the gorge."
         },
@@ -282,7 +294,8 @@
             "speaker": "MATOU",
             "kmr": "Li vir raweste, li kêleka min.",
             "ar": "قف هنا، إلى جانبي.",
-            "delivery": "Firm, clear over the wind"
+            "delivery": "Firm, clear over the wind",
+            "en": "Stand here, beside me."
           },
           "motion": "Tight close-up on Matou holding a firm steady gaze against the wind."
         },
@@ -295,7 +308,8 @@
             "speaker": "SAEED",
             "kmr": "Ez li vir im.",
             "ar": "أنا هنا.",
-            "delivery": "Determined, steady"
+            "delivery": "Determined, steady",
+            "en": "I'm here."
           },
           "motion": "Saeed's expression tightens from hesitation into calm determination."
         },
@@ -332,7 +346,8 @@
             "speaker": "SAEED",
             "kmr": "Niha me fêm kir...",
             "ar": "الآن فهمنا...",
-            "delivery": "Quiet realization"
+            "delivery": "Quiet realization",
+            "en": "Now we understand..."
           },
           "motion": "Exchange of looks with subtle eye and head movement showing new understanding."
         },
@@ -345,7 +360,8 @@
             "speaker": "MATOU",
             "kmr": "Û ev tenê destpêk e.",
             "ar": "وهذه مجرد البداية.",
-            "delivery": "Calm, shared readiness"
+            "delivery": "Calm, shared readiness",
+            "en": "And this is only the beginning."
           },
           "motion": "Close-up progression from Matou to Saeed, calm grounded expressions as twilight deepens."
         },

@@ -2,7 +2,7 @@
 // Usage: node build_project.js   (run inside SILAVE_CIYAYE_PROJECT/)
 // Outputs in ./dist:
 //   scene_timings_report.md  master_shot_sheet.csv  combined_prompts.txt
-//   timeline.json  subtitles_ar.srt  subtitles_kmr.srt  voice_recording_sheet.md
+//   timeline.json  subtitles_en.srt  subtitles_kmr.srt  voice_recording_sheet.md
 import fs from "fs";
 import path from "path";
 
@@ -28,12 +28,12 @@ function run() {
   let cursor = 0;
   let totalShots = 0;
   const md = [];
-  const rows = [["Scene_No", "Scene_ID", "Shot_ID", "Start_TC", "End_TC", "Duration_Sec", "Shot_Type", "Audio", "Speaker", "Kurmanji", "Arabic"].join(",")];
+  const rows = [["Scene_No", "Scene_ID", "Shot_ID", "Start_TC", "End_TC", "Duration_Sec", "Shot_Type", "Audio", "Speaker", "Kurmanji", "English"].join(",")];
   const prompts = [`# ${P.title} — COMBINED SHOT & MOTION PROMPTS`, `Style Lock: ${P.style_lock}`, `Environment Lock: ${P.environment_lock}`, `Character Lock: ${characterLock}`, `Negative: ${P.negative_prompt}`, ""];
   const timeline = { title: P.title, fps: P.fps, aspect_ratio: P.aspect_ratio, clips: [] };
-  const srtAr = [];
+  const srtEn = [];
   const srtKmr = [];
-  const voice = [`# Voice Recording Sheet — ${P.title}`, "", "| Shot | Timecode | Max length | Speaker | Kurmanji | Arabic | Delivery |", "| --- | --- | --- | --- | --- | --- | --- |"];
+  const voice = [`# Voice Recording Sheet — ${P.title}`, "", "| Shot | Timecode | Max length | Speaker | Kurmanji | English | Delivery |", "| --- | --- | --- | --- | --- | --- | --- |"];
 
   for (const scene of data.scenes) {
     const sceneStart = cursor;
@@ -45,10 +45,10 @@ function run() {
       const end = start + shot.duration_sec;
       const d = shot.dialogue;
       const speaker = d ? chars[d.speaker]?.name_ar ?? d.speaker : "";
-      const audioText = d ? `${speaker}: "${d.kmr}" (${d.ar})` : shot.audio;
+      const audioText = d ? `${speaker}: "${d.kmr}" (${d.en})` : shot.audio;
 
       md.push(`| ${shot.shot} | ${tc(start)} | ${tc(end)} | ${shot.duration_sec}s | ${shot.type} | ${audioText} |`);
-      rows.push([scene.scene_number, csv(scene.id), csv(shot.shot), tc(start), tc(end), shot.duration_sec, csv(shot.type), csv(shot.audio), csv(speaker), csv(d?.kmr), csv(d?.ar)].join(","));
+      rows.push([scene.scene_number, csv(scene.id), csv(shot.shot), tc(start), tc(end), shot.duration_sec, csv(shot.type), csv(shot.audio), csv(speaker), csv(d?.kmr), csv(d?.en)].join(","));
       prompts.push(
         `[SHOT ${shot.shot}] (${tc(start)} -> ${tc(end)} | ${shot.duration_sec}s | ${shot.type})`,
         `Audio / Dialogue: ${audioText}`,
@@ -58,10 +58,10 @@ function run() {
       );
       timeline.clips.push({ scene: scene.scene_number, shot: shot.shot, start_sec: start, end_sec: end, start_frame: start * P.fps, end_frame: end * P.fps, type: shot.type, file: `renders/shot_${shot.shot}.mp4`, dialogue: d ?? null });
       if (d) {
-        const n = srtAr.length / 4 + 1;
-        srtAr.push(String(n), `${srtTc(start)} --> ${srtTc(end)}`, d.ar, "");
+        const n = srtEn.length / 4 + 1;
+        srtEn.push(String(n), `${srtTc(start)} --> ${srtTc(end)}`, d.en, "");
         srtKmr.push(String(n), `${srtTc(start)} --> ${srtTc(end)}`, d.kmr, "");
-        voice.push(`| ${shot.shot} | ${tc(start)} | ${shot.duration_sec}s | ${speaker} | ${d.kmr} | ${d.ar} | ${d.delivery ?? ""} |`);
+        voice.push(`| ${shot.shot} | ${tc(start)} | ${shot.duration_sec}s | ${speaker} | ${d.kmr} | ${d.en} | ${d.delivery ?? ""} |`);
       }
       cursor = end;
       totalShots += 1;
@@ -77,7 +77,7 @@ function run() {
   w("master_shot_sheet.csv", "﻿" + rows.join("\n")); // BOM so Excel shows Arabic correctly
   w("combined_prompts.txt", prompts.join("\n"));
   w("timeline.json", JSON.stringify(timeline, null, 2));
-  w("subtitles_ar.srt", srtAr.join("\n"));
+  w("subtitles_en.srt", srtEn.join("\n"));
   w("subtitles_kmr.srt", srtKmr.join("\n"));
   w("voice_recording_sheet.md", voice.join("\n") + "\n\nAll Kurmanji lines must be checked by a native Shingal speaker before recording.\n");
 

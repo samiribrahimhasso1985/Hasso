@@ -91,7 +91,7 @@ for (const scene of data.scenes) {
     const d = shot.dialogue;
     html += `<div class="p"><svg viewBox="0 0 300 170">${frame(scene, shot)}</svg>
       <div class="m"><b>${shot.shot}</b> · ${tc} · ${shot.duration_sec}ث · ${shot.type}</div>
-      ${d ? `<div class="d"><b>${names[d.speaker]}:</b> <i dir="ltr">${d.kmr}</i><br>${d.ar}</div>` : `<div class="a">${shot.audio}</div>`}</div>`;
+      ${d ? `<div class="d"><b>${names[d.speaker]}:</b> <i dir="ltr">${d.kmr}</i><br><span dir="ltr">${d.en}</span></div>` : `<div class="a">${shot.audio}</div>`}</div>`;
     cursor += shot.duration_sec;
   }
   html += `</div></section>`;
