@@ -11,7 +11,11 @@
 | Personality (from expressions) | calm, observant, warm smile | serious, focused, determined |
 | Costume | white tunic + outer coat, tied right sleeve, dark braided rope belt, brown trousers, felt cap, 2 braids, leather sandals | white wrapped robe, wide fabric sash, felt cap, 2 braids, leather sandals |
 
-**Decision needed:** research shows Sinjar kids today mostly wear modern clothes; the sheets show **heritage dress**. Options:
+**✅ DECISION (user, 2026-12-08): clothing stays exactly as in the model sheets and USER_REF_02 (heritage white outfits, domed caps, two braids, sandals) in all scenes. Story framing during Çarşema Sor remains recommended for accuracy.**
+
+**Voices & screenplay:** the user will record the voices himself and send the original screenplay. Dialogue/scenes will be mapped to locations once received.
+
+~~Decision needed:~~ (resolved) research shows Sinjar kids today mostly wear modern clothes; the sheets show **heritage dress**. Options:
 - **A (recommended):** Keep the sheets exactly. Story reason: the film happens during **Çarşema Sor** (April New Year) — families dress in traditional white; other kids around them wear mixed modern/traditional. Accurate and keeps your design.
 - B: Keep heritage outfit only for mountain scenes; give each boy a modern outfit (jeans/hoodie) for town scenes.
 - C: Keep heritage outfit everywhere (least accurate for modern Sinjar).
