@@ -5,7 +5,7 @@
     "style": "2D Japanese anime film style, crisp ink linework, warm low-saturation earthy palette, painterly atmospheric shading",
     "aspect_ratio": "16:9",
     "fps": 24,
-    "style_lock": "2D Japanese anime film style, crisp ink linework, warm low-saturation earthy palette, painterly atmospheric shading, 24fps cinematic motion",
+    "style_lock": "2D Japanese anime film style, crisp ink linework, warm low-saturation earthy palette, painterly atmospheric shading, consistent character design, 24fps cinematic motion",
     "environment_lock": "Sinjar Mountain, Nineveh, northern Iraq: ONE long east-west limestone ridge rising abruptly from a flat golden plain, semi-arid, pale layered limestone ledges and gullies, dry grass, sparse shrubs, fig trees on stone terraces, modern-day details (concrete-block houses, rooftop water tanks, satellite dishes, power poles and cables)",
     "negative_prompt": "no pine forests, no lush green valleys, no endless layered mountain ranges to the horizon, no snow peaks, no text, no watermark, no weapons, no flags, no religious shrine interiors"
   },
@@ -16,17 +16,25 @@
       "name_kmr": "Matû",
       "age": 15,
       "height_cm": 156,
-      "role": "Calm, observant older boy",
+      "role": "Older, slightly taller than Saeed; calm, observant, alert, grounded, quiet reassuring presence",
       "model_sheet": "characters/MATU_model_sheet.jpg",
       "signature_traits": [
-        "domed off-white felt cap",
-        "two long thin dark braids",
-        "off-white raw-linen open outer coat over white inner tunic, right sleeve tied with fabric binding",
+        "fitted domed off-white felt/cloth cap covering the crown",
+        "two long thin dark braids on both sides of the face, ending in small ties, moving with wind",
+        "warm tan skin, dark brown eyes, clear ears and jawline",
+        "loose off-white inner tunic visible at neck, chest and lower hem",
+        "open raw-linen / light-grey outer coat with side split",
+        "right sleeve gathered and tied up with fabric; left sleeve folded at the wrist",
         "dark braided rope belt",
-        "brown inner trousers under the tunic hem",
-        "worn leather sandals"
+        "dark (dark-brown) trousers visible at legs and ankles",
+        "worn leather strap sandals"
       ],
-      "prompt_lock": "Matou (15-year-old boy, taller, calm observant gaze, domed off-white felt cap, two long thin dark braids, off-white raw-linen open coat over white tunic with right sleeve tied up, dark braided rope belt, brown trousers, worn leather sandals)"
+      "prompt_lock": "Matou (15-year-old boy, 156 cm, slightly taller, calm observant grounded expression, warm tan skin, dark brown eyes, fitted domed off-white felt cap, two long thin dark braids ending in small ties, loose off-white inner tunic, open raw-linen light-grey outer coat with side split, right sleeve gathered and tied up with fabric, left sleeve folded at the wrist, dark braided rope belt, dark brown trousers, worn leather strap sandals)",
+      "expressions": [
+        "calm/observant",
+        "gentle smile",
+        "warm/happy smile"
+      ]
     },
     {
       "id": "SAEED",
@@ -34,16 +42,24 @@
       "name_kmr": "Seîd",
       "age": 13,
       "height_cm": 142,
-      "role": "Cautious, sharp-browed, determined younger boy",
+      "role": "Younger, shorter than Matou; cautious, alert, tense or wary with unfamiliar terrain and mystery, firm and determined in key moments",
       "model_sheet": "characters/SAEED_model_sheet.jpg",
       "signature_traits": [
-        "domed off-white felt cap",
-        "two long thin dark braids",
-        "off-white wrapped robe with wide sleeves and stitched cuff trims, layered lower robe",
-        "wide off-white cloth waist sash",
-        "worn leather sandals"
+        "fitted domed off-white felt cap covering the crown",
+        "two long dark braids with a clear braided weave pattern",
+        "warm tan skin, dark brown eyes, distinctly furrowed brows (sharper, guarded look)",
+        "light off-white inner tunic at neckline and chest",
+        "outer wrapped robe with wide sleeves, folded cuffs, subtle dark trim/embroidery",
+        "wide fabric waist sash above layered lower robe panels",
+        "worn leather strap sandals"
       ],
-      "prompt_lock": "Saeed (13-year-old boy, shorter, furrowed brows, guarded expression, domed off-white felt cap, two long thin dark braids, off-white wrapped robe with wide stitched sleeves, wide cloth waist sash, worn leather sandals)"
+      "prompt_lock": "Saeed (13-year-old boy, 142 cm, shorter, distinctly furrowed brows, guarded wary expression, warm tan skin, dark brown eyes, fitted domed off-white felt cap, two long dark braids with clear braided weave, light off-white inner tunic, off-white outer wrapped robe with wide sleeves, folded cuffs and subtle dark trim embroidery, wide fabric waist sash over layered lower robe panels, worn leather strap sandals)",
+      "expressions": [
+        "calm/neutral",
+        "focused/serious",
+        "determined/intense",
+        "tense/frowning"
+      ]
     }
   ],
   "scenes": [
@@ -55,11 +71,41 @@
       "location_basis": "Village on the plain at the foot of the ridge (Sinuni side), dirt road leading up into a gully",
       "environment_prompt": "flat golden plain at the foot of the Sinjar ridge, small village of flat-roofed concrete-block and stone houses with rooftop water tanks, dirt road climbing into a limestone gully, early morning golden light, thin dust haze",
       "shots": [
-        { "shot": "01_01", "duration_sec": 4, "type": "Wide Establishing Shot", "audio": "Light mountain wind + distant dawn village sounds (rooster, generator starting)", "motion": "Slow aerial pan from the flat plain across the village rooftops to the long limestone ridge at dawn; soft clouds drift as light spreads." },
-        { "shot": "01_02", "duration_sec": 4, "type": "Tracking Shot from Behind", "audio": "Footsteps on gravel and dirt", "motion": "Smooth tracking shot from behind as Matou and Saeed walk uphill on the dirt road past power poles; gentle wind ripples braids, robes and roadside dry grass." },
-        { "shot": "01_03", "duration_sec": 3, "type": "Medium Close-Up (Matou)", "audio": "Soft emerging musical cue (tembûr)", "motion": "Subtle push-in on Matou turning his head toward the sunlit ridge with a calm, observant gaze; breeze in his braids." },
-        { "shot": "01_04", "duration_sec": 3, "type": "Medium Close-Up (Saeed)", "audio": "Fabric rustle + brief pause in footsteps", "motion": "Slight handheld tension on Saeed looking cautiously at the rocky bend ahead, furrowed brows, hand tightening on his sash." },
-        { "shot": "01_05", "duration_sec": 4, "type": "Low-Angle Wide Shot", "audio": "Rising mountain wind into Scene 02", "motion": "Slow upward tilt as both boys continue up the winding road toward the ridge line." }
+        {
+          "shot": "01_01",
+          "duration_sec": 4,
+          "type": "Wide Establishing Shot",
+          "audio": "Light mountain wind + distant dawn village sounds (rooster, generator starting)",
+          "motion": "Slow aerial pan from the flat plain across the village rooftops to the long limestone ridge at dawn; soft clouds drift as light spreads."
+        },
+        {
+          "shot": "01_02",
+          "duration_sec": 4,
+          "type": "Tracking Shot from Behind",
+          "audio": "Footsteps on gravel and dirt",
+          "motion": "Smooth tracking shot from behind as Matou and Saeed walk uphill on the dirt road past power poles; gentle wind ripples braids, robes and roadside dry grass."
+        },
+        {
+          "shot": "01_03",
+          "duration_sec": 3,
+          "type": "Medium Close-Up (Matou)",
+          "audio": "Soft emerging musical cue (tembûr)",
+          "motion": "Subtle push-in on Matou turning his head toward the sunlit ridge with a calm, observant gaze; breeze in his braids."
+        },
+        {
+          "shot": "01_04",
+          "duration_sec": 3,
+          "type": "Medium Close-Up (Saeed)",
+          "audio": "Fabric rustle + brief pause in footsteps",
+          "motion": "Slight handheld tension on Saeed looking cautiously at the rocky bend ahead, furrowed brows, hand tightening on his sash."
+        },
+        {
+          "shot": "01_05",
+          "duration_sec": 4,
+          "type": "Low-Angle Wide Shot",
+          "audio": "Rising mountain wind into Scene 02",
+          "motion": "Slow upward tilt as both boys continue up the winding road toward the ridge line."
+        }
       ]
     },
     {
@@ -70,10 +116,52 @@
       "location_basis": "Edge of a Sinjar village: lived-in houses beside half-rebuilt ones (UN-Habitat Sinuni rehabilitation)",
       "environment_prompt": "narrow lane between lived-in stone houses and half-rebuilt concrete-block houses with exposed rebar on the edge of a Sinjar village, rooftop water tanks, satellite dishes, cables between poles, bright late-morning sun and sharp narrow shadows",
       "shots": [
-        { "shot": "02_01", "duration_sec": 4, "type": "Medium Wide Shot", "audio": "Distant light construction (block cutting, hammering) + footsteps on dirt", "motion": "Steady lateral tracking past restored and half-rebuilt houses as Matou and Saeed walk through light and shadow." },
-        { "shot": "02_02", "duration_sec": 4, "type": "Two-Shot", "audio": "Dialogue", "dialogue": { "speaker": "MATOU", "kmr": "Seîd, ma em ê zû bigihîjin?", "ar": "سعيد، هل سنصل قريباً؟", "delivery": "Calm, steady, lightly questioning while walking" }, "motion": "Saeed pauses beside a cracked wall; Matou takes one step forward and turns back calmly." },
-        { "shot": "02_03", "duration_sec": 4, "type": "Close-Up (Saeed)", "audio": "Dialogue", "dialogue": { "speaker": "SAEED", "kmr": "Ez nizanim Matû... çiya îro ne wekî her roj e.", "ar": "لا أعلم يا مُطو... الجبل اليوم ليس ككل يوم.", "delivery": "Cautious, low tension, eyes lifted to the mountain" }, "motion": "Slow close-up hold on Saeed lifting his eyes to the ridge, slight brow movement." },
-        { "shot": "02_04", "duration_sec": 3, "type": "Medium Close-Up (Matou)", "audio": "Dialogue + footsteps resume", "dialogue": { "speaker": "MATOU", "kmr": "Wê demê em ê bi hev re bibînin.", "ar": "إذن سنرى معاً.", "delivery": "Reassuring, gentle nod toward the path" }, "motion": "Matou gives a gentle reassuring nod toward the ascending path and steps forward." }
+        {
+          "shot": "02_01",
+          "duration_sec": 4,
+          "type": "Medium Wide Shot",
+          "audio": "Distant light construction (block cutting, hammering) + footsteps on dirt",
+          "motion": "Steady lateral tracking past restored and half-rebuilt houses as Matou and Saeed walk through light and shadow."
+        },
+        {
+          "shot": "02_02",
+          "duration_sec": 4,
+          "type": "Two-Shot",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "MATOU",
+            "kmr": "Seîd, ma em ê zû bigihîjin?",
+            "ar": "سعيد، هل سنصل قريباً؟",
+            "delivery": "Calm, steady, lightly questioning while walking"
+          },
+          "motion": "Saeed pauses beside a cracked wall; Matou takes one step forward and turns back calmly."
+        },
+        {
+          "shot": "02_03",
+          "duration_sec": 4,
+          "type": "Close-Up (Saeed)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "SAEED",
+            "kmr": "Ez nizanim Matû... çiya îro ne wekî her roj e.",
+            "ar": "لا أعلم يا مُطو... الجبل اليوم ليس ككل يوم.",
+            "delivery": "Cautious, low tension, eyes lifted to the mountain"
+          },
+          "motion": "Slow close-up hold on Saeed lifting his eyes to the ridge, slight brow movement."
+        },
+        {
+          "shot": "02_04",
+          "duration_sec": 3,
+          "type": "Medium Close-Up (Matou)",
+          "audio": "Dialogue + footsteps resume",
+          "dialogue": {
+            "speaker": "MATOU",
+            "kmr": "Wê demê em ê bi hev re bibînin.",
+            "ar": "إذن سنرى معاً.",
+            "delivery": "Reassuring, gentle nod toward the path"
+          },
+          "motion": "Matou gives a gentle reassuring nod toward the ascending path and steps forward."
+        }
       ]
     },
     {
@@ -84,10 +172,40 @@
       "location_basis": "Switchback path on the south face of the ridge; gullies and limestone ledges (anticline geology)",
       "environment_prompt": "narrow rocky limestone path on the south face of the Sinjar ridge, pale layered ledges, dry grass and sparse shrubs, the flat plain and village visible far below, strong clean afternoon light, a weathered carved stone half-buried beside the path",
       "shots": [
-        { "shot": "03_01", "duration_sec": 4, "type": "High Side Wide Shot", "audio": "Moderate wind through rocks + sandals on pebbles", "motion": "Rising side-angle camera following the boys up a narrow ledge above the plain, wind in their garments." },
-        { "shot": "03_02", "duration_sec": 4, "type": "Medium Shot", "audio": "Footsteps stop suddenly + slight ambient dip", "motion": "Matou slows and stops beside a weathered stone mark at the path edge." },
-        { "shot": "03_03", "duration_sec": 4, "type": "Close-Up (Stone to Saeed)", "audio": "Dialogue", "dialogue": { "speaker": "SAEED", "kmr": "Ev nîşan ji kû hat?", "ar": "من أين جاءت هذه العلامة؟", "delivery": "Curious mixed with wariness" }, "motion": "Focus shift from the carved stone to Saeed leaning in, curious but wary." },
-        { "shot": "03_04", "duration_sec": 3, "type": "Medium Shot (Matou)", "audio": "Gentle breeze through mountain grass", "motion": "Matou kneels slightly to inspect the stone surface while dry grass sways." }
+        {
+          "shot": "03_01",
+          "duration_sec": 4,
+          "type": "High Side Wide Shot",
+          "audio": "Moderate wind through rocks + sandals on pebbles",
+          "motion": "Rising side-angle camera following the boys up a narrow ledge above the plain, wind in their garments."
+        },
+        {
+          "shot": "03_02",
+          "duration_sec": 4,
+          "type": "Medium Shot",
+          "audio": "Footsteps stop suddenly + slight ambient dip",
+          "motion": "Matou slows and stops beside a weathered stone mark at the path edge."
+        },
+        {
+          "shot": "03_03",
+          "duration_sec": 4,
+          "type": "Close-Up (Stone to Saeed)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "SAEED",
+            "kmr": "Ev nîşan ji kû hat?",
+            "ar": "من أين جاءت هذه العلامة؟",
+            "delivery": "Curious mixed with wariness"
+          },
+          "motion": "Focus shift from the carved stone to Saeed leaning in, curious but wary."
+        },
+        {
+          "shot": "03_04",
+          "duration_sec": 3,
+          "type": "Medium Shot (Matou)",
+          "audio": "Gentle breeze through mountain grass",
+          "motion": "Matou kneels slightly to inspect the stone surface while dry grass sways."
+        }
       ]
     },
     {
@@ -98,10 +216,46 @@
       "location_basis": "Shaded gully cutting into the steeper north limb of the ridge",
       "environment_prompt": "narrow shadowed limestone gorge cutting into the Sinjar ridge, tall pale rock walls, a few fig shrubs clinging to the rock, slanting shafts of warm late-afternoon light, dust motes",
       "shots": [
-        { "shot": "04_01", "duration_sec": 4, "type": "Medium Wide Shot", "audio": "Subtle echo of footsteps + wind above the gorge", "motion": "Slow forward dolly into the gorge as light shafts shift across the walls." },
-        { "shot": "04_02", "duration_sec": 4, "type": "Medium Close-Up (Saeed)", "audio": "Dialogue", "dialogue": { "speaker": "SAEED", "kmr": "Em vegerin? Tarî ketiye vir.", "ar": "هل نعود؟ لقد حلّ الظلام هنا.", "delivery": "Hesitant, looking around the shadowed walls" }, "motion": "Saeed glances left and right, hand near his sash, tense posture." },
-        { "shot": "04_03", "duration_sec": 4, "type": "Medium Shot (Matou)", "audio": "Dialogue", "dialogue": { "speaker": "MATOU", "kmr": "Hîn tiştek heye ku me nedîtiye, Seîd.", "ar": "ما زال هناك ما لم نره يا سعيد.", "delivery": "Grounded, calm resolve, stepping forward" }, "motion": "Matou stands composed, listens a beat, then steps forward deeper into the gorge." },
-        { "shot": "04_04", "duration_sec": 3, "type": "Close-Up (Mystery Detail)", "audio": "Low tense mystery cue (daf pulse)", "motion": "Slow drift across the mystery detail: a damp dark streak on the rock and the faint sound of trickling water (seeds the hidden spring)." }
+        {
+          "shot": "04_01",
+          "duration_sec": 4,
+          "type": "Medium Wide Shot",
+          "audio": "Subtle echo of footsteps + wind above the gorge",
+          "motion": "Slow forward dolly into the gorge as light shafts shift across the walls."
+        },
+        {
+          "shot": "04_02",
+          "duration_sec": 4,
+          "type": "Medium Close-Up (Saeed)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "SAEED",
+            "kmr": "Em vegerin? Tarî ketiye vir.",
+            "ar": "هل نعود؟ لقد حلّ الظلام هنا.",
+            "delivery": "Hesitant, looking around the shadowed walls"
+          },
+          "motion": "Saeed glances left and right, hand near his sash, tense posture."
+        },
+        {
+          "shot": "04_03",
+          "duration_sec": 4,
+          "type": "Medium Shot (Matou)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "MATOU",
+            "kmr": "Hîn tiştek heye ku me nedîtiye, Seîd.",
+            "ar": "ما زال هناك ما لم نره يا سعيد.",
+            "delivery": "Grounded, calm resolve, stepping forward"
+          },
+          "motion": "Matou stands composed, listens a beat, then steps forward deeper into the gorge."
+        },
+        {
+          "shot": "04_04",
+          "duration_sec": 3,
+          "type": "Close-Up (Mystery Detail)",
+          "audio": "Low tense mystery cue (daf pulse)",
+          "motion": "Slow drift across the mystery detail: a damp dark streak on the rock and the faint sound of trickling water (seeds the hidden spring)."
+        }
       ]
     },
     {
@@ -112,10 +266,46 @@
       "location_basis": "Exposed crest of the ridge; plain visible on both sides",
       "environment_prompt": "exposed rocky crest of the Sinjar ridge at golden sunset, the flat plain stretching to the horizon on both sides, dramatic moving clouds, low warm orange light, strong wind",
       "shots": [
-        { "shot": "05_01", "duration_sec": 4, "type": "Low-Angle Shot", "audio": "Strong summit wind + rising score", "motion": "Dramatic low-angle hold; strong wind whips braids, wide sleeves and sash against moving clouds." },
-        { "shot": "05_02", "duration_sec": 4, "type": "Close-Up (Matou)", "audio": "Dialogue", "dialogue": { "speaker": "MATOU", "kmr": "Li vir raweste, li kêleka min.", "ar": "قف هنا، إلى جانبي.", "delivery": "Firm, clear over the wind" }, "motion": "Tight close-up on Matou holding a firm steady gaze against the wind." },
-        { "shot": "05_03", "duration_sec": 4, "type": "Close-Up (Saeed)", "audio": "Dialogue", "dialogue": { "speaker": "SAEED", "kmr": "Ez li vir im.", "ar": "أنا هنا.", "delivery": "Determined, steady" }, "motion": "Saeed's expression tightens from hesitation into calm determination." },
-        { "shot": "05_04", "duration_sec": 3, "type": "Medium Two-Shot", "audio": "Peak wind and music, then sudden relative quiet", "motion": "Both boys stand united facing the wind before the audio drops away." }
+        {
+          "shot": "05_01",
+          "duration_sec": 4,
+          "type": "Low-Angle Shot",
+          "audio": "Strong summit wind + rising score",
+          "motion": "Dramatic low-angle hold; strong wind whips braids, wide sleeves and sash against moving clouds."
+        },
+        {
+          "shot": "05_02",
+          "duration_sec": 4,
+          "type": "Close-Up (Matou)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "MATOU",
+            "kmr": "Li vir raweste, li kêleka min.",
+            "ar": "قف هنا، إلى جانبي.",
+            "delivery": "Firm, clear over the wind"
+          },
+          "motion": "Tight close-up on Matou holding a firm steady gaze against the wind."
+        },
+        {
+          "shot": "05_03",
+          "duration_sec": 4,
+          "type": "Close-Up (Saeed)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "SAEED",
+            "kmr": "Ez li vir im.",
+            "ar": "أنا هنا.",
+            "delivery": "Determined, steady"
+          },
+          "motion": "Saeed's expression tightens from hesitation into calm determination."
+        },
+        {
+          "shot": "05_04",
+          "duration_sec": 3,
+          "type": "Medium Two-Shot",
+          "audio": "Peak wind and music, then sudden relative quiet",
+          "motion": "Both boys stand united facing the wind before the audio drops away."
+        }
       ]
     },
     {
@@ -126,10 +316,46 @@
       "location_basis": "High overlook above the valley and village; shrine dome visible only far away",
       "environment_prompt": "high overlook on the Sinjar ridge at dusk looking down over winding paths, terraced fig orchards and a valley village with first electric lights, flat plain beyond, distant small white fluted conical shrine dome on a far peak, soft twilight from warm horizon to blue evening",
       "shots": [
-        { "shot": "06_01", "duration_sec": 4, "type": "Wide Shot from Behind", "audio": "Calm breeze + faint sounds from below (dogs, generator)", "motion": "Slow wide hold from behind as the boys look over the valley at dusk." },
-        { "shot": "06_02", "duration_sec": 4, "type": "Medium Shot", "audio": "Dialogue", "dialogue": { "speaker": "SAEED", "kmr": "Niha me fêm kir...", "ar": "الآن فهمنا...", "delivery": "Quiet realization" }, "motion": "Exchange of looks with subtle eye and head movement showing new understanding." },
-        { "shot": "06_03", "duration_sec": 4, "type": "Close-Up (Matou then Saeed)", "audio": "Dialogue", "dialogue": { "speaker": "MATOU", "kmr": "Û ev tenê destpêk e.", "ar": "وهذه مجرد البداية.", "delivery": "Calm, shared readiness" }, "motion": "Close-up progression from Matou to Saeed, calm grounded expressions as twilight deepens." },
-        { "shot": "06_04", "duration_sec": 5, "type": "Extreme Wide Shot", "audio": "Music fades out, mountain breeze remains", "motion": "Slow pull-back revealing the boys, the long ridge and the valley under dusk light." }
+        {
+          "shot": "06_01",
+          "duration_sec": 4,
+          "type": "Wide Shot from Behind",
+          "audio": "Calm breeze + faint sounds from below (dogs, generator)",
+          "motion": "Slow wide hold from behind as the boys look over the valley at dusk."
+        },
+        {
+          "shot": "06_02",
+          "duration_sec": 4,
+          "type": "Medium Shot",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "SAEED",
+            "kmr": "Niha me fêm kir...",
+            "ar": "الآن فهمنا...",
+            "delivery": "Quiet realization"
+          },
+          "motion": "Exchange of looks with subtle eye and head movement showing new understanding."
+        },
+        {
+          "shot": "06_03",
+          "duration_sec": 4,
+          "type": "Close-Up (Matou then Saeed)",
+          "audio": "Dialogue",
+          "dialogue": {
+            "speaker": "MATOU",
+            "kmr": "Û ev tenê destpêk e.",
+            "ar": "وهذه مجرد البداية.",
+            "delivery": "Calm, shared readiness"
+          },
+          "motion": "Close-up progression from Matou to Saeed, calm grounded expressions as twilight deepens."
+        },
+        {
+          "shot": "06_04",
+          "duration_sec": 5,
+          "type": "Extreme Wide Shot",
+          "audio": "Music fades out, mountain breeze remains",
+          "motion": "Slow pull-back revealing the boys, the long ridge and the valley under dusk light."
+        }
       ]
     }
   ]
