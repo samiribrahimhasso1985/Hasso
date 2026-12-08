@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ar" dir="ltr"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Noto Sans Arabic","Noto Sans","DejaVu Sans",sans-serif}
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:52% 72%}
+#cam img{width:1920px;height:1080px;display:block}
+#light{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(255,220,150,.35),transparent 60%);mix-blend-mode:screen}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#fbf6ea;color:#3a2e22;border:3px solid #c79a55;border-radius:22px;padding:8px 22px;font-size:34px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tag:after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:12px solid transparent;border-top-color:#c79a55}
+.wave{display:inline-block;width:8px;margin-right:3px;background:#c0563b;border-radius:4px;vertical-align:middle}
+#sub{position:absolute;left:0;right:0;bottom:70px;text-align:center}
+#sub span{display:inline-block;background:rgba(20,14,8,.72);color:#fff;font-size:54px;font-weight:700;padding:14px 34px;border-radius:14px;text-shadow:0 2px 4px #000}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.8)}
+#title h1{font-size:110px}#title p{font-size:44px;margin-top:6px}
+#fade{position:absolute;inset:0;background:#000}
+#bars:before,#bars:after{content:"";position:absolute;left:0;right:0;height:60px;background:#000}
+#bars:before{top:0}#bars:after{bottom:0}
+</style></head><body>
+<div id="cam"><img src="bg.jpg"></div><div id="light"></div>
+<div id="saeed" class="tag" dir="rtl">سعيد <span id="w"></span></div>
+<div id="matu" class="tag" style="font-size:28px;opacity:.85">مطو</div>
+<div id="sub" dir="rtl"><span id="st"></span></div>
+<div id="title"><h1>سرّ الجبل</h1><p>Silavê Çiyayê</p></div>
+<div id="bars"></div><div id="fade"></div>
+<script>
+const SUBS=[[0.6,2.7,"مرحباً يا أصدقاء! أنا سعيد،"],[2.7,5.6,"واليوم أنا وصديقي مطو سنأخذكم في مغامرة"],[5.6,7.8,"لاكتشاف أسرار جبال سنجار."],[7.8,9.3,"هل أنتم مستعدون؟ هيا بنا!"]];
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function setT(t){
+  const z=1+0.16*ease(t/9.3);
+  document.getElementById('cam').style.transform=`scale(${z}) translate(${-6*ease(t/10)}px,${-4*ease(t/10)}px)`;
+  document.getElementById('light').style.opacity=0.6+0.4*Math.sin(t*0.6);
+  // boys positions in source: Saeed ~ (745,470) Matu ~ (610,440) of 1344x756 → px, then apply zoom about origin
+  const ox=0.52*1920, oy=0.72*1080;
+  const pos=(x,y)=>[(x/1344*1920-ox)*z+ox,(y/756*1080-oy)*z+oy];
+  const talking=t>0.6&&t<9.3;
+  const s=document.getElementById('saeed'),[sx,sy]=pos(745,455);
+  s.style.left=sx+'px';s.style.top=(sy-(talking?Math.abs(Math.sin(t*9))*6:0))+'px';
+  s.style.opacity=ease((t-0.3)/0.4)*(1-ease((t-9.3)/0.3));
+  const m=document.getElementById('matu'),[mx,my]=pos(612,430);
+  m.style.left=mx+'px';m.style.top=my+'px';m.style.opacity=0.85*ease((t-2.9)/0.4)*(1-ease((t-9.3)/0.3));
+  let w='';if(talking){for(let i=0;i<4;i++){const h=8+22*Math.abs(Math.sin(t*11+i*1.7));w+=`<i class="wave" style="height:${h}px"></i>`;}}
+  document.getElementById('w').innerHTML=w;
+  const cur=SUBS.find(a=>t>=a[0]&&t<a[1]);const st=document.getElementById('st');
+  st.textContent=cur?cur[2]:'';st.parentNode.style.opacity=cur?1:0;
+  const ti=document.getElementById('title');ti.style.opacity=ease((t-9.3)/0.35);
+  document.getElementById('fade').style.opacity=Math.max(1-ease(t/0.5),ease((t-9.75)/0.25));
+}
+setT(0);
+</script></body></html>
