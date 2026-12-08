@@ -2,5 +2,5 @@
   "name": "silave-ciyaye-project",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build_project.js" }
+  "scripts": { "build": "node build_project.js && node tools/build_storyboard.js" }
 }
