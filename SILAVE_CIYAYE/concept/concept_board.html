@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Silavê Çiyayê — Concept Board</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1600px;background:#f3ead8;font-family:"Noto Sans Arabic","Noto Sans","DejaVu Sans",sans-serif;color:#3a2e22;padding:36px}
+  h1{font-size:44px;text-align:center;letter-spacing:1px}
+  .sub{text-align:center;font-size:20px;color:#7a6650;margin:6px 0 24px}
+  .row{display:flex;gap:22px;margin-bottom:22px}
+  .card{background:#fbf6ea;border:2px solid #d8c7a6;border-radius:14px;padding:16px}
+  .card h2{font-size:22px;margin-bottom:10px;border-bottom:2px solid #e6d7b8;padding-bottom:6px}
+  .hero{flex:1;padding:0;overflow:hidden;position:relative}
+  .hero svg{display:block}
+  .hero .cap{position:absolute;bottom:14px;right:18px;background:rgba(251,246,234,.92);padding:8px 14px;border-radius:10px;font-size:17px}
+  .chars{width:520px}
+  .chars img{width:100%;border-radius:8px;border:1px solid #d8c7a6;margin-bottom:8px}
+  .chars .n{font-size:17px;margin:2px 0 10px}
+  .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .scene svg{width:100%;height:170px;border-radius:8px;display:block}
+  .scene .t{font-weight:700;font-size:18px;margin:8px 0 2px}
+  .scene .d{font-size:14.5px;line-height:1.5;color:#5b4a38}
+  .pal{display:flex;gap:8px;margin-top:6px}
+  .pal div{flex:1;height:54px;border-radius:8px;color:#fff;font-size:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;text-shadow:0 1px 2px #0008}
+  .pipe{display:flex;gap:10px;direction:rtl}
+  .step{flex:1;border-radius:10px;padding:12px;background:#efe3c9;font-size:15px;line-height:1.5}
+  .step b{display:block;font-size:17px}
+  .step.done{background:#6f8f5a;color:#fff}
+  .step.gate{background:#c0563b;color:#fff}
+  ul{padding-right:20px;font-size:15.5px;line-height:1.75}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#6f8f5a;color:#fff;margin-left:4px}
+  .tag.w{background:#c99a2e}
+</style>
+</head>
+<body>
+<h1>سرّ الجبل — Silavê Çiyayê</h1>
+<div class="sub">لوحة الفكرة · المرحلة 0 (بحث) · تفسير أنمي واقعي لسنجار اليوم · بانتظار موافقتك قبل أي إنتاج</div>
+
+<div class="row">
+  <div class="card hero">
+    <svg width="100%" height="100%" viewBox="0 0 1010 560" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2d9"/><stop offset=".6" stop-color="#f3d9a6"/><stop offset="1" stop-color="#f6c98a"/></linearGradient>
+        <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c7a3"/><stop offset="1" stop-color="#a98d62"/></linearGradient>
+        <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3a97c"/><stop offset="1" stop-color="#8f7550"/></linearGradient>
+        <linearGradient id="plain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0bd7a"/><stop offset="1" stop-color="#c79a55"/></linearGradient>
+      </defs>
+      <rect width="1010" height="560" fill="url(#sky)"/>
+      <circle cx="160" cy="250" r="46" fill="#fff3cf" opacity=".9"/>
+      <g fill="#fff" opacity=".7"><ellipse cx="700" cy="90" rx="120" ry="22"/><ellipse cx="780" cy="110" rx="80" ry="16"/><ellipse cx="320" cy="70" rx="90" ry="15"/></g>
+      <!-- long E-W ridge -->
+      <path d="M0 330 C80 300 150 260 240 240 C330 220 380 205 470 196 C560 188 640 200 720 212 C800 224 880 250 1010 280 L1010 400 L0 400Z" fill="url(#mtn)"/>
+      <g stroke="#9c8158" stroke-width="2" fill="none" opacity=".55">
+        <path d="M120 300 C150 330 170 360 180 400"/><path d="M300 238 C320 290 330 340 320 400"/><path d="M470 198 C480 260 470 330 490 400"/><path d="M620 204 C610 270 640 340 630 400"/><path d="M800 228 C820 290 800 350 830 400"/>
+        <path d="M60 330 C300 300 700 300 980 320"/><path d="M40 360 C300 335 700 335 990 352"/>
+      </g>
+      <!-- distant shrine on peak -->
+      <g transform="translate(470,170)"><rect x="-7" y="14" width="14" height="12" fill="#fff"/><path d="M-9 14 L0 -12 L9 14Z" fill="#fff" stroke="#e8dcc4"/></g>
+      <path d="M0 400 L1010 400 L1010 560 L0 560Z" fill="url(#plain)"/>
+      <path d="M0 400 C200 392 400 405 600 398 C800 392 900 402 1010 398 L1010 430 L0 430Z" fill="#cfa766" opacity=".7"/>
+      <!-- village houses -->
+      <g>
+        <g transform="translate(560,420)"><rect width="90" height="52" fill="#e9dcc3"/><rect x="0" y="-6" width="90" height="6" fill="#d4c3a3"/><rect x="14" y="18" width="16" height="16" fill="#6c8fb0"/><rect x="54" y="22" width="18" height="30" fill="#3f7c8c"/><rect x="62" y="-22" width="16" height="16" fill="#fff"/><circle cx="28" cy="-12" r="8" fill="#ddd" stroke="#999"/></g>
+        <g transform="translate(670,432)"><rect width="70" height="40" fill="#d9c9ab"/><rect x="10" y="12" width="14" height="14" fill="#6c8fb0"/><rect x="0" y="-14" width="40" height="14" fill="none" stroke="#999" stroke-dasharray="3 3"/><line x1="4" y1="-14" x2="4" y2="-26" stroke="#777"/><line x1="36" y1="-14" x2="36" y2="-26" stroke="#777"/></g>
+        <g transform="translate(760,422)"><rect width="100" height="50" fill="#eadfc8"/><rect x="18" y="16" width="16" height="16" fill="#6c8fb0"/><rect x="58" y="18" width="22" height="32" fill="#b84a3a"/></g>
+        <g transform="translate(450,428)"><rect width="80" height="44" fill="#e3d4b6"/><rect x="12" y="14" width="14" height="14" fill="#6c8fb0"/></g>
+        <line x1="420" y1="400" x2="420" y2="470" stroke="#6b5a44" stroke-width="3"/><path d="M420 405 C500 420 580 412 660 418" stroke="#333" fill="none"/>
+      </g>
+      <!-- fig trees -->
+      <g fill="#5f7d3f"><circle cx="905" cy="455" r="26"/><circle cx="930" cy="445" r="22"/><circle cx="380" cy="460" r="22"/><circle cx="360" cy="452" r="18"/></g>
+      <g stroke="#5a4630" stroke-width="5"><line x1="915" y1="470" x2="915" y2="500"/><line x1="372" y1="470" x2="372" y2="498"/></g>
+      <!-- two boys silhouettes (white clothes) -->
+      <g transform="translate(200,440)">
+        <ellipse cx="0" cy="-58" rx="11" ry="12" fill="#c69468"/><path d="M-12 -62 Q0 -80 12 -62Z" fill="#f4efe4"/>
+        <path d="M-15 -45 L15 -45 L20 20 L-20 20Z" fill="#f7f2e6" stroke="#cbbfa6"/><rect x="-15" y="-15" width="30" height="5" fill="#4c3a2a"/>
+        <path d="M-11 20 L-11 40 M11 20 L11 40" stroke="#7a6248" stroke-width="7"/>
+      </g>
+      <g transform="translate(245,452)">
+        <ellipse cx="0" cy="-52" rx="10" ry="11" fill="#c69468"/><path d="M-11 -56 Q0 -72 11 -56Z" fill="#f4efe4"/>
+        <path d="M-13 -40 L13 -40 L18 22 L-18 22Z" fill="#f7f2e6" stroke="#cbbfa6"/><rect x="-14" y="-12" width="28" height="8" fill="#efe6d4"/>
+        <path d="M-9 22 L-9 30 M9 22 L9 30" stroke="#c69468" stroke-width="6"/>
+      </g>
+    </svg>
+    <div class="cap">جبل سنجار: سلسلة كلسية طويلة شرق–غرب (~1,400 م) ترتفع فجأة من سهل ذهبي · بيوت بلوك مُعاد بناؤها · خزانات ماء وصحون فضائية · أشجار التين · مزار أبيض بعيد على القمة</div>
+  </div>
+
+  <div class="card chars">
+    <h2>الشخصيتان (مثبّتتان من صورك)</h2>
+    <img src="../characters/MATU_model_sheet.jpg">
+    <div class="n"><b>مطو — MATU</b> · 15 سنة · 156 سم · هادئ، مراقب، ابتسامة دافئة</div>
+    <img src="../characters/SAEED_model_sheet.jpg">
+    <div class="n"><b>سعيد — SAEED</b> · 13 سنة · 142 سم · جاد، مركّز، عنيد</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:22px">
+  <h2>المشاهد الستة — المواقع الواقعية المقترحة</h2>
+  <div class="scenes">
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#f2d7a4"/><path d="M0 80 C80 50 200 45 300 70 L300 110 L0 110Z" fill="#c9b08a"/><rect y="110" width="300" height="60" fill="#d8b77c"/><rect x="40" y="88" width="120" height="60" fill="#ece1cb"/><rect x="60" y="104" width="18" height="18" fill="#6c8fb0"/><rect x="110" y="104" width="26" height="44" fill="#3f7c8c"/><rect x="130" y="70" width="18" height="18" fill="#fff"/><circle cx="215" cy="110" r="28" fill="#5f7d3f"/><rect x="211" y="130" width="7" height="22" fill="#5a4630"/><rect x="240" y="120" width="34" height="26" fill="#777"/><text x="246" y="137" font-size="10" fill="#fff">GEN</text></svg>
+      <div class="t">1 · البيت قرب سنوني</div><div class="d">بيت بلوك أُعيد بناؤه شمال الجبل، سطح مستوٍ، تينة في الحوش، مولّدة، والجبل كجدار خلفي.</div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#bcd6e6"/><path d="M0 60 C100 40 200 38 300 55 L300 90 L0 90Z" fill="#cdb48c"/><rect y="90" width="300" height="80" fill="#cbb08a"/><g><rect x="10" y="70" width="80" height="70" fill="#e8dcc4"/><rect x="18" y="100" width="64" height="40" fill="#5c6e7d"/><rect x="18" y="80" width="64" height="14" fill="#2f8f5b"/><rect x="100" y="66" width="90" height="74" fill="#efe5d1"/><rect x="108" y="98" width="74" height="42" fill="#7a5b3a"/><rect x="108" y="76" width="74" height="14" fill="#c0563b"/><rect x="200" y="74" width="90" height="66" fill="#e3d4b6"/></g><path d="M0 68 C80 80 150 60 300 72" stroke="#222" fill="none"/><rect x="220" y="128" width="50" height="22" rx="4" fill="#ddd"/><circle cx="230" cy="152" r="6" fill="#333"/><circle cx="262" cy="152" r="6" fill="#333"/></svg>
+      <div class="t">2 · سوق شنگال</div><div class="d">محلات صغيرة أُعيد فتحها، سوق المواشي، مدرسة جديدة، بيك آب، أسلاك كهرباء. آثار الدمار خفيفة بلا عنف.</div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#f0d49c"/><g fill="#b99a6b"><path d="M0 70 L300 50 L300 80 L0 100Z"/><path d="M0 100 L300 80 L300 115 L0 135Z" fill="#a98a5c"/><path d="M0 135 L300 115 L300 170 L0 170Z" fill="#987a4f"/></g><g fill="#5f7d3f"><circle cx="50" cy="80" r="16"/><circle cx="120" cy="74" r="16"/><circle cx="200" cy="68" r="16"/><circle cx="80" cy="114" r="18"/><circle cx="170" cy="106" r="18"/></g><g fill="#a08a55"><circle cx="250" cy="100" r="18"/><circle cx="240" cy="140" r="18"/></g></svg>
+      <div class="t">3 · مدرّجات التين</div><div class="d">بساتين تين على سفوح الجبل بجدران حجرية؛ بعض الأشجار تجفّ بسبب الجفاف (حقيقة موثّقة).</div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#f4b87a"/><circle cx="240" cy="50" r="22" fill="#ffe2a8"/><path d="M0 170 L0 40 L60 20 L140 30 L220 60 L300 80 L300 170Z" fill="#b8996b"/><path d="M40 170 C80 140 30 120 90 100 C150 80 100 60 160 50" stroke="#e9d9b8" stroke-width="7" fill="none"/><g stroke="#8a6e48" stroke-width="2" fill="none"><path d="M20 60 L40 170"/><path d="M200 60 L230 170"/></g></svg>
+      <div class="t">4 · الصعود</div><div class="d">أخاديد وحواف كلسية على الوجه الجنوبي، طريق الجبل المتعرّج عند الغروب.</div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#1d2a48"/><g fill="#fff"><circle cx="30" cy="20" r="1.5"/><circle cx="80" cy="40" r="1"/><circle cx="140" cy="18" r="1.5"/><circle cx="200" cy="35" r="1"/><circle cx="260" cy="15" r="1.5"/><circle cx="110" cy="60" r="1"/><circle cx="230" cy="70" r="1"/></g><path d="M0 120 C100 105 200 108 300 115 L300 170 L0 170Z" fill="#3b3a44"/><g fill="#c9c2b0"><path d="M40 120 L60 100 L80 120Z"/><path d="M100 118 L118 100 L136 118Z"/></g><circle cx="65" cy="112" r="3" fill="#ffcf6b"/><g transform="translate(240,92)"><rect x="-4" y="8" width="8" height="8" fill="#e8e2d4"/><path d="M-5 8 L0 -8 L5 8Z" fill="#e8e2d4"/></g></svg>
+      <div class="t">5 · الهضبة ليلاً</div><div class="d">مدرّجات وخيام عائلات ما زالت على الجبل، نجوم، ريح؛ مزار أبيض يُرى من بعيد فقط — لا نستخدمه في الحبكة.</div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 170"><rect width="300" height="170" fill="#f7e2c0"/><path d="M0 0 L110 0 L150 170 L0 170Z" fill="#a88d63"/><path d="M300 0 L190 0 L150 170 L300 170Z" fill="#9a7f57"/><path d="M150 60 C140 100 160 130 150 170" stroke="#7cc3e0" stroke-width="10" fill="none"/><ellipse cx="150" cy="160" rx="40" ry="8" fill="#7cc3e0"/><g fill="#6f9a4a"><circle cx="120" cy="150" r="6"/><circle cx="182" cy="146" r="7"/></g><g stroke-width="3"><line x1="20" y1="40" x2="60" y2="40" stroke="#c0392b"/><line x1="20" y1="48" x2="60" y2="48" stroke="#2e8b57"/><line x1="20" y1="56" x2="60" y2="56" stroke="#e1b12c"/></g></svg>
+      <div class="t">6 · السرّ والخاتمة</div><div class="d">نبع خفي (Kanî) في أخدود عند الفجر — ماء ينقذ التين. ثم عيد Çarşema Sor (الأربعاء الأحمر): خيوط ملوّنة، ملابس بيضاء، تشريب.</div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card" style="flex:1">
+    <h2>لوحة الألوان والضوء</h2>
+    <div class="pal">
+      <div style="background:#d9c7a3">كلس</div><div style="background:#c79a55">غبار ذهبي</div><div style="background:#5f7d3f">تين</div><div style="background:#7fb2d9">سماء</div><div style="background:#f7f2e6;color:#555;text-shadow:none">أبيض</div><div style="background:#c0392b">أحمر</div><div style="background:#2e8b57">أخضر</div><div style="background:#e1b12c">أصفر</div>
+    </div>
+    <ul style="margin-top:10px">
+      <li>شمس منخفضة على امتداد الحافة، ظلال طويلة، ضباب غباري خفيف.</li>
+      <li>عناصر حديثة دائماً: هواتف، صحون، ألواح شمسية، بيك آب، أسلاك.</li>
+      <li>الصوت: ريح، أجراس غنم، مولّدة، طمبور + دف + شبّاب (بلا أناشيد دينية).</li>
+    </ul>
+  </div>
+  <div class="card" style="flex:1">
+    <h2>قرارات أحتاجها منك</h2>
+    <ul>
+      <li><b>الملابس:</b> أقترح (A) إبقاء التصميم كما هو، والقصة تجري في عيد Çarşema Sor (الأربعاء الأحمر) حيث يلبس الناس الأبيض التقليدي.</li>
+      <li><b>العنوان:</b> «Silavê Çiyayê» تعني غالباً «سلام الجبل»؛ «سرّ الجبل» أقرب إلى «Sira Çiyê / Razê Çiyayê».</li>
+      <li><b>السيناريو:</b> أرسل المشاهد الستة الأصلية — القصة أعلاه مثال مؤقت فقط.</li>
+      <li><b>الصور:</b> موقع ويكيميديا محجوب في هذه الجلسة؛ الروابط موجودة، والتحميل يحتاج إذنك.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2>خطة العمل</h2>
+  <div class="pipe">
+    <div class="step done"><b>0 · البحث ✓</b>6 ملفات بمصادر وتاريخ البحث</div>
+    <div class="step gate"><b>⏸ موافقتك</b>لا إنتاج قبلها</div>
+    <div class="step"><b>1 · عالم سنجار</b>خلفيات أنمي واقعية</div>
+    <div class="step"><b>2 · مطو وسعيد</b>تثبيت الملامح والزوايا</div>
+    <div class="step"><b>3 · السيناريو</b>ربط القصة بالمواقع</div>
+    <div class="step"><b>4 · الصوت</b>بيئة، حوار كرمانجي، موسيقى</div>
+    <div class="step"><b>5 · الإنتاج</b>تحريك، مونتاج، مراجعة</div>
+  </div>
+</div>
+</body>
+</html>
