@@ -33,7 +33,7 @@ const shots = scene.shots.map((s) => {
   const img = fs.existsSync(f) ? f : last;
   if (!img) { console.error(`No keyframe for ${s.shot} (and none before it).`); process.exit(1); }
   last = img;
-  return { id: s.shot, dur: s.duration_sec, img: "file://" + img, mv: move(s.type), sub: s.dialogue?.en ?? "" };
+  return { id: s.shot, dur: s.duration_sec, img: "file://" + img, mv: move(s.type), sub: s.dialogue?.en ?? "", walk: !!s.walk };
 });
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -46,14 +46,15 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 </style></head><body><div id="v">${shots.map((s, i) => `<img id="i${i}" src="${s.img}">`).join("")}</div>
 <div id="sub"><span id="st"></span></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div id="fade"></div>
 <script>
-const S=${JSON.stringify(shots.map(({ dur, mv, sub }) => ({ dur, mv, sub })))};
+const S=${JSON.stringify(shots.map(({ dur, mv, sub, walk }) => ({ dur, mv, sub, walk })))};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);const lerp=(a,b,k)=>a+(b-a)*k;
 const total=S.reduce((a,s)=>a+s.dur,0);
 function setT(t){let acc=0,idx=S.length-1;for(let i=0;i<S.length;i++){if(t<acc+S[i].dur){idx=i;break;}acc+=S[i].dur;}
  const s=S[idx],k=ease((t-acc)/s.dur),m=s.mv;
  document.querySelectorAll('#v img').forEach((e,i)=>e.style.display=i===idx?'block':'none');
  const el=document.getElementById('i'+idx);
- el.style.transform='scale('+lerp(m[0],m[1],k)+') translate('+lerp(m[2],m[3],k)+'%,'+lerp(m[4],m[5],k)+'%)';
+ const lt=t-acc;const by=s.walk?Math.abs(Math.sin(lt*Math.PI*1.9))*0.45:0;const bx=s.walk?Math.sin(lt*Math.PI*0.95)*0.18:0;const rz=s.walk?Math.sin(lt*Math.PI*0.95)*0.12:0;
+ el.style.transform='scale('+(lerp(m[0],m[1],k)+(s.walk?0.03:0))+') translate('+(lerp(m[2],m[3],k)+bx)+'%,'+(lerp(m[4],m[5],k)-by)+'%) rotate('+rz+'deg)';
  const sub=s.sub&&(t-acc)>0.3&&(t-acc)<s.dur-0.2?s.sub:'';document.getElementById('st').textContent=sub;
  document.getElementById('fade').style.opacity=Math.max(1-ease(t/0.6),ease((t-(total-0.6))/0.6));}
 setT(0);</script></body></html>`;

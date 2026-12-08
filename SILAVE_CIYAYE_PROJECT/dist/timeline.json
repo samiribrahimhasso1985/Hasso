@@ -76,7 +76,7 @@
       "end_sec": 26,
       "start_frame": 528,
       "end_frame": 624,
-      "type": "Two-Shot",
+      "type": "Walking Two-Shot (front tracking)",
       "file": "renders/shot_02_02.mp4",
       "dialogue": {
         "speaker": "MATOU",
@@ -93,7 +93,7 @@
       "end_sec": 30,
       "start_frame": 624,
       "end_frame": 720,
-      "type": "Close-Up (Saeed)",
+      "type": "Walking Close-Up (Saeed, side tracking)",
       "file": "renders/shot_02_03.mp4",
       "dialogue": {
         "speaker": "SAEED",
@@ -110,7 +110,7 @@
       "end_sec": 33,
       "start_frame": 720,
       "end_frame": 792,
-      "type": "Medium Close-Up (Matou)",
+      "type": "Walking Medium Close-Up (Matou, side tracking)",
       "file": "renders/shot_02_04.mp4",
       "dialogue": {
         "speaker": "MATOU",
@@ -149,7 +149,7 @@
       "end_sec": 45,
       "start_frame": 984,
       "end_frame": 1080,
-      "type": "Close-Up (Stone to Saeed)",
+      "type": "Walking Two-Shot (Stone to Saeed)",
       "file": "renders/shot_03_03.mp4",
       "dialogue": {
         "speaker": "SAEED",
@@ -188,7 +188,7 @@
       "end_sec": 56,
       "start_frame": 1248,
       "end_frame": 1344,
-      "type": "Medium Close-Up (Saeed)",
+      "type": "Walking Medium Close-Up (Saeed, front tracking)",
       "file": "renders/shot_04_02.mp4",
       "dialogue": {
         "speaker": "SAEED",
@@ -205,7 +205,7 @@
       "end_sec": 60,
       "start_frame": 1344,
       "end_frame": 1440,
-      "type": "Medium Shot (Matou)",
+      "type": "Walking Medium Shot (Matou, front tracking)",
       "file": "renders/shot_04_03.mp4",
       "dialogue": {
         "speaker": "MATOU",
@@ -244,7 +244,7 @@
       "end_sec": 71,
       "start_frame": 1608,
       "end_frame": 1704,
-      "type": "Close-Up (Matou)",
+      "type": "Walking Close-Up (Matou, along the crest)",
       "file": "renders/shot_05_02.mp4",
       "dialogue": {
         "speaker": "MATOU",
@@ -261,7 +261,7 @@
       "end_sec": 75,
       "start_frame": 1704,
       "end_frame": 1800,
-      "type": "Close-Up (Saeed)",
+      "type": "Walking Close-Up (Saeed, along the crest)",
       "file": "renders/shot_05_03.mp4",
       "dialogue": {
         "speaker": "SAEED",
@@ -300,7 +300,7 @@
       "end_sec": 86,
       "start_frame": 1968,
       "end_frame": 2064,
-      "type": "Medium Shot",
+      "type": "Walking Medium Shot (overlook path)",
       "file": "renders/shot_06_02.mp4",
       "dialogue": {
         "speaker": "SAEED",
@@ -317,7 +317,7 @@
       "end_sec": 90,
       "start_frame": 2064,
       "end_frame": 2160,
-      "type": "Close-Up (Matou then Saeed)",
+      "type": "Walking Close-Up (Matou then Saeed)",
       "file": "renders/shot_06_03.mp4",
       "dialogue": {
         "speaker": "MATOU",
