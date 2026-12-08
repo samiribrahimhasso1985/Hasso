@@ -1,0 +1,6 @@
+{
+  "name": "silave-ciyaye-project",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build_project.js" }
+}
