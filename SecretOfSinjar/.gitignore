@@ -34,10 +34,21 @@ sysinfo.txt
 *.keystore
 *.jks
 keystore.properties
+# iOS / Apple signing and API keys
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+# Local secrets / machine config (Raspberry Pi config holds hostnames and paths)
+.env
+.env.*
+Tools/RaspberryPi/sinjar.conf
 
 # Out-of-Unity test runner
 /Tools/CoreTests/bin/
 /Tools/CoreTests/obj/
+/Tools/CompileCheck/bin/
+/Tools/CompileCheck/obj/
 /Tools/CoreTests/TestResults/
 
 .DS_Store

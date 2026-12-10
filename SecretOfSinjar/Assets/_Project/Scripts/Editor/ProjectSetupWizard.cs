@@ -66,7 +66,7 @@ namespace Sinjar.EditorTools
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26; // Android 8.0
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             if (PlayerSettings.Android.bundleVersionCode < 1) PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.Android.optimizedFramePacing = true;
+            SetIfExists(typeof(PlayerSettings.Android), "optimizedFramePacing", true); // Android Frame Pacing (Swappy)
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
@@ -159,6 +159,14 @@ namespace Sinjar.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Sets an optional static editor setting; missing in some Unity versions, so never a compile error.</summary>
+        private static void SetIfExists(Type type, string property, object value)
+        {
+            var prop = type.GetProperty(property, BindingFlags.Public | BindingFlags.Static);
+            if (prop != null && prop.CanWrite) prop.SetValue(null, value);
+            else Debug.LogWarning($"[Setup] {type.Name}.{property} not available in this Unity version; skipped.");
+        }
+
         private static void SetActiveInputHandlingToNewSystem()
         {
             var playerSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
@@ -237,8 +245,8 @@ namespace Sinjar.EditorTools
             Set(so, "m_AdditionalLightsRenderingMode", tier == 0 ? 0 : 1); // 0 = disabled, 1 = per pixel
             Set(so, "m_AdditionalLightsPerObjectLimit", new[] { 0, 2, 4 }[tier]);
             Set(so, "m_AdditionalLightShadowsSupported", false);
-            Set(so, "m_SupportsCameraDepthTexture", tier >= 1); // needed for soft particles / outline later
-            Set(so, "m_SupportsCameraOpaqueTexture", false);
+            Set(so, "m_RequireDepthTexture", tier >= 1); // needed for soft particles / outline later
+            Set(so, "m_RequireOpaqueTexture", false);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
         }
