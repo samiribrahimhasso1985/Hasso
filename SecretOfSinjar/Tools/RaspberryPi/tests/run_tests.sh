@@ -6,6 +6,8 @@
 #
 #   sudo ./tests/run_tests.sh        (root needed for group creation in the layout test)
 
+# Style notes silenced on purpose: "A && pass || fail" is safe here because pass() always succeeds.
+# shellcheck disable=SC2015,SC2016,SC2031,SC2012
 set -o nounset -o pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PASS=0 FAIL=0
@@ -31,7 +33,7 @@ mkdir -p "$WORK/srv" "$WORK/backup"
 
 echo "== Static analysis"
 if command -v shellcheck >/dev/null; then
-    if shellcheck -x "$HERE"/*.sh "$HERE"/bin/*.sh "$HERE"/lib/common.sh; then pass "shellcheck clean"; else fail "shellcheck"; fi
+    if (cd "$HERE" && shellcheck -x ./*.sh bin/*.sh lib/common.sh); then pass "shellcheck clean"; else fail "shellcheck"; fi
 else
     echo "  SKIP  shellcheck not installed"
 fi
