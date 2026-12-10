@@ -1,0 +1,43 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+crashlytics-build.properties
+sysinfo.txt
+
+# IDE / generated project files (Unity regenerates these)
+/*.csproj
+/*.sln
+/*.slnx
+.vs/
+.vscode/
+.idea/
+*.user
+*.userprefs
+
+# Build outputs
+*.apk
+*.aab
+*.unitypackage
+*.symbols.zip
+
+# Signing secrets — never commit
+*.keystore
+*.jks
+keystore.properties
+
+# Out-of-Unity test runner
+/Tools/CoreTests/bin/
+/Tools/CoreTests/obj/
+/Tools/CoreTests/TestResults/
+
+.DS_Store
