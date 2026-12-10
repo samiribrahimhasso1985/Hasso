@@ -149,17 +149,6 @@
                 },
                 {
                     "name": "",
-                    "id": "9a85fba2-cf8a-416e-86a0-c73e7edac7fb",
-                    "path": "<Mouse>/delta",
-                    "interactions": "",
-                    "processors": "ScaleVector2(x=0.05,y=0.05)",
-                    "groups": "",
-                    "action": "Look",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "0fc485a9-eb18-4405-b1ec-00e8d493f9ed",
                     "path": "<Gamepad>/buttonSouth",
                     "interactions": "",

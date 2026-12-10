@@ -15,6 +15,7 @@ namespace Sinjar.Runtime.Input
         public const string AssetPath = "Input/SinjarControls";
 
         public Vector2 Move { get; private set; }
+        /// <summary>Stick-style look rate (-1..1 per axis), e.g. gamepad right stick.</summary>
         public Vector2 Look { get; private set; }
         public bool SprintHeld { get; private set; }
 
@@ -22,6 +23,22 @@ namespace Sinjar.Runtime.Input
         public event Action InteractPressed;
         public event Action SwitchCharacterPressed;
         public event Action PausePressed;
+
+        private Vector2 _touchLookPixels;
+
+        /// <summary>Called by TouchLookArea with finger/mouse drag deltas in screen pixels.</summary>
+        public void AddTouchLook(Vector2 pixels)
+        {
+            if (GameplayEnabled) _touchLookPixels += pixels;
+        }
+
+        /// <summary>Drag accumulated since the last call (pixels). The camera consumes it once per frame.</summary>
+        public Vector2 ConsumeTouchLook()
+        {
+            var v = _touchLookPixels;
+            _touchLookPixels = Vector2.zero;
+            return v;
+        }
 
         private InputActionAsset _asset;
         private InputActionMap _gameplay;
@@ -81,7 +98,7 @@ namespace Sinjar.Runtime.Input
         {
             if (_gameplay == null) return;
             if (value) _gameplay.Enable(); else _gameplay.Disable();
-            if (!value) { Move = Vector2.zero; Look = Vector2.zero; SprintHeld = false; }
+            if (!value) { Move = Vector2.zero; Look = Vector2.zero; SprintHeld = false; _touchLookPixels = Vector2.zero; }
         }
 
         private void OnJump(InputAction.CallbackContext _) => JumpPressed?.Invoke();

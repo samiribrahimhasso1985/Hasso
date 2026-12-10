@@ -1,15 +1,20 @@
+using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Sinjar.Core.Characters;
 using Sinjar.Core.Scenes;
-using Sinjar.Runtime.Debugging;
+using Sinjar.Runtime.CameraSystem;
+using Sinjar.Runtime.Characters;
 using Sinjar.Runtime.Scenes;
+using Sinjar.Runtime.UI;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
 
 namespace Sinjar.EditorTools
 {
@@ -35,6 +40,8 @@ namespace Sinjar.EditorTools
         public static void RunAll()
         {
             ApplyAndroidPlayerSettings();
+            ApplyIosPlayerSettings();
+            EnsureTextMeshProResources();
             CreateUrpQualityTiers();
             CreateCoreScenes();
             AssetDatabase.SaveAssets();
@@ -75,6 +82,81 @@ namespace Sinjar.EditorTools
             SetActiveInputHandlingToNewSystem();
 
             Debug.Log($"[Setup] Android player settings applied: {ApplicationId}, IL2CPP, ARM64, API 26+, Vulkan/GLES3, Linear, landscape.");
+        }
+
+        [MenuItem("Sinjar/Setup/1b. iOS Player Settings", priority = 20)]
+        public static void ApplyIosPlayerSettings()
+        {
+            var ios = NamedBuildTarget.iOS;
+            PlayerSettings.SetApplicationIdentifier(ios, ApplicationId);
+            PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(ios, ManagedStrippingLevel.Low);
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            if (string.IsNullOrEmpty(PlayerSettings.iOS.buildNumber)) PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, true); // Metal
+
+            // Signing: automatic, team id from the environment (never committed).
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            var team = Environment.GetEnvironmentVariable("SINJAR_APPLE_TEAM_ID");
+            if (!string.IsNullOrEmpty(team)) PlayerSettings.iOS.appleDeveloperTeamID = team;
+
+            Debug.Log($"[Setup] iOS player settings applied: {ApplicationId}, IL2CPP, iOS 15+, iPhone+iPad, Metal, landscape.");
+        }
+
+        // ------------------------------------------------------------------ TextMeshPro
+
+        private static readonly string[] TmpShaders =
+        {
+            "TextMeshPro/Distance Field",
+            "TextMeshPro/Mobile/Distance Field"
+        };
+
+        /// <summary>
+        /// Imports "TMP Essential Resources" when missing (needed for runtime font creation) and
+        /// marks the TMP shaders "Always Included" so dynamic Arabic/Latin fonts work in builds.
+        /// The importer is called by reflection so a TMP API change can never break compilation.
+        /// </summary>
+        [MenuItem("Sinjar/Setup/1c. TextMeshPro Resources", priority = 20)]
+        public static void EnsureTextMeshProResources()
+        {
+            if (Shader.Find(TmpShaders[1]) == null)
+            {
+                var importer = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(a => a.GetType("TMPro.TMP_PackageResourceImporter"))
+                    .FirstOrDefault(t => t != null);
+                var method = importer?.GetMethod("ImportResources", BindingFlags.Public | BindingFlags.Static,
+                    null, new[] { typeof(bool), typeof(bool), typeof(bool) }, null);
+                if (method != null)
+                {
+                    method.Invoke(null, new object[] { true, false, false });
+                    AssetDatabase.Refresh();
+                    Debug.Log("[Setup] Imported TMP Essential Resources.");
+                }
+                else
+                {
+                    Debug.LogWarning("[Setup] Import TMP Essentials manually: Window ▸ TextMeshPro ▸ Import TMP Essential Resources.");
+                }
+            }
+
+            var graphicsSettings = GraphicsSettings.GetGraphicsSettings();
+            var so = new SerializedObject(graphicsSettings);
+            var list = so.FindProperty("m_AlwaysIncludedShaders");
+            if (list == null) { Debug.LogWarning("[Setup] Could not edit Always Included Shaders."); return; }
+            foreach (var name in TmpShaders)
+            {
+                var shader = Shader.Find(name);
+                if (shader == null) { Debug.LogWarning($"[Setup] Shader '{name}' not found yet (re-run after TMP import)."); continue; }
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader) present = true;
+                if (present) continue;
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
+                Debug.Log($"[Setup] Always Included Shaders += {name}");
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetActiveInputHandlingToNewSystem()
@@ -213,14 +295,20 @@ namespace Sinjar.EditorTools
         // ------------------------------------------------------------------ Scenes
 
         [MenuItem("Sinjar/Setup/3. Core Scenes + Build Settings", priority = 22)]
-        public static void CreateCoreScenes()
+        public static void CreateCoreScenes() => CreateCoreScenes(overwrite: false);
+
+        /// <summary>The three scenes are generated from code; regenerate them after code changes.</summary>
+        [MenuItem("Sinjar/Setup/Rebuild Generated Scenes (overwrite)", priority = 40)]
+        public static void RebuildGeneratedScenes() => CreateCoreScenes(overwrite: true);
+
+        public static void CreateCoreScenes(bool overwrite)
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Directory.CreateDirectory(ScenesFolder);
 
-            CreateSceneIfMissing(SceneIds.Boot, BuildBoot);
-            CreateSceneIfMissing(SceneIds.MainMenu, BuildMainMenu);
-            CreateSceneIfMissing(SceneIds.Sandbox, BuildSandbox);
+            CreateScene(SceneIds.Boot, BuildBoot, overwrite);
+            CreateScene(SceneIds.MainMenu, BuildMainMenu, overwrite);
+            CreateScene(SceneIds.Sandbox, BuildSandbox, overwrite);
 
             EditorBuildSettings.scenes = SceneIds.BuildOrder
                 .Select(id => new EditorBuildSettingsScene($"{ScenesFolder}/{id}.unity", true))
@@ -230,10 +318,10 @@ namespace Sinjar.EditorTools
             Debug.Log("[Setup] Scenes ready. Build order: " + string.Join(" → ", SceneIds.BuildOrder));
         }
 
-        private static void CreateSceneIfMissing(string id, System.Action build)
+        private static void CreateScene(string id, Action build, bool overwrite)
         {
             var path = $"{ScenesFolder}/{id}.unity";
-            if (File.Exists(path)) { Debug.Log($"[Setup] Scene exists, kept: {path}"); return; }
+            if (File.Exists(path) && !overwrite) { Debug.Log($"[Setup] Scene exists, kept: {path}"); return; }
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             build();
             EditorSceneManager.SaveScene(scene, path);
@@ -261,37 +349,94 @@ namespace Sinjar.EditorTools
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.93f, 0.89f, 0.80f);
             }
-            new GameObject("Stage1Diagnostics").AddComponent<Stage1DiagnosticsOverlay>();
-            // The real main menu UI is built in the interface stage.
+            new GameObject("MainMenu").AddComponent<MainMenuController>();
         }
 
+        /// <summary>
+        /// Test ground for controls: flat area, obstacles for camera collision, a ramp and steps.
+        /// The heroes are represented by SCALE PROXIES with the exact heights from the model sheets
+        /// until the real Saeed and Matou models exist (Stage 2) — they are not character designs.
+        /// </summary>
         private static void BuildSandbox()
         {
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground (test)";
             ground.transform.localScale = new Vector3(10, 1, 10);
 
-            // Scale-reference proxies ONLY (not character models): exact heights from the sheets,
-            // used to calibrate camera, doorways and climb heights until the real models arrive.
-            CreateHeightProxy("SCALE_PROXY_Saeed_142cm", CharacterDefinitions.Saeed.HeightMeters, new Vector3(-0.6f, 0, 0));
-            CreateHeightProxy("SCALE_PROXY_Matou_156cm", CharacterDefinitions.Matou.HeightMeters, new Vector3(0.6f, 0, 0));
+            var stone = ProxyMaterial("Test_Stone", new Color(0.72f, 0.66f, 0.56f));
+            ground.GetComponent<Renderer>().sharedMaterial = ProxyMaterial("Test_Ground", new Color(0.80f, 0.74f, 0.62f));
+            Block("Wall (camera collision test)", new Vector3(4, 1.5f, 6), new Vector3(6, 3, 0.6f), stone);
+            Block("Rock A", new Vector3(-5, 0.6f, 3), new Vector3(1.6f, 1.2f, 1.6f), stone);
+            Block("Rock B", new Vector3(-2, 0.4f, 9), new Vector3(2.4f, 0.8f, 1.2f), stone);
+            var ramp = Block("Ramp 20°", new Vector3(8, 0.9f, -2), new Vector3(3, 0.2f, 6), stone);
+            ramp.transform.rotation = Quaternion.Euler(-20, 0, 0);
+            for (int i = 0; i < 4; i++)
+                Block($"Step {i + 1} (0.18 m)", new Vector3(-8, 0.09f + i * 0.18f, -4 + i * 0.5f), new Vector3(2.5f, 0.18f, 0.5f), stone);
+
+            var saeed = CreateHero(CharacterId.Saeed, new Vector3(-0.7f, 0, 0), new Color(0.85f, 0.83f, 0.78f));
+            var matou = CreateHero(CharacterId.Matou, new Vector3(0.7f, 0, -0.6f), new Color(0.62f, 0.52f, 0.40f));
 
             var camera = Camera.main;
-            if (camera != null)
-            {
-                camera.transform.position = new Vector3(0, 1.6f, -4.5f);
-                camera.transform.rotation = Quaternion.Euler(8, 0, 0);
-            }
-            new GameObject("Stage1Diagnostics").AddComponent<Stage1DiagnosticsOverlay>();
+            var rig = camera.gameObject.AddComponent<ThirdPersonCameraRig>();
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 400f;
+
+            var partyGo = new GameObject("Party");
+            var party = partyGo.AddComponent<PartyController>();
+            party.Configure(saeed, matou, rig);
+
+            new GameObject("HUD").AddComponent<HudController>().Configure(party);
         }
 
-        private static void CreateHeightProxy(string name, float height, Vector3 position)
+        private static GameObject Block(string name, Vector3 position, Vector3 size, Material material)
         {
-            var proxy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            proxy.name = name;
-            // Unity capsule is 2 m tall at scale 1.
-            proxy.transform.localScale = new Vector3(0.35f, height / 2f, 0.35f);
-            proxy.transform.position = position + Vector3.up * (height / 2f);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.position = position;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go;
+        }
+
+        private static PlayableCharacter CreateHero(CharacterId id, Vector3 position, Color proxyColor)
+        {
+            var def = CharacterDefinitions.Get(id);
+            var root = new GameObject(id.ToString());
+            root.transform.position = position;
+            root.AddComponent<CharacterController>();
+            var hero = root.AddComponent<PlayableCharacter>();
+            hero.Configure(id);
+
+            // Visual stand-in: exact height, clearly marked as a proxy. Replaced by the Stage 2 model.
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = $"SCALE_PROXY_{id}_{def.HeightCm}cm (not final art)";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(root.transform, false);
+            body.transform.localScale = new Vector3(0.38f, def.HeightMeters / 2f, 0.38f);
+            body.transform.localPosition = new Vector3(0, def.HeightMeters / 2f, 0);
+            body.GetComponent<Renderer>().sharedMaterial = ProxyMaterial("Proxy_" + id, proxyColor);
+
+            var facing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            facing.name = "FacingMarker";
+            Object.DestroyImmediate(facing.GetComponent<Collider>());
+            facing.transform.SetParent(root.transform, false);
+            facing.transform.localScale = new Vector3(0.12f, 0.08f, 0.2f);
+            facing.transform.localPosition = new Vector3(0, def.HeightMeters * 0.85f, 0.2f);
+            facing.GetComponent<Renderer>().sharedMaterial = ProxyMaterial("Proxy_Marker", new Color(0.3f, 0.2f, 0.12f));
+            return hero;
+        }
+
+        private static Material ProxyMaterial(string name, Color color)
+        {
+            const string folder = "Assets/_Project/Art/Materials/Test";
+            Directory.CreateDirectory(folder);
+            var path = $"{folder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            mat = new Material(shader) { color = color };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
         }
     }
 }

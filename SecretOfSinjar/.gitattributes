@@ -24,3 +24,6 @@
 *.ttf  filter=lfs diff=lfs merge=lfs -text
 *.otf  filter=lfs diff=lfs merge=lfs -text
 # Assets/**/*.png and *.jpg should also go to LFS once art production starts (Stage 2).
+
+# Small OFL UI fonts are stored in plain Git (no LFS needed to clone/build).
+Assets/_Project/Resources/Fonts/*.ttf !filter !diff !merge binary
