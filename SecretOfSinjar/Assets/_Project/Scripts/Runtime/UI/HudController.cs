@@ -79,7 +79,7 @@ namespace Sinjar.Runtime.UI
             // Switch hero: shows the portrait of the hero you will switch TO.
             var sw = UiBuilder.Panel(safe, "SwitchButton", UiBuilder.Leather);
             sw.sprite = UiBuilder.Circle;
-            UiBuilder.Place((RectTransform)sw.transform, new Vector2(1f, 0f), new Vector2(170, 170), new Vector2(-120, 300));
+            UiBuilder.Place((RectTransform)sw.transform, new Vector2(1f, 0f), new Vector2(170, 170), new Vector2(-120, 330)); // label clears the jump button
             var mask = sw.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = true;
             _switchPortrait = UiBuilder.PortraitImage(sw.transform, "Portraits/matou", "Portrait");
