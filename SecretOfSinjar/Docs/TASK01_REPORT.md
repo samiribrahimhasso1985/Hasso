@@ -61,10 +61,15 @@ Saeed and Matou are **not** modelled in this task. The Sandbox uses grey capsule
 ## Tests run
 - `dotnet test Tools/CoreTests`: **38/38 passed**.
 - Syntax-only parse (Roslyn, C# 9) of all project .cs files: **0 errors** (does not check Unity APIs).
-- Unity compilation / play-mode: **not run** (no Unity available here).
+- Compile check without Unity (`Tools/CompileCheck/run.sh`): real UnityEngine 2021.3 + UnityEditor 2021.1
+  references, Input System 1.11.2, TextMeshPro 3.0.9 and uGUI built from source, URP stubbed:
+  **Sinjar.Core 0 errors, Sinjar.Runtime 0 errors**, Sinjar.Editor only `NamedBuildTarget` (a Unity 2021.2+ API
+  missing from the 2021.1 reference — not a code error).
+  It found one real bug, now fixed: URP 17 names the fields `m_RequireDepthTexture` / `m_RequireOpaqueTexture`.
+- Unity 6 editor compilation and play-mode: **not run** (no Unity available here).
 
 ## Limitations / to verify on the first Unity open or cloud build
-1. All Runtime/Editor C# is uncompiled; expect possible small API fixes.
+1. Not compiled by Unity 6 itself: Unity 6-only deprecations/changes can still appear on first open.
 2. TMP Essentials import via reflection and runtime dynamic fonts need checking on a device.
 3. `OnScreenStick`/`OnScreenButton` control paths set from code need a device test.
 4. iOS needs an Apple Developer account and a macOS builder to produce an installable app.

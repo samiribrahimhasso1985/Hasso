@@ -71,6 +71,12 @@ Unity لا يعمل على الهاتف. الطريق المقترح هو **Unit
 ## الاختبارات
 - داخل Unity: **Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All**.
 - خارج Unity: `dotnet test Tools/CoreTests`.
+- فحص الترجمة بدون Unity: `Tools/CompileCheck/run.sh`.
+
+## نقل المشروع إلى مستودع مستقل
+بعد إنشاء المستودع `THE-SECRET-OF-SINJAR` على GitHub:
+`Tools/move_to_new_repo.sh https://github.com/<owner>/THE-SECRET-OF-SINJAR.git`
+ينقل هذا المجلد مع تاريخه كاملاً، ويرفض الرفع إن وجد ملفات توقيع أو أسراراً.
 
 ## البناء
 - أندرويد: **Sinjar ▸ Build ▸ Android Development APK** ← `Builds/Android/`.
