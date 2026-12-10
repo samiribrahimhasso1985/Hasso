@@ -1,0 +1,23 @@
+[Unit]
+Description=Gitea (THE SECRET OF SINJAR private Git + LFS server)
+After=network-online.target
+Wants=network-online.target
+# Do not start (and write to the SD card) if the SSD is missing.
+RequiresMountsFor=@SINJAR_ROOT@
+
+[Service]
+Type=simple
+User=git
+Group=git
+WorkingDirectory=@GITEA_HOME@
+ExecStart=/usr/local/bin/gitea web --config /etc/gitea/app.ini
+Restart=on-failure
+RestartSec=5s
+Environment=USER=git HOME=@GITEA_HOME@ GITEA_WORK_DIR=@GITEA_HOME@
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=@GITEA_HOME@ /etc/gitea
+
+[Install]
+WantedBy=multi-user.target

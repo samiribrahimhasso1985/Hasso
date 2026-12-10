@@ -1,0 +1,32 @@
+# THE SECRET OF SINJAR — Raspberry Pi storage configuration
+# Copy to /etc/sinjar/sinjar.conf and edit:  sudo install -D -m 640 sinjar.conf.example /etc/sinjar/sinjar.conf
+# This file contains NO secrets. The restic password lives in RESTIC_PASSWORD_FILE (root-only).
+
+# --- Disks -----------------------------------------------------------------
+SINJAR_ROOT="/srv/sinjar"            # main SSD mount point (label below)
+DATA_LABEL="SINJAR_DATA"
+BACKUP_MOUNT="/mnt/sinjar-backup"    # SEPARATE backup disk mount point
+BACKUP_LABEL="SINJAR_BACKUP"
+
+# --- Access ----------------------------------------------------------------
+ADMIN_USER="pi"                      # your login user on the Pi
+LAN_SUBNET="192.168.1.0/24"          # your home network; only it may connect
+PI_HOSTNAME="sinjar-pi"
+
+# --- Git server (Gitea) ----------------------------------------------------
+# Set to the latest stable release listed at https://dl.gitea.com/gitea/ (e.g. "1.22.6").
+GITEA_VERSION=""
+GITEA_HTTP_PORT=3000
+GITEA_SSH_PORT=2222
+
+# --- Backups (restic) ------------------------------------------------------
+RESTIC_REPOSITORY="/mnt/sinjar-backup/restic"
+RESTIC_PASSWORD_FILE="/etc/sinjar/restic-password"
+KEEP_DAILY=14
+KEEP_WEEKLY=8
+KEEP_MONTHLY=12
+CHECK_SUBSET="5%"                    # share of backup data re-read and verified after each run
+
+# --- Health thresholds -----------------------------------------------------
+MIN_FREE_PERCENT=15
+BACKUP_MAX_AGE_HOURS=30

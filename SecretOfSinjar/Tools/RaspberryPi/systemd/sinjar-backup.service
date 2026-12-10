@@ -1,0 +1,9 @@
+[Unit]
+Description=THE SECRET OF SINJAR nightly backup (restic)
+RequiresMountsFor=@SINJAR_ROOT@ @BACKUP_MOUNT@
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/sinjar-backup.sh
+Nice=10
+IOSchedulingClass=idle
