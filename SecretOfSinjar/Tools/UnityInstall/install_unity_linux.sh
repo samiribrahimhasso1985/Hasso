@@ -17,8 +17,8 @@ echo "[1/4] Editor"; get "$BASE/LinuxEditorInstaller/Unity-$VER.tar.xz" editor.t
 AP="$U/Editor/Data/PlaybackEngines/AndroidPlayer"
 echo "[2/4] Android Build Support"; get "$BASE/MacEditorTargetInstaller/UnitySetup-Android-Support-for-Editor-$VER.pkg" android.pkg
 if [ ! -f "$AP/.installed" ]; then
-  T=$(mktemp -d); (cd "$T" && 7z x -y "$DL/android.pkg" >/dev/null && P=$(find . -name Payload~ -o -name Payload | head -1) && \
-    { [ -f "$P" ] && { 7z x -y "$P" -so 2>/dev/null | cpio -idm --quiet 2>/dev/null || (zcat "$P" | cpio -idm --quiet); }; })
+  T=$(mktemp -d); (cd "$T" && 7z x -y "$DL/android.pkg" >/dev/null && P=$(find . -maxdepth 2 -name 'Payload*' | head -1) && \
+    if file "$P" | grep -q cpio; then cpio -idm --quiet < "$P"; else zcat "$P" | cpio -idm --quiet; fi && rm -f "$P")
   SRC=$(find "$T" -type d -name AndroidPlayer | head -1); [ -n "$SRC" ] || SRC=$(dirname "$(find "$T" -name 'modules.asset' | head -1)")
   mkdir -p "$AP" && cp -a "$SRC"/. "$AP"/ && rm -rf "$T" && touch "$AP/.installed"
 fi
